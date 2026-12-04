@@ -924,3 +924,20 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .hero-points li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; color: rgba(255, 255, 255, 0.9); }
 .hero-points svg { color: #fde68a; flex: none; }
 @media (max-width: 640px) { .hero-points { flex-direction: column; gap: 6px; } }
+
+/* Category picture icons (import:icons) */
+.cat-img { display: block; object-fit: contain; }
+.purpose-icon.has-img { width: 66px; height: 66px; background: radial-gradient(circle at 50% 40%, #fff 0%, #fff7ed 70%); }
+.purpose-icon.has-img .cat-img { width: 52px; height: 52px; transition: transform 0.2s ease; }
+.purpose-tile:hover .purpose-icon.has-img .cat-img { transform: scale(1.08) rotate(-3deg); }
+.purpose-tile { min-height: 124px; }
+.cat-card-icon .cat-img { width: 44px; height: 44px; }
+.cat-chip-icon { display: inline-flex; vertical-align: middle; }
+.cat-chip-icon .cat-img { width: 22px; height: 22px; }
+/* 9 purposes + Send a gift: two even rows of 5 on desktop */
+@media (min-width: 900px) { .purpose-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .purpose-icon.has-img { width: 84px; height: 84px; }
+  .purpose-icon.has-img .cat-img { width: 66px; height: 66px; }
+  .purpose-tile { min-height: 150px; }
+}

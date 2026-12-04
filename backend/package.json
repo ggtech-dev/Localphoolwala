@@ -16,7 +16,8 @@
     "create-admin": "node scripts/create-admin.js",
     "check": "node scripts/smoke-test.js",
     "import:fruits": "node scripts/import-fruit-photos.js",
-    "import:flowers": "node scripts/import-flower-photos.js"
+    "import:flowers": "node scripts/import-flower-photos.js",
+    "import:icons": "node scripts/import-category-icons.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -738,3 +738,19 @@ export function ContactFab() {
     </div>
   );
 }
+
+/** Category picture (admin / import:icons) with the emoji as fallback */
+export function CatIcon({ c, size = 40 }) {
+  const [failed, setFailed] = useState(false);
+  if (c.image_url && !failed) {
+    return <img className="cat-img" src={c.image_url} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  }
+  return c.icon || null;
+}
+
+/** The "Send a gift" tile icon: picture when uploaded, else the gift line icon */
+export function GiftIcon({ size = 40 }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <Icon name="gift" size={26} />;
+  return <img className="cat-img" src="/uploads/categories/send-a-gift.webp" alt="" width={size} height={size} decoding="async" onError={() => setFailed(true)} />;
+}

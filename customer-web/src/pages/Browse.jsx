@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { useFetch, ProductGrid, Spinner, ErrorBox, Empty, Steps } from '../components.jsx';
+import { useFetch, ProductGrid, Spinner, ErrorBox, Empty, Steps, CatIcon } from '../components.jsx';
 import { Icon } from '../icons.jsx';
 import { addDays, dayLabel } from '../format.js';
 
@@ -84,7 +84,7 @@ export function FlowersHome() {
         <div className="cat-cards">
           {cats.data.map((c) => (
             <Link key={c.id} to={c.slug === 'custom-bulk' ? '/event-planner' : `/flowers/${c.slug}`} className="card cat-card">
-              <span className="cat-card-icon" aria-hidden="true">{c.icon}</span>
+              <span className="cat-card-icon" aria-hidden="true"><CatIcon c={c} size={44} /></span>
               <span>
                 <strong>{nameOf(c)}</strong>
                 <small className="muted">{c.description}</small>

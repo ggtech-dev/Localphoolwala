@@ -47,6 +47,7 @@ Other commands:
 | `npm run build` | Production builds of both React apps (`dist/`) |
 | `npm --prefix backend run import:fruits -- "F:/Images/Fruits" --enable-fruits` | Resizes the fruit photos in that folder to WebP, creates the matching fruit products (sample prices) with the photo as main picture, and switches the Fruits tab on. Safe to re-run; never overwrites admin changes |
 | `npm --prefix backend run import:flowers -- loose "C:/path/to/loose_flowers"` | Same as the fruit import, for flower photo sets named as in `docs/flower_image_list.csv` (sets: `loose` = vidi poolu, `garlands` = dandalu + pooja aakulu, `festivals` = Bathukamma / Vinayaka Chavithi / Varalakshmi sets & torans, `bouquets` = poola jada, vehicle / tribute garlands, wreath, pooja packs & bouquets). Existing sample products get the photo and the local name. Add new sets in `backend/scripts/import-flower-photos.js` |
+| `npm --prefix backend run import:icons -- "C:/path/to/category_icons"` | Category tile pictures (transparent PNGs named as in the icon pack’s `category_icons.csv`) → 192px WebP in `uploads/categories/`, set as each category’s picture unless the admin already set one. Categories without a picture show their emoji |
 | `npm --prefix backend run create-admin -- email "Name" manager "Password123"` | Add / reset an admin |
 
 ### Ports already used on this machine?

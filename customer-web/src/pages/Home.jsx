@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { useFetch, ProductGrid, Spinner, Steps, ProductCard, useReorder } from '../components.jsx';
+import { useFetch, ProductGrid, Spinner, Steps, ProductCard, useReorder, CatIcon, GiftIcon } from '../components.jsx';
 import { Icon } from '../icons.jsx';
 import { inr, fmtDate, STATUS_TEXT, unitName } from '../format.js';
 
@@ -49,12 +49,12 @@ export default function Home() {
             <div className="purpose-grid">
               {purposes.map((c) => (
                 <Link key={c.id} to={`/flowers/${c.slug}`} className="purpose-tile">
-                  <span className="purpose-icon" aria-hidden="true">{c.icon}</span>
+                  <span className={`purpose-icon ${c.image_url ? 'has-img' : ''}`} aria-hidden="true"><CatIcon c={c} size={52} /></span>
                   <span className="purpose-name">{nameOf(c)}</span>
                 </Link>
               ))}
               <Link to="/flowers/bouquets?gift=1" className="purpose-tile purpose-gift">
-                <span className="purpose-icon purpose-icon-svg" aria-hidden="true"><Icon name="gift" size={26} /></span>
+                <span className="purpose-icon purpose-icon-svg has-img" aria-hidden="true"><GiftIcon size={52} /></span>
                 <span className="purpose-text">
                   <span className="purpose-name">{t('send_gift')}</span>
                   <span className="purpose-sub">{t('send_gift_sub')}</span>
@@ -124,7 +124,7 @@ export default function Home() {
           <div className="cat-list">
             {(cats.data || []).map((c) => (
               <Link key={c.id} to={c.slug === 'custom-bulk' ? '/event-planner' : `/flowers/${c.slug}`} className="cat-chip">
-                <span aria-hidden="true">{c.icon}</span> {nameOf(c)}
+                <span className="cat-chip-icon" aria-hidden="true"><CatIcon c={c} size={22} /></span> {nameOf(c)}
               </Link>
             ))}
           </div>

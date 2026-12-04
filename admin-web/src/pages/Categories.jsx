@@ -37,7 +37,7 @@ export function CategoriesPage() {
               {list.data.map((c) => (
                 <tr key={c.id} className={c.is_visible ? '' : 'row-muted'}>
                   <td>{c.sort_order}</td>
-                  <td><strong>{c.icon} {c.name}</strong> {c.name_te && <span className="muted">· {c.name_te}</span>}<div className="small muted">/{c.slug}</div></td>
+                  <td><strong>{c.image_url ? <img src={c.image_url} alt="" width={28} height={28} style={{ verticalAlign: 'middle', objectFit: 'contain' }} /> : c.icon} {c.name}</strong> {c.name_te && <span className="muted">· {c.name_te}</span>}<div className="small muted">/{c.slug}</div></td>
                   <td>{c.product_count}</td>
                   <td>{c.is_purpose ? '✓ Home page' : '—'}</td>
                   <td>{c.is_visible ? 'Yes' : 'Hidden'}</td>
