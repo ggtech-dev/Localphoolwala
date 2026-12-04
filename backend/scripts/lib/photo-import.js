@@ -3,7 +3,8 @@
 // For each image whose file name (without extension) is a key in `items`:
 // - resize to a 900px WebP in uploads/products/<folder>/<slug>.webp (~60–100 KB instead of ~2 MB)
 // - create the product if its slug does not exist (never overwrites prices or text an admin changed)
-// - optionally rename an existing sample product, but only if it still has its original sample name
+// - optionally rename an existing sample product (and its size text: newLabel), but only if it still has its original sample name
+// - extra: true adds the photo to the gallery of an existing product instead of making it the main picture
 // - link the photo as the main picture (once), and drop generated sample illustrations from that product
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -57,13 +58,17 @@ export async function importPhotos({ srcDir, items, department, folder, sortBase
         summary.created += 1;
       } else if (def.renameFrom && rows[0].name === def.renameFrom && (rows[0].name !== def.newName || rows[0].name_te !== def.newNameTe)) {
         // Sample product still untouched by the admin: give it the local name and move it up the list
-        await c.query('UPDATE products SET name = $2, name_te = $3, sort_order = $4 WHERE id = $1', [rows[0].id, def.newName, def.newNameTe, sortBase + keys.indexOf(key)]);
+        await c.query('UPDATE products SET name = $2, name_te = $3, sort_order = $4, unit_label = COALESCE($5, unit_label) WHERE id = $1', [rows[0].id, def.newName, def.newNameTe, sortBase + keys.indexOf(key), def.newLabel || null]);
         rows[0].name = def.newName;
         summary.renamed += 1;
       }
       const product = rows[0];
       const { rowCount } = await c.query('SELECT 1 FROM product_images WHERE product_id = $1 AND url = $2', [product.id, url]);
-      if (!rowCount) {
+      if (!rowCount && def.extra) {
+        // extra: add as another gallery photo after the existing ones (main photo stays)
+        await c.query('INSERT INTO product_images (product_id, url, alt, sort_order) SELECT $1, $2, $3, COALESCE(MAX(sort_order), -1) + 1 FROM product_images WHERE product_id = $1', [product.id, url, product.name]);
+        summary.photos += 1;
+      } else if (!rowCount) {
         await c.query("DELETE FROM product_images WHERE product_id = $1 AND url LIKE '/uploads/samples/%'", [product.id]);
         await c.query('UPDATE product_images SET sort_order = sort_order + 1 WHERE product_id = $1', [product.id]);
         await c.query('INSERT INTO product_images (product_id, url, alt, sort_order) VALUES ($1, $2, $3, 0)', [product.id, url, product.name]);

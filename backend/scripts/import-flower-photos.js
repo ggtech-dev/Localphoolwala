@@ -7,6 +7,7 @@
 //   garlands  → Dandalu (garlands & strings) + Pooja aakulu (leaves)
 //   festivals → Telangana festival flowers & pooja sets (Bathukamma, Vinayaka Chavithi, Varalakshmi …)
 //   bouquets  → Poola jada, vehicle / tribute garlands, wreath, daily & temple pooja packs, bouquets
+//   wedding   → Wedding stage / car / house-warming decoration, pula muggu, more bouquets, flower basket
 // Add the next set to SETS below with the same shape.
 // SAFE TO RE-RUN: never overwrites prices or names an admin changed; each photo is linked once.
 import { pool } from '../src/db.js';
@@ -97,6 +98,20 @@ const BOUQUETS = {
   pelli_bouquet: { slug: 'bridal-bouquet', name: 'Bridal Bouquet', name_te: 'పెళ్లి బొకే', short: 'Hand-tied roses for the bride', unit: 'bunch', unit_label: 'hand-tied', price: 1299, stock: 3, lead: 12, cats: ['bouquets', 'weddings'], tags: ['wedding'], colors: ['white', 'pink'] },
 };
 
+const WEDDING_DECOR = {
+  // Decorations (alankarana)
+  pelli_mandapam_alankarana: { slug: 'wedding-mandap-decoration', renameFrom: 'Wedding Mandap Decoration Set', newName: 'Wedding Stage Decoration', newNameTe: 'పెళ్ళి మండప అలంకరణ' },
+  gruhapravesam_alankarana: { slug: 'housewarming-pooja-set', renameFrom: 'Gruhapravesam Toran & Pooja Set', newName: 'Gruhapravesam Toran & Pooja Set', newNameTe: 'గృహప్రవేశం సెట్' },
+  pelli_car_alankarana: { slug: 'wedding-car-decoration', name: 'Wedding Car Decoration', name_te: 'పెళ్ళి కారు అలంకరణ', short: 'Bonnet and front decorated with fresh roses and flower strings', unit: 'set', unit_label: 'one car, real flowers', price: 3499, stock: 2, lead: 24, cats: ['weddings', 'decorations'], tags: ['wedding'], colors: ['red', 'white', 'orange'] },
+  pula_muggu: { slug: 'flower-rangoli', name: 'Flower Rangoli (Pula Muggu)', name_te: 'పూల ముగ్గు', short: 'Made fresh at your home or venue', unit: 'set', unit_label: 'approx. 4 ft round', price: 1999, stock: 3, lead: 24, cats: ['decorations', 'functions', 'festivals', 'weddings'], tags: ['wedding', 'festival', 'decoration'], colors: ['mixed'] },
+  // Bouquets
+  erra_gulabi_bokey: { slug: 'anniversary-hearts-bouquet', renameFrom: 'Anniversary Hearts Bouquet', newName: 'Red Rose Bouquet', newNameTe: 'ఎర్ర గులాబీ బొకే', newLabel: '20 red roses' },
+  mishrama_poola_bokey: { slug: 'congratulations-bouquet', renameFrom: 'Congratulations Bouquet', newName: 'Congratulations Bouquet', newNameTe: 'అభినందనల బొకే' },
+  gerbera_bokey: { slug: 'build-your-own-bouquet', renameFrom: 'Build Your Own Bouquet', newName: 'Build Your Own Bouquet', newNameTe: 'మీకు నచ్చిన బొకే' },
+  lily_bokey: { slug: 'lily-bouquet', extra: true },
+  poola_buttu: { slug: 'flower-basket', name: 'Flower Basket', name_te: 'పూల బుట్ట', short: 'Roses, marigold and chamanthi in a cane basket', unit: 'basket', unit_label: 'medium cane basket', price: 699, stock: 5, lead: 3, cats: ['bouquets', 'functions', 'other-occasions'], tags: ['birthday', 'congratulations'], colors: ['mixed'] },
+};
+
 // New "What do you need flowers for?" tiles a set brings with it (created once, never overwritten)
 const CATEGORIES = {
   garlands: [
@@ -110,6 +125,7 @@ const SETS = {
   garlands: { items: GARLANDS, folder: 'flowers-garlands' },
   festivals: { items: FESTIVALS, folder: 'flowers-festivals' },
   bouquets: { items: BOUQUETS, folder: 'flowers-bouquets' },
+  wedding: { items: WEDDING_DECOR, folder: 'flowers-wedding-decor' },
 };
 
 const [setName, srcDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
