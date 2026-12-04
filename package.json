@@ -1,0 +1,21 @@
+{
+  "name": "telangana-flower-fruit-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-first flower (and optional fruit) ordering for Telangana — API, customer shop and separate admin portal",
+  "scripts": {
+    "install:all": "npm install && npm --prefix backend install && npm --prefix customer-web install && npm --prefix admin-web install",
+    "check:ports": "node scripts/check-ports.mjs",
+    "db:migrate": "npm --prefix backend run migrate",
+    "db:seed": "npm --prefix backend run seed",
+    "dev": "node scripts/check-ports.mjs && concurrently -k -n api,shop,admin -c green,magenta,cyan \"npm --prefix backend run dev\" \"npm --prefix customer-web run dev\" \"npm --prefix admin-web run dev\"",
+    "dev:api": "npm --prefix backend run dev",
+    "dev:shop": "npm --prefix customer-web run dev",
+    "dev:admin": "npm --prefix admin-web run dev",
+    "build": "npm --prefix customer-web run build && npm --prefix admin-web run build",
+    "test:api": "npm --prefix backend run check"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

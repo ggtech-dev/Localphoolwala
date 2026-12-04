@@ -27,9 +27,11 @@ function normalisePhone(raw) {
 // ---------------------------------------------------------------------------
 // OTP sign-in (asked for only at checkout / account)
 // ---------------------------------------------------------------------------
-const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Please wait a few minutes.' } });
+// Per-IP limits (per-phone limits: 30 s resend cooldown and 5 wrong tries per code)
+const otpRequestLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many codes requested. Please wait a few minutes.' } });
+const otpVerifyLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Please wait a few minutes.' } });
 
-router.post('/auth/otp/request', otpLimiter, async (req, res) => {
+router.post('/auth/otp/request', otpRequestLimiter, async (req, res) => {
   const phone = normalisePhone(req.body?.phone);
   const recent = await query(`SELECT 1 FROM otp_codes WHERE phone = $1 AND created_at > now() - interval '30 seconds'`, [phone]);
   if (recent.rows.length) throw new HttpError(429, 'Please wait 30 seconds before requesting another code');
@@ -40,7 +42,7 @@ router.post('/auth/otp/request', otpLimiter, async (req, res) => {
   res.json({ sent: true, phone, ...(config.otpDevMode ? { dev_code: code } : {}) });
 });
 
-router.post('/auth/otp/verify', otpLimiter, async (req, res) => {
+router.post('/auth/otp/verify', otpVerifyLimiter, async (req, res) => {
   const phone = normalisePhone(req.body?.phone);
   const code = String(req.body?.code || '').trim();
   if (!/^\d{6}$/.test(code)) throw badRequest('Enter the 6-digit code');

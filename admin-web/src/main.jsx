@@ -1,0 +1,160 @@
+import { StrictMode, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Routes, Route, NavLink, Navigate, Link, useNavigate } from 'react-router-dom';
+import { api } from './api.js';
+import { AdminProvider, AlertProvider, useAdmin, useAlerts, Loading, ErrorBoundary } from './core.jsx';
+import { inr, fmtTime, fmtDate } from './format.js';
+import Dashboard from './pages/Dashboard.jsx';
+import { OrdersPage, OrderDetailPage } from './pages/Orders.jsx';
+import { ProductsPage, ProductEditPage } from './pages/Products.jsx';
+import { CategoriesPage, CollectionsPage } from './pages/Categories.jsx';
+import InventoryPage from './pages/Inventory.jsx';
+import DeliveryPage from './pages/Delivery.jsx';
+import { EnquiriesPage, EnquiryDetailPage } from './pages/Enquiries.jsx';
+import ReportsPage from './pages/Reports.jsx';
+import { SettingsPage, CustomersPage } from './pages/Settings.jsx';
+import './styles.css';
+
+const NAV = [
+  ['/', '📊', 'Dashboard', 'staff'],
+  ['/orders', '📦', 'Orders', 'staff'],
+  ['/inventory', '📅', 'Stock by date', 'staff'],
+  ['/products', '🌸', 'Products', 'manager'],
+  ['/categories', '🗂️', 'Categories', 'manager'],
+  ['/collections', '🪔', 'Festival collections', 'manager'],
+  ['/delivery', '🚚', 'Delivery & slots', 'manager'],
+  ['/enquiries', '📋', 'Event enquiries', 'manager'],
+  ['/reports', '📈', 'Reports', 'manager'],
+  ['/customers', '👥', 'Customers', 'manager'],
+  ['/settings', '⚙️', 'Settings', 'staff'],
+];
+
+function Login() {
+  const { login } = useAdmin();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api('/auth/login', { method: 'POST', body: { email, password } });
+      login(r.token, r.admin);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="login-wrap">
+      <form className="card login-card" onSubmit={submit}>
+        <div className="login-brand">🛠️ <strong>Store Admin</strong></div>
+        <p className="muted">Authorised staff only.</p>
+        <label className="field"><span>Email</span><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></label>
+        <label className="field"><span>Password</span><input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+        {error && <div className="alert alert-error">{error}</div>}
+        <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      </form>
+    </div>
+  );
+}
+
+function AlertBanner() {
+  const { pending, acknowledge, soundOn, toggleSound } = useAlerts();
+  const navigate = useNavigate();
+  if (!pending.length) return null;
+  return (
+    <div className="new-order-banner" role="alert">
+      <div className="nob-title"><span className="pulse" aria-hidden="true" /> <strong>{pending.length} new order{pending.length > 1 ? 's' : ''} waiting</strong></div>
+      <div className="nob-list">
+        {pending.slice(0, 4).map((o) => (
+          <div key={o.id} className="nob-item">
+            <button className="link" onClick={() => navigate(`/orders/${o.id}`)}>{o.order_number}</button>
+            <span>{inr(o.total)} · {o.delivery_type === 'asap' ? '⚡ Express' : `${fmtDate(o.delivery_date)} ${o.slot_label}`} · {fmtTime(o.created_at)}</span>
+            <button className="btn btn-sm btn-light" onClick={() => acknowledge(o.id)}>Acknowledge</button>
+          </div>
+        ))}
+      </div>
+      <div className="row-gap">
+        {pending.length > 1 && <button className="btn btn-sm btn-light" onClick={() => acknowledge(null)}>Acknowledge all</button>}
+        <button className="btn btn-sm btn-light" onClick={toggleSound}>{soundOn ? '🔔 Sound on' : '🔕 Sound off'}</button>
+      </div>
+    </div>
+  );
+}
+
+function Layout() {
+  const { admin, logout, can, toast } = useAdmin();
+  const { connected, pending, soundOn, toggleSound } = useAlerts();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="shell">
+      <aside className={`sidebar ${open ? 'open' : ''}`}>
+        <Link to="/" className="side-brand" onClick={() => setOpen(false)}>🌼 <span>Admin</span></Link>
+        <nav>
+          {NAV.filter(([, , , role]) => can(role)).map(([to, icon, label]) => (
+            <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}>
+              <span aria-hidden="true">{icon}</span> {label}
+              {to === '/orders' && pending.length > 0 && <b className="nav-count">{pending.length}</b>}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="side-foot">
+          <div className="small"><strong>{admin.name}</strong><br /><span className="muted">{admin.role}</span></div>
+          <button className="btn btn-sm btn-ghost" onClick={logout}>Sign out</button>
+        </div>
+      </aside>
+      {open && <div className="side-backdrop" onClick={() => setOpen(false)} />}
+      <div className="main">
+        <header className="topbar">
+          <button className="icon-btn menu-btn" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
+          <span className={`live ${connected ? 'on' : ''}`} title={connected ? 'Live alerts connected' : 'Reconnecting…'}>{connected ? '● Live' : '○ Offline'}</span>
+          <button className="btn btn-sm btn-ghost" onClick={toggleSound} title="New-order sound">{soundOn ? '🔔' : '🔕'}</button>
+          <a className="btn btn-sm btn-ghost" href="http://localhost:5180" target="_blank" rel="noreferrer">View shop ↗</a>
+        </header>
+        <AlertBanner />
+        <div className="content">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/:id" element={<OrderDetailPage />} />
+            <Route path="/inventory" element={<InventoryPage />} />
+            {can('manager') && <>
+              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/products/new" element={<ProductEditPage />} />
+              <Route path="/products/:id" element={<ProductEditPage />} />
+              <Route path="/categories" element={<CategoriesPage />} />
+              <Route path="/collections" element={<CollectionsPage />} />
+              <Route path="/delivery" element={<DeliveryPage />} />
+              <Route path="/enquiries" element={<EnquiriesPage />} />
+              <Route path="/enquiries/:id" element={<EnquiryDetailPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/customers" element={<CustomersPage />} />
+            </>}
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </div>
+      {toast && <div key={toast.id} className={`toast toast-${toast.kind}`} role="status">{toast.message}</div>}
+    </div>
+  );
+}
+
+function App() {
+  const { admin, ready } = useAdmin();
+  if (!ready) return <Loading />;
+  if (!admin) return <Login />;
+  return <AlertProvider><Layout /></AlertProvider>;
+}
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+      <ErrorBoundary><AdminProvider><App /></AdminProvider></ErrorBoundary>
+    </BrowserRouter>
+  </StrictMode>,
+);
