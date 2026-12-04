@@ -131,8 +131,8 @@ const MORE = {
 // New "What do you need flowers for?" tiles a set brings with it (created once, never overwritten)
 const CATEGORIES = {
   garlands: [
-    { slug: 'garlands', name: 'Dandalu (Garlands)', name_te: 'దండలు', icon: '🌼', sort_order: -2 },
-    { slug: 'pooja-leaves', name: 'Pooja Aakulu (Leaves)', name_te: 'పూజ ఆకులు', icon: '🌿', sort_order: -1 },
+    { slug: 'garlands', name: 'Dandalu (Garlands)', name_te: 'దండలు', icon: '🌼', sort_order: -2, description: 'Malle dandalu, banthi and gulabi garlands, tulasi mala, poola jada and wedding garlands.' },
+    { slug: 'pooja-leaves', name: 'Pooja Aakulu (Leaves)', name_te: 'పూజ ఆకులు', icon: '🌿', sort_order: -1, description: 'Tulasi, maredu, garika, mango, neem and banana leaves, and Vinayaka Chavithi patri.' },
   ],
 };
 
@@ -152,9 +152,9 @@ async function main() {
   if (!set) throw new Error(`Choose a set: ${Object.keys(SETS).join(', ')}  e.g. npm run import:flowers -- loose "C:\\path\\to\\photos"`);
   for (const c of CATEGORIES[setName] || []) {
     await pool.query(
-      `INSERT INTO categories (department, slug, name, name_te, icon, is_purpose, sort_order)
-       VALUES ('flowers', $1, $2, $3, $4, TRUE, $5) ON CONFLICT (slug) DO NOTHING`,
-      [c.slug, c.name, c.name_te, c.icon, c.sort_order],
+      `INSERT INTO categories (department, slug, name, name_te, icon, is_purpose, sort_order, description)
+       VALUES ('flowers', $1, $2, $3, $4, TRUE, $5, $6) ON CONFLICT (slug) DO NOTHING`,
+      [c.slug, c.name, c.name_te, c.icon, c.sort_order, c.description || null],
     );
   }
   const summary = await importPhotos({ srcDir, items: set.items, department: 'flowers', folder: set.folder });
