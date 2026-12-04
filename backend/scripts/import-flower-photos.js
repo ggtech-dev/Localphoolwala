@@ -8,6 +8,7 @@
 //   festivals → Telangana festival flowers & pooja sets (Bathukamma, Vinayaka Chavithi, Varalakshmi …)
 //   bouquets  → Poola jada, vehicle / tribute garlands, wreath, daily & temple pooja packs, bouquets
 //   wedding   → Wedding stage / car / house-warming decoration, pula muggu, more bouquets, flower basket
+//   more      → photos for the remaining sample products (docs/missing_photos.csv)
 // Add the next set to SETS below with the same shape.
 // SAFE TO RE-RUN: never overwrites prices or names an admin changed; each photo is linked once.
 import { pool } from '../src/db.js';
@@ -112,6 +113,21 @@ const WEDDING_DECOR = {
   poola_buttu: { slug: 'flower-basket', name: 'Flower Basket', name_te: 'పూల బుట్ట', short: 'Roses, marigold and chamanthi in a cane basket', unit: 'basket', unit_label: 'medium cane basket', price: 699, stock: 5, lead: 3, cats: ['bouquets', 'functions', 'other-occasions'], tags: ['birthday', 'congratulations'], colors: ['mixed'] },
 };
 
+// Photos for the remaining sample products (file names from docs/missing_photos.csv) — photo only
+const MORE = {
+  bonalu_poola_set: { slug: 'bonalu-offering-set' },
+  nitya_pooja_set_pedda: { slug: 'daily-pooja-set-large' },
+  gummam_banthi_dandalu: { slug: 'entrance-marigold-strings' },
+  poolu_pandla_pooja_combo: { slug: 'flower-fruit-pooja-combo' },
+  vinayaka_chavithi_poolu: { slug: 'ganesh-chaturthi-pooja-flowers' },
+  malle_gulabi_toranam: { slug: 'jasmine-rose-door-toran' },
+  pedda_banthi_danda: { slug: 'marigold-garland-big' },
+  barasala_uyyala_alankarana: { slug: 'naming-ceremony-cradle-decor' },
+  orchid_lily_bokey: { slug: 'premium-orchid-lily-bouquet' },
+  sankranti_poola_pack: { slug: 'sankranti-festive-pack' },
+  swagatha_dandalu: { slug: 'welcome-rose-garlands-10' },
+};
+
 // New "What do you need flowers for?" tiles a set brings with it (created once, never overwritten)
 const CATEGORIES = {
   garlands: [
@@ -126,6 +142,7 @@ const SETS = {
   festivals: { items: FESTIVALS, folder: 'flowers-festivals' },
   bouquets: { items: BOUQUETS, folder: 'flowers-bouquets' },
   wedding: { items: WEDDING_DECOR, folder: 'flowers-wedding-decor' },
+  more: { items: MORE, folder: 'flowers-more' },
 };
 
 const [setName, srcDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'));

@@ -23,6 +23,9 @@ const ICONS = {
   functions_ceremonies: 'functions',
   telangana_festivals: 'festivals',
   home_door_decorations: 'decorations',
+  temple_offerings: 'temple-offerings',
+  other_occasions: 'other-occasions',
+  custom_bulk: 'custom-bulk',
   send_a_gift: 'send-a-gift', // not a category: used by the home page gift tile
 };
 
