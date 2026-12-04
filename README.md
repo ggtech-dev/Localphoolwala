@@ -46,6 +46,7 @@ Other commands:
 | `npm run test:api` | End-to-end API test (API must be running). Uses phone 9999900001 and deletes its own data |
 | `npm run build` | Production builds of both React apps (`dist/`) |
 | `npm --prefix backend run import:fruits -- "F:/Images/Fruits" --enable-fruits` | Resizes the fruit photos in that folder to WebP, creates the matching fruit products (sample prices) with the photo as main picture, and switches the Fruits tab on. Safe to re-run; never overwrites admin changes |
+| `npm --prefix backend run import:flowers -- loose "C:/path/to/loose_flowers"` | Same as the fruit import, for flower photo sets named as in `docs/flower_image_list.csv` (set `loose` = vidi poolu). Existing sample products get the photo and the local name. New sets (dandalu, pooja leaves…) are added in `backend/scripts/import-flower-photos.js` |
 | `npm --prefix backend run create-admin -- email "Name" manager "Password123"` | Add / reset an admin |
 
 ### Ports already used on this machine?
