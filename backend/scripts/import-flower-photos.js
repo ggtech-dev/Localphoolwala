@@ -6,6 +6,7 @@
 //   loose     → Vidi poolu (loose flowers & petals)
 //   garlands  → Dandalu (garlands & strings) + Pooja aakulu (leaves)
 //   festivals → Telangana festival flowers & pooja sets (Bathukamma, Vinayaka Chavithi, Varalakshmi …)
+//   bouquets  → Poola jada, vehicle / tribute garlands, wreath, daily & temple pooja packs, bouquets
 // Add the next set to SETS below with the same shape.
 // SAFE TO RE-RUN: never overwrites prices or names an admin changed; each photo is linked once.
 import { pool } from '../src/db.js';
@@ -74,6 +75,28 @@ const FESTIVALS = {
   varalakshmi_vratham_poolu: { slug: 'varalakshmi-vratham-set', name: 'Varalakshmi Vratham Flower Set', name_te: 'వరలక్ష్మీ వ్రతం పూల సెట్', short: 'Lotus, roses, jasmine string and marigold for the vratham', unit: 'set', unit_label: 'complete pooja set', price: 499, stock: 15, cats: ['festivals', 'daily-pooja'], tags: ['festival', 'pooja'], colors: ['mixed'] },
 };
 
+// Where a sample product keeps its name, renameFrom = newName (photo only, no rename)
+const BOUQUETS = {
+  // Jada & garlands
+  pelli_kuthuru_poola_jada: { slug: 'bridal-hair-flowers-jada', cat: 'garlands', renameFrom: 'Bridal Hair Flowers (Poola Jada)', newName: 'Bridal Flower Jada', newNameTe: 'పెళ్ళికూతురు పూల జడ' },
+  pillala_poola_jada: { slug: 'kids-flower-jada', name: 'Kids Flower Jada', name_te: 'పిల్లల పూల జడ', short: 'For half-saree functions, festivals and school events', unit: 'set', unit_label: 'short jada for girls', price: 499, stock: 5, lead: 12, cats: ['garlands', 'functions'], tags: ['function', 'festival'], colors: ['white', 'orange'] },
+  vahana_pooja_danda: { slug: 'vehicle-pooja-garland', name: 'Vehicle Pooja Garland', name_te: 'వాహన పూజ దండ', short: 'For a new bike or car, and Dasara Ayudha pooja', unit: 'garland', unit_label: 'marigold & rose', price: 150, stock: 15, cats: ['garlands', 'festivals', 'other-occasions'], tags: ['pooja', 'festival'], colors: ['orange', 'red'] },
+  shraddhanjali_haram: { slug: 'tribute-garland', name: 'Tribute Garland', name_te: 'శ్రద్ధాంజలి హారం', short: 'White chrysanthemum and rose, for paying respects', unit: 'garland', unit_label: 'approx. 3 ft', price: 399, stock: 5, cats: ['garlands', 'other-occasions'], tags: ['condolence'], colors: ['white'] },
+  pushpa_chakram: { slug: 'condolence-white-wreath', cat: 'garlands', renameFrom: 'Condolence White Wreath', newName: 'Floral Wreath', newNameTe: 'పుష్ప చక్రం' },
+  // Pooja sets
+  roju_pooja_poolu: { slug: 'daily-pooja-set-small', renameFrom: 'Daily Pooja Set – Small', newName: 'Daily Pooja Flower Pack', newNameTe: 'రోజువారీ పూజ పూలు' },
+  gudi_archana_poolu: { slug: 'temple-flower-basket', renameFrom: 'Temple Flower Basket', newName: 'Temple Archana Pack', newNameTe: 'గుడి అర్చన పూలు' },
+  // Bouquets
+  gulabi_bouquet: { slug: 'red-roses-bouquet', renameFrom: 'Classic Red Roses Bouquet', newName: 'Rose Bouquet', newNameTe: 'గులాబీ బొకే' },
+  gerbera_bouquet: { slug: 'birthday-bright-bouquet', renameFrom: 'Birthday Bright Bouquet', newName: 'Birthday Bright Bouquet', newNameTe: 'పుట్టినరోజు బొకే' },
+  mishrama_poola_bouquet: { slug: 'mixed-flower-bouquet', renameFrom: 'Mixed Flower Bouquet', newName: 'Mixed Flower Bouquet', newNameTe: 'మిశ్రమ పూల బొకే' },
+  carnation_bouquet: { slug: 'thank-you-carnations', renameFrom: 'Thank You Carnations', newName: 'Thank You Carnations', newNameTe: 'ధన్యవాదాల బొకే' },
+  sunflower_bouquet: { slug: 'get-well-sunshine-bouquet', renameFrom: 'Get Well Soon Sunshine Bouquet', newName: 'Get Well Soon Sunshine Bouquet', newNameTe: 'త్వరగా కోలుకోండి బొకే' },
+  lily_bouquet: { slug: 'lily-bouquet', name: 'Lily Bouquet', name_te: 'లిల్లీ బొకే', unit: 'bunch', unit_label: '5 lily stems', price: 799, stock: 5, lead: 3, cats: ['bouquets', 'other-occasions'], tags: ['birthday', 'anniversary'], colors: ['white', 'pink'] },
+  orchid_bouquet: { slug: 'orchid-bouquet', name: 'Orchid Bouquet', name_te: 'ఆర్కిడ్ బొకే', unit: 'bunch', unit_label: '10 orchid stems', price: 999, stock: 5, lead: 3, cats: ['bouquets', 'other-occasions'], tags: ['anniversary', 'congratulations'], colors: ['purple'] },
+  pelli_bouquet: { slug: 'bridal-bouquet', name: 'Bridal Bouquet', name_te: 'పెళ్లి బొకే', short: 'Hand-tied roses for the bride', unit: 'bunch', unit_label: 'hand-tied', price: 1299, stock: 3, lead: 12, cats: ['bouquets', 'weddings'], tags: ['wedding'], colors: ['white', 'pink'] },
+};
+
 // New "What do you need flowers for?" tiles a set brings with it (created once, never overwritten)
 const CATEGORIES = {
   garlands: [
@@ -86,6 +109,7 @@ const SETS = {
   loose: { items: LOOSE, folder: 'flowers-loose' },
   garlands: { items: GARLANDS, folder: 'flowers-garlands' },
   festivals: { items: FESTIVALS, folder: 'flowers-festivals' },
+  bouquets: { items: BOUQUETS, folder: 'flowers-bouquets' },
 };
 
 const [setName, srcDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'));

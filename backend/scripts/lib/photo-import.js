@@ -40,12 +40,12 @@ export async function importPhotos({ srcDir, items, department, folder, sortBase
         if (!def.name) throw new Error(`Product ${def.slug} does not exist — run npm run db:seed first`);
         ({ rows } = await c.query(
           `INSERT INTO products (department, slug, name, name_te, short_description, unit, unit_label, price, min_qty, qty_step, max_qty,
-                                 track_stock, default_daily_stock, occasion_tags, colors, available_months, attributes, sort_order)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, TRUE, $12, $13, $14, $15, $16, $17)
+                                 track_stock, default_daily_stock, occasion_tags, colors, available_months, attributes, sort_order, lead_time_hours)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, TRUE, $12, $13, $14, $15, $16, $17, $18)
            ON CONFLICT (slug) DO NOTHING
            RETURNING id, name`,
           [department, def.slug, def.name, def.name_te, def.short || null, def.unit, def.unit_label, def.price, def.min_qty || 1, def.qty_step || 1,
-            def.max_qty || 50, def.stock, def.tags || [], def.colors || [], def.months || null, JSON.stringify(def.attrs || {}), sortBase + keys.indexOf(key)],
+            def.max_qty || 50, def.stock, def.tags || [], def.colors || [], def.months || null, JSON.stringify(def.attrs || {}), sortBase + keys.indexOf(key), def.lead || 0],
         ));
         for (const cat of def.cats || []) {
           await c.query(
