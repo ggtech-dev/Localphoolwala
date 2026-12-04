@@ -49,8 +49,11 @@ async function main() {
   const list = await call('GET', '/products?department=flowers&category=bouquets');
   ok(list.data.products.length > 0, `bouquets listed (${list.data.products.length})`);
 
-  const fruitsHidden = await call('GET', '/products?department=fruits');
-  ok(fruitsHidden.data.products.length === 0, 'fruits hidden while disabled');
+  // Fruits tab follows the admin switch: listed when enabled, hidden when disabled
+  const fruitsOn = cfg.data.departments.some((d) => d.code === 'fruits');
+  const fruits = await call('GET', '/products?department=fruits');
+  ok(fruitsOn ? fruits.data.products.length > 0 : fruits.data.products.length === 0,
+    fruitsOn ? `fruits listed while enabled (${fruits.data.products.length})` : 'fruits hidden while disabled');
 
   const detail = await call('GET', '/products/red-roses-bouquet');
   ok(detail.data.product.option_groups.length >= 2, 'bouquet has size/wrapping/colour options');

@@ -45,6 +45,7 @@ Other commands:
 | `npm run dev:api` / `dev:shop` / `dev:admin` | Start one app |
 | `npm run test:api` | End-to-end API test (API must be running). Uses phone 9999900001 and deletes its own data |
 | `npm run build` | Production builds of both React apps (`dist/`) |
+| `npm --prefix backend run import:fruits -- "F:/Images/Fruits" --enable-fruits` | Resizes the fruit photos in that folder to WebP, creates the matching fruit products (sample prices) with the photo as main picture, and switches the Fruits tab on. Safe to re-run; never overwrites admin changes |
 | `npm --prefix backend run create-admin -- email "Name" manager "Password123"` | Add / reset an admin |
 
 ### Ports already used on this machine?
@@ -94,7 +95,7 @@ Money is `NUMERIC(10,2)` (calculated in paise in code), timestamps are `TIMESTAM
 ## 5. What is implemented
 
 **Customer shop**
-- Flowers and Fruits as two top-level tabs. Fruits stays hidden until the admin enables it, and then shows one simple list.
+- Flowers and Fruits as two separate top-level tabs. The shop opens on **Flowers**; customers tap **Fruits** to see fruits. The admin can switch the Fruits tab off or on in Settings.
 - Home starts with "What do you need flowers for?" purpose tiles, a 3-step indicator, the active festival collection, popular items, reorder of recent orders, and an Event Planner link.
 - Category pages filter by date, budget, colour and occasion, with a sort order. A product can sit in several categories.
 - Product page: size, colour and wrapping choices with a live total, a quantity stepper that respects units (e.g. 0.25 kg steps), combo contents with the bundle discount, season and lead-time notes, and similar substitutes when an item is sold out.
@@ -118,7 +119,7 @@ Money is `NUMERIC(10,2)` (calculated in paise in code), timestamps are `TIMESTAM
 **Later (structured for, not built):** SMS provider for OTP (`routes/customer.js`, marked spot), online payment gateway, daily/weekly subscriptions, festival reminders, recommendations.
 
 ## 6. Sample data
-The seed prices are reasonable Hyderabad examples meant to be edited. The product pictures are generated illustrations in `backend/uploads/samples/`. Replace them with real photos via Admin → Products → Upload photo. Delivery-area pincodes are examples too, so check them in Admin → Delivery.
+The seed prices are reasonable Hyderabad examples meant to be edited. The fruit photos come from `import:fruits` (stored in `backend/uploads/products/fruits/`, git-ignored). The other product pictures are generated illustrations in `backend/uploads/samples/`. Replace them with real photos via Admin → Products → Upload photo. Delivery-area pincodes are examples too, so check them in Admin → Delivery.
 
 ## 7. Splitting into separate GitHub repositories (optional)
 Everything is in one repo now. To publish the admin portal separately while keeping history:
