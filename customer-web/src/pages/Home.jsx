@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { useFetch, ProductGrid, Spinner, Steps, ProductCard, useReorder } from '../components.jsx';
+import { Icon } from '../icons.jsx';
 import { inr, fmtDate, STATUS_TEXT } from '../format.js';
 
 export default function Home() {
@@ -8,20 +9,38 @@ export default function Home() {
   const cats = useFetch('/categories?department=flowers');
   const featured = useFetch('/products?department=flowers&featured=1&limit=8');
   const collections = useFetch('/collections');
+  const fruitPeek = useFetch(fruitsEnabled ? '/products?department=fruits&limit=6' : null);
   const purposes = (cats.data || []).filter((c) => c.is_purpose);
+  const isPhoto = (p) => p.image_url && !p.image_url.endsWith('.svg');
+  const heroImages = (featured.data?.products || []).filter(isPhoto).slice(0, 3);
+  const fruitImages = (fruitPeek.data?.products || []).filter(isPhoto).slice(0, 3);
 
   return (
-    <div className="page">
+    <div className="page page-home">
       <section className="hero">
-        <div className="container">
-          <h1>{config?.store?.tagline || 'Fresh flowers for every occasion'}</h1>
-          <p className="hero-sub">Choose what you need flowers for — we will show the right sets, bouquets and delivery times.</p>
+        <div className="container hero-inner">
+          <div className="hero-copy">
+            <span className="hero-kicker"><Icon name="sparkle" size={16} /> {t('hero_kicker')}</span>
+            <h1>{config?.store?.tagline || 'Fresh flowers for every occasion'}</h1>
+            <p className="hero-sub">Choose what you need flowers for — we will show the right sets, bouquets and delivery times.</p>
+            <div className="hero-ctas">
+              <a href="#purposes" className="btn btn-light btn-lg">{t('hero_cta')} <Icon name="arrow" size={18} /></a>
+              {fruitsEnabled && <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>}
+            </div>
+          </div>
+          {heroImages.length === 3 ? (
+            <div className="hero-art" aria-hidden="true">
+              {heroImages.map((p, i) => <img key={p.id} src={p.image_url} alt="" className={`hero-img hero-img-${i}`} />)}
+            </div>
+          ) : <HeroBloom />}
         </div>
       </section>
 
       <div className="container">
-        <section className="section">
-          <h2 className="section-title">{t('what_for')}</h2>
+        <section className="section section-first" id="purposes">
+          <div className="section-head">
+            <h2 className="section-title">{t('what_for')}</h2>
+          </div>
           {cats.loading ? <Spinner /> : (
             <div className="purpose-grid">
               {purposes.map((c) => (
@@ -31,8 +50,12 @@ export default function Home() {
                 </Link>
               ))}
               <Link to="/flowers/bouquets?gift=1" className="purpose-tile purpose-gift">
-                <span className="purpose-icon" aria-hidden="true">🎁</span>
-                <span className="purpose-name">{t('send_gift')}</span>
+                <span className="purpose-icon purpose-icon-svg" aria-hidden="true"><Icon name="gift" size={26} /></span>
+                <span className="purpose-text">
+                  <span className="purpose-name">{t('send_gift')}</span>
+                  <span className="purpose-sub">{t('send_gift_sub')}</span>
+                </span>
+                <Icon name="chevron" size={18} className="purpose-chev" />
               </Link>
             </div>
           )}
@@ -47,12 +70,16 @@ export default function Home() {
 
         {fruitsEnabled && (
           <Link to="/fruits" className="banner banner-fruits">
-            <span className="banner-emoji" aria-hidden="true">🍎🍌🥭</span>
-            <span>
+            <span className="banner-media" aria-hidden="true">
+              {fruitImages.length
+                ? fruitImages.map((p) => <img key={p.id} src={p.image_url} alt="" />)
+                : <span className="banner-icon"><Icon name="fruit" size={28} /></span>}
+            </span>
+            <span className="banner-text">
               <strong>{t('fruits_now')}</strong>
               <span>{t('fruits_now_sub')}</span>
             </span>
-            <span className="banner-cta">Shop fruits →</span>
+            <span className="banner-cta"><Icon name="arrow" size={20} /></span>
           </Link>
         )}
 
@@ -60,7 +87,8 @@ export default function Home() {
           <section className="section" key={c.id}>
             <div className="section-head">
               <div>
-                <h2 className="section-title">🪔 {nameOf(c)}</h2>
+                <span className="eyebrow">Festival special</span>
+                <h2 className="section-title">{nameOf(c)}</h2>
                 {c.description && <p className="muted">{c.description}</p>}
               </div>
             </div>
@@ -73,18 +101,18 @@ export default function Home() {
         <section className="section">
           <div className="section-head">
             <h2 className="section-title">{t('featured')}</h2>
-            <Link to="/flowers" className="link">See all →</Link>
+            <Link to="/flowers" className="link link-arrow">{t('see_all')} <Icon name="chevron" size={16} /></Link>
           </div>
           {featured.loading ? <Spinner /> : <ProductGrid products={featured.data?.products} />}
         </section>
 
         <Link to="/event-planner" className="banner banner-event">
-          <span className="banner-emoji" aria-hidden="true">💍🛕🎉</span>
-          <span>
+          <span className="banner-media" aria-hidden="true"><span className="banner-icon"><Icon name="calendar" size={28} /></span></span>
+          <span className="banner-text">
             <strong>{t('event_planner')}</strong>
             <span>{t('event_planner_sub')}</span>
           </span>
-          <span className="banner-cta">Plan now →</span>
+          <span className="banner-cta"><Icon name="arrow" size={20} /></span>
         </Link>
 
         <section className="section">
@@ -98,11 +126,11 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="trust">
-          <div><span>🌿</span><strong>Fresh every morning</strong><small>Stock updated daily</small></div>
-          <div><span>🕘</span><strong>Pick your time</strong><small>Express or time slot</small></div>
-          <div><span>🤝</span><strong>No silent swaps</strong><small>We ask before substituting</small></div>
-          <div><span>💵</span><strong>Cash or UPI</strong><small>Pay on delivery</small></div>
+        <section className="trust" aria-label="Why order with us">
+          <div><span className="trust-icon"><Icon name="leaf" /></span><strong>{t('trust_fresh')}</strong><small>{t('trust_fresh_sub')}</small></div>
+          <div><span className="trust-icon"><Icon name="clock" /></span><strong>{t('trust_time')}</strong><small>{t('trust_time_sub')}</small></div>
+          <div><span className="trust-icon"><Icon name="shield" /></span><strong>{t('trust_swap')}</strong><small>{t('trust_swap_sub')}</small></div>
+          <div><span className="trust-icon"><Icon name="wallet" /></span><strong>{t('trust_pay')}</strong><small>{t('trust_pay_sub')}</small></div>
         </section>
       </div>
     </div>
@@ -118,7 +146,7 @@ function ReorderStrip() {
 
   return (
     <section className="section">
-      <h2 className="section-title">🔁 {t('reorder_title')}</h2>
+      <h2 className="section-title"><Icon name="repeat" size={20} /> {t('reorder_title')}</h2>
       <div className="reorder-list">
         {recent.map((o) => (
           <div key={o.id} className="card reorder-card">
@@ -131,5 +159,26 @@ function ReorderStrip() {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Decorative bloom for the hero (used until real flower photos are uploaded) */
+function HeroBloom() {
+  const petals = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <div className="hero-art hero-bloom" aria-hidden="true">
+      <svg viewBox="-100 -100 200 200" width="300" height="300">
+        <defs>
+          <radialGradient id="hb-petal" cx="0.5" cy="0.9" r="0.9">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
+            <stop offset="1" stopColor="#fbcfe8" stopOpacity="0.75" />
+          </radialGradient>
+        </defs>
+        <g className="hb-outer">{petals.map((a) => <ellipse key={a} cx="0" cy="-52" rx="24" ry="46" transform={`rotate(${a})`} fill="url(#hb-petal)" />)}</g>
+        <g className="hb-inner">{petals.map((a) => <ellipse key={a} cx="0" cy="-30" rx="15" ry="28" transform={`rotate(${a + 22.5})`} fill="#fff" opacity="0.9" />)}</g>
+        <circle r="20" fill="#f59e0b" />
+        <circle r="9" fill="#fde68a" />
+      </svg>
+    </div>
   );
 }

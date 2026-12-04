@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useApp } from '../store.jsx';
-import { useFetch, OtpLogin, Spinner, ErrorBox } from '../components.jsx';
+import { useFetch, OtpLogin, Spinner, ErrorBox, AppCard } from '../components.jsx';
+import { Icon } from '../icons.jsx';
 import { inr, fmtDate } from '../format.js';
 
 export function LoginPage() {
@@ -66,6 +67,7 @@ export function AccountPage() {
         <h1>{t('account')}</h1>
         <button className="btn btn-ghost btn-sm" onClick={() => { signOut(); navigate('/'); }}>{t('sign_out')}</button>
       </div>
+      <AppCard />
       <div className="account-grid">
         <section className="card pad">
           <h2 className="h3">Profile</h2>
@@ -93,7 +95,7 @@ export function AccountPage() {
               ))}
             </ul>
           )}
-          <Link to="/orders" className="btn btn-outline btn-block">📦 {t('orders')}</Link>
+          <Link to="/orders" className="btn btn-outline btn-block"><Icon name="package" size={18} /> {t('orders')}</Link>
         </section>
       </div>
 

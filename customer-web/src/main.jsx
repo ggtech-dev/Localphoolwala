@@ -2,7 +2,8 @@ import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { AppProvider, useApp } from './store.jsx';
-import { Header, BottomNav, Footer, Toast, Empty, Spinner, ErrorBox, ErrorBoundary } from './components.jsx';
+import { Header, BottomNav, Footer, Toast, Empty, Spinner, ErrorBox, ErrorBoundary, InstallBanner } from './components.jsx';
+import { registerServiceWorker } from './pwa.js';
 import Home from './pages/Home.jsx';
 import { FlowersHome, CategoryPage, FruitsPage, SearchPage } from './pages/Browse.jsx';
 import ProductPage from './pages/Product.jsx';
@@ -13,6 +14,8 @@ import { AccountPage, LoginPage } from './pages/Account.jsx';
 import EventPlanner from './pages/EventPlanner.jsx';
 import './styles.css';
 
+registerServiceWorker();
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -22,9 +25,19 @@ function ScrollToTop() {
 function Shell() {
   const { config, configError, loadConfig } = useApp();
   if (configError) {
-    return <div className="container page"><ErrorBox message={`Shop is unavailable: ${configError}`} onRetry={loadConfig} /></div>;
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    return (
+      <div className="boot">
+        <img src="/icons/icon-192.png" alt="" width="72" height="72" />
+        <div className="container narrow" style={{ textAlign: 'center' }}>
+          <h2>{offline ? 'You are offline' : 'The shop could not be opened'}</h2>
+          <p className="muted">{offline ? 'Connect to the internet to see today’s flowers, fruits and prices.' : configError}</p>
+          <button className="btn btn-primary" onClick={loadConfig}>Try again</button>
+        </div>
+      </div>
+    );
   }
-  if (!config) return <div className="container page"><Spinner label="Opening the shop…" /></div>;
+  if (!config) return <div className="boot"><img src="/icons/icon-192.png" alt="" width="72" height="72" /><Spinner label="Opening the shop…" /></div>;
   return (
     <>
       <Header />
@@ -47,6 +60,7 @@ function Shell() {
         </Routes>
       </main>
       <Footer />
+      <InstallBanner />
       <BottomNav />
       <Toast />
     </>

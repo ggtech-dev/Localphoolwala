@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { useFetch, ProductGrid, Spinner, ErrorBox, Empty, Steps } from '../components.jsx';
+import { Icon } from '../icons.jsx';
 import { addDays, dayLabel } from '../format.js';
 
 const BUDGETS = [
@@ -158,7 +159,7 @@ export function FruitsPage() {
   return (
     <div className="container page">
       <div className="page-head">
-        <h1>🍎 Fruits</h1>
+        <h1><span className="title-icon title-icon-fruits"><Icon name="fruit" size={24} /></span> Fruits</h1>
         <p className="muted">Daily and seasonal fruits, pooja fruit packs, gift baskets and trays for functions.</p>
       </div>
       {today && <Filters department="fruits" state={state} setState={setState} today={today} />}

@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './api.js';
 import { useApp, cartKey } from './store.jsx';
 import { inr, qtyText, unitName, fmtDateTime } from './format.js';
+import { Icon, Logo } from './icons.jsx';
+import { useInstall, installDismissed, dismissInstall } from './pwa.js';
 
 // ---------------------------------------------------------------------------
 // Data hook
@@ -65,7 +67,7 @@ export function Steps({ current }) {
     <ol className="steps" aria-label="Order steps">
       {steps.map((s, i) => (
         <li key={s} className={i + 1 < current ? 'done' : i + 1 === current ? 'active' : ''} aria-current={i + 1 === current ? 'step' : undefined}>
-          <span className="step-num">{i + 1 < current ? '✓' : i + 1}</span>
+          <span className="step-num">{i + 1 < current ? <Icon name="check" size={14} stroke={3} /> : i + 1}</span>
           <span className="step-label">{s}</span>
         </li>
       ))}
@@ -88,8 +90,8 @@ export function QtyStepper({ value, min = 1, step = 1, max = 50, unit, onChange,
 
 export function ProductImage({ src, alt, className = '' }) {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) return <div className={`img-fallback ${className}`} aria-label={alt}>🌸</div>;
-  return <img className={className} src={src} alt={alt} loading="lazy" onError={() => setFailed(true)} />;
+  if (!src || failed) return <div className={`img-fallback ${className}`} role="img" aria-label={alt}><Icon name="flower" size={40} stroke={1.4} /></div>;
+  return <img className={className} src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
 export function AvailabilityBadge({ availability }) {
@@ -137,7 +139,7 @@ export function ProductCard({ p }) {
           </div>
           {available ? (
             <button className="btn btn-sm btn-primary" onClick={quickAdd} aria-label={`Add ${p.name}`}>
-              {p.has_options ? 'Choose' : 'Add'}
+              {p.has_options ? 'Choose' : <><Icon name="plus" size={16} stroke={2.4} /> Add</>}
             </button>
           ) : (
             <AvailabilityBadge availability={p.availability} />
@@ -224,6 +226,7 @@ export function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const onFruits = location.pathname.startsWith('/fruits');
+  const onFlowers = location.pathname === '/' || location.pathname.startsWith('/flowers');
 
   const submit = (e) => {
     e.preventDefault();
@@ -234,40 +237,47 @@ export function Header() {
     <header className="site-header">
       <div className="container header-row">
         <Link to="/" className="brand" aria-label="Home">
-          <span className="brand-mark" aria-hidden="true">🌼</span>
-          <span className="brand-name">{config?.store?.name || 'Poolu & Pandlu'}</span>
+          <Logo size={36} />
+          <span className="brand-text">
+            <span className="brand-name">{config?.store?.name || 'Poolu & Pandlu'}</span>
+            <span className="brand-sub">Flowers · Fruits · Telangana</span>
+          </span>
         </Link>
         <form className="search" onSubmit={submit} role="search">
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search_placeholder')} aria-label="Search products" />
-          <button className="search-btn" aria-label="Search">🔍</button>
+          <Icon name="search" size={18} className="search-icon" />
+          <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search_placeholder')} aria-label="Search products" />
         </form>
         <div className="header-actions">
-          <button className="btn btn-ghost btn-sm lang-btn" onClick={() => setLang(lang === 'en' ? 'te' : 'en')} aria-label="Change language">
-            {t('language')}
+          <button className="pill-btn lang-btn" onClick={() => setLang(lang === 'en' ? 'te' : 'en')} aria-label="Change language">
+            <Icon name="globe" size={17} /> <span>{t('language')}</span>
           </button>
           {customer && <NotificationBell />}
-          <Link to={customer ? '/account' : '/login'} className="icon-link hide-mobile" aria-label={t('account')}>
-            👤 <span className="hide-tablet">{customer ? customer.name?.split(' ')[0] || t('account') : t('sign_in')}</span>
+          <Link to={customer ? '/account' : '/login'} className="icon-btn hide-mobile" aria-label={t('account')}>
+            <Icon name="user" />
+            <span className="hide-tablet icon-btn-label">{customer ? customer.name?.split(' ')[0] || t('account') : t('sign_in')}</span>
           </Link>
-          <Link to="/cart" className="icon-link cart-link" aria-label={`${t('cart')}, ${cartCount} items`}>
-            🛒<span className="hide-mobile"> {t('cart')}</span>
-            {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+          <Link to="/cart" className="icon-btn cart-link" aria-label={`${t('cart')}, ${cartCount} items`}>
+            <Icon name="cart" />
+            <span className="hide-mobile icon-btn-label">{t('cart')}</span>
+            {cartCount > 0 && <span className="count-badge">{cartCount}</span>}
           </Link>
         </div>
       </div>
-      <nav className="container dept-tabs" aria-label="Shop departments">
-        <NavLink to="/" end className={({ isActive }) => `dept-tab ${isActive || (!onFruits && location.pathname.startsWith('/flowers')) ? 'active' : ''}`}>
-          🌸 {t('flowers')}
-        </NavLink>
-        {fruitsEnabled && (
-          <NavLink to="/fruits" className={({ isActive }) => `dept-tab ${isActive ? 'active' : ''}`}>
-            🍎 {t('fruits')}
+      <div className="container">
+        <nav className="dept-tabs" aria-label="Shop departments">
+          <NavLink to="/" end className={() => `dept-tab ${onFlowers ? 'active' : ''}`}>
+            <Icon name="flower" size={19} /> {t('flowers')}
           </NavLink>
-        )}
-        <NavLink to="/event-planner" className={({ isActive }) => `dept-tab dept-tab-soft ${isActive ? 'active' : ''}`}>
-          📋 <span className="hide-mobile">Events &amp; bulk</span><span className="show-mobile">Events</span>
-        </NavLink>
-      </nav>
+          {fruitsEnabled && (
+            <NavLink to="/fruits" className={() => `dept-tab dept-tab-fruits ${onFruits ? 'active' : ''}`}>
+              <Icon name="fruit" size={19} /> {t('fruits')}
+            </NavLink>
+          )}
+          <NavLink to="/event-planner" className={({ isActive }) => `dept-tab dept-tab-events ${isActive ? 'active' : ''}`}>
+            <Icon name="calendar" size={18} /> <span className="hide-mobile">Events &amp; bulk</span><span className="show-mobile">Events</span>
+          </NavLink>
+        </nav>
+      </div>
     </header>
   );
 }
@@ -293,8 +303,9 @@ function NotificationBell() {
   };
   return (
     <div className="bell" ref={ref}>
-      <button className="icon-link" onClick={toggle} aria-label={`Notifications, ${data.unread} unread`} aria-expanded={open}>
-        🔔{data.unread > 0 && <span className="cart-count">{data.unread}</span>}
+      <button className="icon-btn" onClick={toggle} aria-label={`Notifications, ${data.unread} unread`} aria-expanded={open}>
+        <Icon name="bell" />
+        {data.unread > 0 && <span className="count-badge">{data.unread}</span>}
       </button>
       {open && (
         <div className="dropdown" role="menu">
@@ -314,35 +325,126 @@ function NotificationBell() {
 }
 
 export function BottomNav() {
-  const { t, cartCount, customer } = useApp();
+  const { t, cartCount, customer, fruitsEnabled } = useApp();
+  const { pathname } = useLocation();
+  const flowersActive = pathname === '/' || pathname.startsWith('/flowers');
   return (
     <nav className="bottom-nav" aria-label="Main">
-      <NavLink to="/" end>🏠<span>{t('home')}</span></NavLink>
-      <NavLink to="/flowers">🌸<span>{t('flowers')}</span></NavLink>
-      <NavLink to="/orders">📦<span>{t('orders')}</span></NavLink>
-      <NavLink to="/cart" className="bn-cart">🛒<span>{t('cart')}</span>{cartCount > 0 && <b className="cart-count">{cartCount}</b>}</NavLink>
-      <NavLink to={customer ? '/account' : '/login'}>👤<span>{t('account')}</span></NavLink>
+      <NavLink to="/" end className={() => (flowersActive ? 'active' : '')}>
+        <Icon name={fruitsEnabled ? 'flower' : 'home'} /><span>{fruitsEnabled ? t('flowers') : t('home')}</span>
+      </NavLink>
+      {fruitsEnabled
+        ? <NavLink to="/fruits"><Icon name="fruit" /><span>{t('fruits')}</span></NavLink>
+        : <NavLink to="/flowers" end><Icon name="flower" /><span>{t('flowers')}</span></NavLink>}
+      <NavLink to="/orders"><Icon name="package" /><span>{t('orders')}</span></NavLink>
+      <NavLink to="/cart" className="bn-cart">
+        <Icon name="cart" /><span>{t('cart')}</span>
+        {cartCount > 0 && <b className="count-badge">{cartCount}</b>}
+      </NavLink>
+      <NavLink to={customer ? '/account' : '/login'}><Icon name="user" /><span>{t('account')}</span></NavLink>
     </nav>
   );
 }
 
 export function Footer() {
-  const { config } = useApp();
+  const { config, t } = useApp();
   const s = config?.store;
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
-        <div>
-          <strong>{s?.name}</strong>
-          <p className="muted small">{s?.tagline}</p>
+        <div className="footer-brand">
+          <Logo size={40} />
+          <div>
+            <strong>{s?.name}</strong>
+            <p className="muted small">{s?.tagline}</p>
+          </div>
         </div>
-        <div className="small">
-          <p>📞 <a href={`tel:${s?.support_phone?.replace(/\s/g, '')}`}>{s?.support_phone}</a></p>
-          {s?.support_whatsapp && <p>💬 <a href={`https://wa.me/${s.support_whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp</a></p>}
-          <p className="muted">Open {config?.hours?.open_time}–{config?.hours?.close_time} IST · Prices in INR</p>
+        <div className="footer-contact small">
+          {s?.support_phone && <a className="footer-link" href={`tel:${s.support_phone.replace(/\s/g, '')}`}><Icon name="phone" size={17} /> {s.support_phone}</a>}
+          {s?.support_whatsapp && <a className="footer-link" href={`https://wa.me/${s.support_whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><Icon name="chat" size={17} /> WhatsApp</a>}
+          <span className="muted"><Icon name="clock" size={17} /> Open {config?.hours?.open_time}–{config?.hours?.close_time} IST · Prices in INR</span>
+        </div>
+        <div className="footer-app">
+          <InstallButton className="btn btn-outline btn-sm" label={t('install_btn')} />
         </div>
       </div>
     </footer>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Install the app (PWA): bottom banner + iPhone steps sheet + reusable button
+// ---------------------------------------------------------------------------
+export function InstallButton({ className = 'btn btn-primary', label }) {
+  const { canPrompt, iosSteps, install } = useInstall();
+  const [sheet, setSheet] = useState(false);
+  if (!canPrompt && !iosSteps) return null;
+  return (
+    <>
+      <button type="button" className={className} onClick={() => (canPrompt ? install() : setSheet(true))}>
+        <Icon name="download" size={18} /> {label}
+      </button>
+      {sheet && <IosInstallSheet onClose={() => setSheet(false)} />}
+    </>
+  );
+}
+
+export function InstallBanner() {
+  const { t } = useApp();
+  const { canPrompt, iosSteps, install } = useInstall();
+  const [hidden, setHidden] = useState(installDismissed);
+  const [sheet, setSheet] = useState(false);
+  const { pathname } = useLocation();
+  // Not on product / cart / checkout pages: they have their own bottom buy bar and need a calm screen
+  const busyPage = /^\/(p|cart|checkout|login)(\/|$)/.test(pathname);
+  if (hidden || (!canPrompt && !iosSteps) || busyPage) return null;
+
+  const close = () => { dismissInstall(); setHidden(true); };
+  const go = async () => {
+    if (canPrompt) {
+      const outcome = await install();
+      if (outcome === 'accepted') setHidden(true);
+    } else setSheet(true);
+  };
+  return (
+    <>
+      <div className="install-banner" role="region" aria-label={t('install_title')}>
+        <img src="/icons/icon-192.png" alt="" width="44" height="44" className="install-icon" />
+        <div className="install-text">
+          <strong>{t('install_title')}</strong>
+          <span>{t('install_sub')}</span>
+        </div>
+        <button type="button" className="btn btn-primary btn-sm" onClick={go}>{t('install_btn')}</button>
+        <button type="button" className="install-close" onClick={close} aria-label={t('not_now')}><Icon name="close" size={18} /></button>
+      </div>
+      {sheet && <IosInstallSheet onClose={() => setSheet(false)} />}
+    </>
+  );
+}
+
+function IosInstallSheet({ onClose }) {
+  const { t } = useApp();
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="ios-sheet-title" onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-grip" aria-hidden="true" />
+        <div className="row-between">
+          <h3 id="ios-sheet-title">{t('install_ios_title')}</h3>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+        </div>
+        <ol className="ios-steps">
+          <li><span className="ios-step-icon"><Icon name="share" /></span>{t('install_ios_1')}</li>
+          <li><span className="ios-step-icon"><Icon name="plusSquare" /></span>{t('install_ios_2')}</li>
+          <li><span className="ios-step-icon"><Icon name="check" /></span>{t('install_ios_3')}</li>
+        </ol>
+        <button type="button" className="btn btn-primary btn-block" onClick={onClose}>OK</button>
+      </div>
+    </div>
   );
 }
 
@@ -446,4 +548,21 @@ export class ErrorBoundary extends Component {
       </div>
     );
   }
+}
+
+/** "Get the app" card for the Account page (hidden when already installed or the browser cannot install) */
+export function AppCard() {
+  const { t } = useApp();
+  const { canPrompt, iosSteps } = useInstall();
+  if (!canPrompt && !iosSteps) return null;
+  return (
+    <section className="card pad app-card">
+      <img src="/icons/icon-192.png" alt="" width="56" height="56" />
+      <div>
+        <strong>{t('install_title')}</strong>
+        <p className="muted small">{t('install_sub')}</p>
+      </div>
+      <InstallButton className="btn btn-primary btn-sm" label={t('install_btn')} />
+    </section>
+  );
 }
