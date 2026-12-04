@@ -5,9 +5,8 @@ import { parse, notFound, badRequest } from '../lib/errors.js';
 import { getSettings, enabledPaymentMethods } from '../lib/settings.js';
 import { todayIST, isValidDateStr, addDays } from '../lib/time.js';
 import { PRODUCT_SELECT, toPublicProduct, getProductDetail, isFruitsEnabled } from '../services/catalog.js';
-import { getDeliveryOptions, findAreaByPincode, publicArea, deliveryFeePaise } from '../services/delivery.js';
+import { getDeliveryOptions, findAreaByPincode, publicArea } from '../services/delivery.js';
 import { priceCart, stripInternal, cartItemSchema } from '../services/orders.js';
-import { toPaise, fromPaise } from '../lib/money.js';
 
 const router = Router();
 
@@ -237,18 +236,19 @@ router.post('/cart/quote', async (req, res) => {
     date,
     lines: stripInternal(priced.lines),
     problems: priced.problems,
-    subtotal: fromPaise(priced.subtotalPaise),
+    subtotal: priced.subtotal,
     max_lead_hours: priced.maxLeadHours,
     has_fruits: priced.hasFruits,
   };
   if (body.pincode) {
     const area = await findAreaByPincode({ query }, body.pincode);
     if (area) {
-      const fee = deliveryFeePaise(area, priced.subtotalPaise, body.delivery_type === 'asap', toPaise);
+      // Fee, total and minimum-order check from PostgreSQL (fn_cart_totals)
+      const { rows: [t] } = await query('SELECT * FROM fn_cart_totals($1::jsonb, $2, $3)', [JSON.stringify(priced.orderItems), area.id, body.delivery_type === 'asap']);
       out.area = publicArea(area);
-      out.delivery_fee = fromPaise(fee);
-      out.total = fromPaise(priced.subtotalPaise + fee);
-      out.below_minimum = priced.subtotalPaise < toPaise(area.min_order_amount);
+      out.delivery_fee = t.delivery_fee;
+      out.total = t.total;
+      out.below_minimum = t.below_minimum;
     } else {
       out.area = null;
       out.area_message = "Sorry, we don't deliver to this pincode yet.";

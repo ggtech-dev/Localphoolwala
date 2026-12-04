@@ -2,7 +2,7 @@ import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { AppProvider, useApp } from './store.jsx';
-import { Header, BottomNav, Footer, Toast, Empty, Spinner, ErrorBox, ErrorBoundary, InstallBanner } from './components.jsx';
+import { Header, BottomNav, Footer, Toast, Empty, Spinner, ErrorBox, ErrorBoundary, InstallBanner, ContactFab } from './components.jsx';
 import { registerServiceWorker } from './pwa.js';
 import Home from './pages/Home.jsx';
 import { FlowersHome, CategoryPage, FruitsPage, SearchPage } from './pages/Browse.jsx';
@@ -61,6 +61,7 @@ function Shell() {
       </main>
       <Footer />
       <InstallBanner />
+      <ContactFab />
       <BottomNav />
       <Toast />
     </>

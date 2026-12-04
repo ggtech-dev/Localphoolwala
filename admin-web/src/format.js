@@ -50,6 +50,8 @@ export function unitName(unit, qty = 1) {
 
 export function qtyText(qty, unit) {
   const q = Number(qty);
+  // Weights: 0.25 kg → "250 g", 1.5 kg → "1.5 kg"
+  if (unit === 'kg') return q < 1 ? `${Math.round(q * 1000)} g` : `${Number(q.toFixed(2))} kg`;
   return `${Number.isInteger(q) ? q : q.toFixed(2).replace(/0$/, '')} ${unitName(unit, q)}`;
 }
 

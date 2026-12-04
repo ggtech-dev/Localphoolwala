@@ -127,10 +127,4 @@ export async function getDeliveryOptions(runner = { query }, { pincode, date, se
   return result;
 }
 
-/** Delivery fee for a subtotal (paise) — base fee waived above the free-delivery threshold. */
-export function deliveryFeePaise(area, subtotalPaise, isAsap, toPaise) {
-  let fee = toPaise(area.delivery_fee);
-  if (area.free_delivery_above !== null && subtotalPaise >= toPaise(area.free_delivery_above)) fee = 0;
-  if (isAsap) fee += toPaise(area.asap_fee);
-  return fee;
-}
+// The delivery fee itself is calculated in PostgreSQL: fn_delivery_fee / fn_cart_totals (migrations/004_pricing_functions.sql)

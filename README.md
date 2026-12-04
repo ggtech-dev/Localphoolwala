@@ -46,7 +46,7 @@ Other commands:
 | `npm run test:api` | End-to-end API test (API must be running). Uses phone 9999900001 and deletes its own data |
 | `npm run build` | Production builds of both React apps (`dist/`) |
 | `npm --prefix backend run import:fruits -- "F:/Images/Fruits" --enable-fruits` | Resizes the fruit photos in that folder to WebP, creates the matching fruit products (sample prices) with the photo as main picture, and switches the Fruits tab on. Safe to re-run; never overwrites admin changes |
-| `npm --prefix backend run import:flowers -- loose "C:/path/to/loose_flowers"` | Same as the fruit import, for flower photo sets named as in `docs/flower_image_list.csv` (set `loose` = vidi poolu). Existing sample products get the photo and the local name. New sets (dandalu, pooja leaves…) are added in `backend/scripts/import-flower-photos.js` |
+| `npm --prefix backend run import:flowers -- loose "C:/path/to/loose_flowers"` | Same as the fruit import, for flower photo sets named as in `docs/flower_image_list.csv` (sets: `loose` = vidi poolu, `garlands` = dandalu + pooja aakulu, `festivals` = Bathukamma / Vinayaka Chavithi / Varalakshmi sets & torans). Existing sample products get the photo and the local name. Add new sets in `backend/scripts/import-flower-photos.js` |
 | `npm --prefix backend run create-admin -- email "Name" manager "Password123"` | Add / reset an admin |
 
 ### Ports already used on this machine?
@@ -90,7 +90,7 @@ Other commands:
 | `trg_notify_new_order` | `pg_notify('new_order')` → instant admin alert |
 | `v_low_stock_today` | Low-stock list |
 
-Money is `NUMERIC(10,2)` (calculated in paise in code), timestamps are `TIMESTAMPTZ`, and every DB session runs in `Asia/Kolkata`.
+Money is `NUMERIC(10,2)` and **all price calculations run in PostgreSQL** (migrations `004_pricing_functions.sql`, `005_admin_money_functions.sql`): `fn_qty_is_valid`, `fn_unit_price`, `fn_line_total`, `fn_price_lines`, `fn_delivery_fee`, `fn_cart_totals` (subtotal, fee, total, minimum order), `fn_display_price` / `fn_display_per` (loose flowers shown per 50 g), `fn_weight_choices` (50 g … 5 kg buttons with prices), `fn_quotation_subtotal` / `fn_quotation_amount` and `fn_order_payments` (paid, refunded, refundable). The API never does money arithmetic itself. Loose flowers are stored per kg (= 50 g price × 20) and customers buy 50 g to 5 kg. Timestamps are `TIMESTAMPTZ`, and every DB session runs in `Asia/Kolkata`.
 
 ## 5. What is implemented
 

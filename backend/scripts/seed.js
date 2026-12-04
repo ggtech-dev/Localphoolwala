@@ -34,15 +34,15 @@ const COLOURS = (list) => list.map((c, i) => ['Colour', c, 0, i === 0]);
 
 const FLOWERS = [
   // ----- Loose flowers / daily pooja -----
-  { slug: 'marigold-banti-loose', name: 'Marigold (Banti) – Loose', name_te: 'బంతి పూలు', price: 120, unit: 'kg', unit_label: 'per kg', min_qty: 0.25, qty_step: 0.25, max_qty: 20,
+  { slug: 'marigold-banti-loose', name: 'Marigold (Banti) – Loose', name_te: 'బంతి పూలు', price: 400, unit: 'kg', unit_label: 'any weight · 50 g to 5 kg', min_qty: 0.05, qty_step: 0.05, max_qty: 5,
     cats: ['loose-flowers', 'daily-pooja', 'festivals'], colors: ['orange', 'yellow'], tags: ['pooja', 'festival', 'diwali', 'dasara'], stock: 40, featured: true,
     short: 'Fresh orange & yellow marigolds for pooja and decoration', emoji: '🌼', bg: ['#ffb703', '#fb8500'] },
   { slug: 'jasmine-malle-string', name: 'Jasmine (Malle) String', name_te: 'మల్లెపూల దండ', price: 60, unit: 'string', unit_label: '1 mura (approx. 1.2 m)', max_qty: 30,
     cats: ['loose-flowers', 'daily-pooja', 'weddings'], colors: ['white'], tags: ['pooja', 'hair', 'wedding'], stock: 60, featured: true,
     short: 'Hand-strung fragrant jasmine for pooja or hair', emoji: '🤍', bg: ['#f1faee', '#a8dadc'], delivery_note: 'Best delivered in the early morning slot.' },
-  { slug: 'chrysanthemum-chamanthi-loose', name: 'Chrysanthemum (Chamanthi) – Loose', name_te: 'చామంతి పూలు', price: 200, unit: 'kg', unit_label: 'per kg', min_qty: 0.25, qty_step: 0.25, max_qty: 20,
+  { slug: 'chrysanthemum-chamanthi-loose', name: 'Chrysanthemum (Chamanthi) – Loose', name_te: 'చామంతి పూలు', price: 500, unit: 'kg', unit_label: 'any weight · 50 g to 5 kg', min_qty: 0.05, qty_step: 0.05, max_qty: 5,
     cats: ['loose-flowers', 'daily-pooja', 'festivals'], colors: ['yellow', 'white'], tags: ['pooja', 'bathukamma'], stock: 25, emoji: '🌻', bg: ['#ffe066', '#f4a261'] },
-  { slug: 'rose-petals-pack', name: 'Rose Petals', name_te: 'గులాబీ రేకులు', price: 90, unit: 'pack', unit_label: '250 g', max_qty: 40,
+  { slug: 'rose-petals-pack', name: 'Rose Petals', name_te: 'గులాబీ రేకులు', price: 600, unit: 'kg', unit_label: 'any weight · 50 g to 5 kg', min_qty: 0.05, qty_step: 0.05, max_qty: 5,
     cats: ['loose-flowers', 'weddings', 'functions'], colors: ['red', 'pink'], tags: ['wedding', 'welcome', 'pooja'], stock: 30, emoji: '🌹', bg: ['#ff8fab', '#c9184a'] },
   { slug: 'lotus-tamara', name: 'Lotus (Tamara Puvvu)', name_te: 'తామర పువ్వు', price: 40, unit: 'piece', unit_label: '1 flower', max_qty: 50,
     cats: ['loose-flowers', 'temple-offerings', 'daily-pooja'], colors: ['pink'], tags: ['pooja', 'lakshmi', 'temple'], stock: 40, emoji: '🪷', bg: ['#ffc8dd', '#e56b6f'] },

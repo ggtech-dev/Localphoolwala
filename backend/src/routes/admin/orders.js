@@ -5,7 +5,6 @@ import { parse, notFound, badRequest, conflict } from '../../lib/errors.js';
 import { requireAdmin } from '../../middleware/auth.js';
 import { broadcastAdmin } from '../../lib/events.js';
 import { todayIST } from '../../lib/time.js';
-import { toPaise, fromPaise } from '../../lib/money.js';
 import { loadOrder, changeOrderStatus, addHistory, notifyCustomer, STATUS_LABELS, OPEN_STATUSES } from '../../services/orders.js';
 
 const router = Router();
@@ -144,30 +143,25 @@ router.post('/orders/:id/payments', guard, async (req, res) => {
     const { rows } = await c.query('SELECT * FROM orders WHERE id = $1 FOR UPDATE', [id]);
     const o = rows[0];
     if (!o) throw notFound('Order not found');
-    const { rows: [sums] } = await c.query(
-      `SELECT COALESCE(SUM(amount) FILTER (WHERE kind = 'payment' AND status = 'success'), 0) AS paid,
-              COALESCE(SUM(amount) FILTER (WHERE kind = 'refund' AND status = 'success'), 0) AS refunded
-         FROM payments WHERE order_id = $1`,
-      [id],
-    );
-    if (b.kind === 'refund' && toPaise(b.amount) > toPaise(sums.paid) - toPaise(sums.refunded)) {
-      throw conflict(`Refund cannot exceed the amount paid (₹${fromPaise(toPaise(sums.paid) - toPaise(sums.refunded))})`);
+    // Sums and checks: PostgreSQL fn_order_payments (migrations/005_admin_money_functions.sql)
+    const { rows: [before] } = await c.query('SELECT *, $2::numeric > refundable AS too_much FROM fn_order_payments($1)', [id, b.amount]);
+    if (b.kind === 'refund' && before.too_much) {
+      throw conflict(`Refund cannot exceed the amount paid (₹${Number(before.refundable)})`);
     }
     await c.query(
       `INSERT INTO payments (order_id, kind, method, amount, status, reference, note, recorded_by) VALUES ($1, $2, $3, $4, 'success', $5, $6, $7)`,
       [id, b.kind, b.method, b.amount, b.reference || null, b.note || null, req.admin.id],
     );
+    const { rows: [after] } = await c.query('SELECT * FROM fn_order_payments($1)', [id]);
     if (b.kind === 'payment') {
-      const paidNow = toPaise(sums.paid) + toPaise(b.amount);
-      if (paidNow >= toPaise(o.total)) {
+      if (after.fully_paid) {
         const newStatus = ['cancelled', 'rejected'].includes(o.status) ? 'refund_pending' : 'paid';
         await c.query('UPDATE orders SET payment_status = $2 WHERE id = $1', [id, newStatus]);
         await addHistory(c, id, 'payment_received', `₹${b.amount} via ${b.method}`, 'admin', req.admin.id);
         if (newStatus === 'refund_pending') await addHistory(c, id, 'refund_pending', 'Order was cancelled; refund due', 'system');
       }
     } else {
-      const refundedNow = toPaise(sums.refunded) + toPaise(b.amount);
-      if (refundedNow >= toPaise(sums.paid)) {
+      if (after.fully_refunded) {
         await c.query(`UPDATE orders SET payment_status = 'refunded' WHERE id = $1`, [id]);
         await addHistory(c, id, 'refunded', `₹${b.amount} refunded via ${b.method}`, 'admin', req.admin.id);
         await notifyCustomer(c, o.customer_id, id, `${o.order_number}: Refunded`, `₹${b.amount} has been refunded.`);

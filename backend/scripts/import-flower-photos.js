@@ -3,14 +3,20 @@
 //   npm run import:flowers -- loose "C:\Users\...\loose_flowers_telugu"
 //
 // Sets (one per photo folder, file names from docs/flower_image_list.csv):
-//   loose   → Vidi poolu (loose flowers & petals)
-// Add the next set (dandalu, pooja leaves, …) to SETS below with the same shape.
+//   loose     → Vidi poolu (loose flowers & petals)
+//   garlands  → Dandalu (garlands & strings) + Pooja aakulu (leaves)
+//   festivals → Telangana festival flowers & pooja sets (Bathukamma, Vinayaka Chavithi, Varalakshmi …)
+// Add the next set to SETS below with the same shape.
 // SAFE TO RE-RUN: never overwrites prices or names an admin changed; each photo is linked once.
 import { pool } from '../src/db.js';
 import { importPhotos, printSummary } from './lib/photo-import.js';
 
 // unit must be one of: piece stem bunch garland string set basket kg box dozen pack tray metre
 // Prices are Siddipet sample prices in INR; the admin can change everything later.
+// Loose flowers are sold by weight. `price` is per kg (= price per 50 g × 20); the shop shows it per 50 g
+// and the customer picks 50 g, 100 g, 250 g … 1 kg, 2 kg, 3 kg, 5 kg (bigger orders go through Events & bulk orders)
+const BY_WEIGHT = { unit: 'kg', unit_label: 'any weight · 50 g to 5 kg', min_qty: 0.05, qty_step: 0.05, max_qty: 5 };
+
 const LOOSE = {
   // existing sample products: attach the photo and give them the local name
   vidi_banthi_poolu: { slug: 'marigold-banti-loose', renameFrom: 'Marigold (Banti) – Loose', newName: 'Loose Marigold (orange)', newNameTe: 'విడి బంతి పూలు' },
@@ -19,23 +25,67 @@ const LOOSE = {
   tamara_puvvu: { slug: 'lotus-tamara', renameFrom: 'Lotus (Tamara Puvvu)', newName: 'Lotus', newNameTe: 'తామర పువ్వు' },
 
   // new products
-  vidi_pasupu_banthi_poolu: { slug: 'loose-marigold-yellow', name: 'Loose Marigold (yellow)', name_te: 'విడి పసుపు బంతి పూలు', unit: 'kg', unit_label: 'per kg', price: 120, min_qty: 0.25, qty_step: 0.25, stock: 40, cats: ['loose-flowers', 'daily-pooja', 'festivals'], tags: ['pooja', 'festival'], colors: ['yellow'] },
-  vidi_gulabilu: { slug: 'loose-desi-roses', name: 'Loose Roses (desi / paneer)', name_te: 'విడి గులాబీలు', unit: 'pack', unit_label: '250 g', price: 70, stock: 40, cats: ['loose-flowers', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['pink', 'red'] },
-  vidi_pasupu_chamanthi: { slug: 'loose-chamanthi-yellow', name: 'Loose Chrysanthemum (yellow)', name_te: 'విడి పసుపు చామంతి పూలు', unit: 'kg', unit_label: 'per kg', price: 180, min_qty: 0.25, qty_step: 0.25, stock: 30, cats: ['loose-flowers', 'daily-pooja', 'festivals'], tags: ['pooja', 'festival'], colors: ['yellow'] },
-  kanakambaralu: { slug: 'kanakambaralu', name: 'Kanakambaram', name_te: 'కనకాంబరాలు', short: 'For hair, garlands and pooja', unit: 'pack', unit_label: '100 g', price: 80, stock: 25, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja', 'wedding'], colors: ['orange'] },
-  vidi_malle_poolu: { slug: 'loose-jasmine-buds', name: 'Loose Jasmine buds', name_te: 'విడి మల్లె పూలు', short: 'Fresh buds — they open by evening', unit: 'pack', unit_label: '100 g', price: 60, stock: 40, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja', 'wedding'], colors: ['white'] },
-  jaji_poolu: { slug: 'jaji-poolu', name: 'Jaji Jasmine', name_te: 'జాజి పూలు', unit: 'pack', unit_label: '100 g', price: 70, stock: 20, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja'], colors: ['white'] },
-  sannajaji_poolu: { slug: 'sannajaji-poolu', name: 'Sannajaji Jasmine', name_te: 'సన్నజాజి పూలు', unit: 'pack', unit_label: '100 g', price: 70, stock: 20, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja'], colors: ['white'] },
-  sampangi_poolu: { slug: 'sampangi-tuberose', name: 'Tuberose', name_te: 'సంపంగి పూలు', unit: 'pack', unit_label: '100 g', price: 40, stock: 25, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja', 'wedding'], colors: ['white'] },
+  vidi_pasupu_banthi_poolu: { slug: 'loose-marigold-yellow', name: 'Loose Marigold (yellow)', name_te: 'విడి పసుపు బంతి పూలు', ...BY_WEIGHT, price: 400, stock: 50, cats: ['loose-flowers', 'daily-pooja', 'festivals'], tags: ['pooja', 'festival'], colors: ['yellow'] },
+  vidi_gulabilu: { slug: 'loose-desi-roses', name: 'Loose Roses (desi / paneer)', name_te: 'విడి గులాబీలు', ...BY_WEIGHT, price: 600, stock: 10, cats: ['loose-flowers', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['pink', 'red'] },
+  vidi_pasupu_chamanthi: { slug: 'loose-chamanthi-yellow', name: 'Loose Chrysanthemum (yellow)', name_te: 'విడి పసుపు చామంతి పూలు', ...BY_WEIGHT, price: 500, stock: 30, cats: ['loose-flowers', 'daily-pooja', 'festivals'], tags: ['pooja', 'festival'], colors: ['yellow'] },
+  kanakambaralu: { slug: 'kanakambaralu', name: 'Kanakambaram', name_te: 'కనకాంబరాలు', short: 'For hair, garlands and pooja', ...BY_WEIGHT, price: 800, stock: 5, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja', 'wedding'], colors: ['orange'] },
+  vidi_malle_poolu: { slug: 'loose-jasmine-buds', name: 'Loose Jasmine buds', name_te: 'విడి మల్లె పూలు', short: 'Fresh buds — they open by evening', ...BY_WEIGHT, price: 700, stock: 8, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja', 'wedding'], colors: ['white'] },
+  jaji_poolu: { slug: 'jaji-poolu', name: 'Jaji Jasmine', name_te: 'జాజి పూలు', ...BY_WEIGHT, price: 700, stock: 3, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja'], colors: ['white'] },
+  sannajaji_poolu: { slug: 'sannajaji-poolu', name: 'Sannajaji Jasmine', name_te: 'సన్నజాజి పూలు', ...BY_WEIGHT, price: 700, stock: 3, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja'], colors: ['white'] },
+  sampangi_poolu: { slug: 'sampangi-tuberose', name: 'Tuberose', name_te: 'సంపంగి పూలు', ...BY_WEIGHT, price: 600, stock: 5, cats: ['loose-flowers', 'daily-pooja', 'weddings'], tags: ['pooja', 'wedding'], colors: ['white'] },
   mandara_poolu: { slug: 'mandara-hibiscus', name: 'Hibiscus', name_te: 'మందార పూలు', short: 'Favourite of Ammavaru and Ganapati', unit: 'pack', unit_label: 'pack of 11', price: 40, stock: 30, cats: ['loose-flowers', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['red'] },
-  ganneru_poolu: { slug: 'ganneru-oleander', name: 'Oleander', name_te: 'గన్నేరు పూలు', unit: 'pack', unit_label: '100 g', price: 30, stock: 25, cats: ['loose-flowers', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['pink', 'red'] },
-  nandivardhanam_poolu: { slug: 'nandivardhanam-poolu', name: 'Crape Jasmine', name_te: 'నందివర్ధనం పూలు', unit: 'pack', unit_label: '100 g', price: 30, stock: 25, cats: ['loose-flowers', 'daily-pooja'], tags: ['pooja'], colors: ['white'] },
-  parijatham_poolu: { slug: 'parijatham-poolu', name: 'Night Jasmine', name_te: 'పారిజాతం పూలు', short: 'Collected fresh at dawn', unit: 'pack', unit_label: '100 g', price: 40, stock: 15, cats: ['loose-flowers', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['white', 'orange'] },
-  mishrama_pula_rekkalu: { slug: 'mixed-petals-rangoli', name: 'Mixed Petals for Rangoli', name_te: 'మిశ్రమ పూల రేకులు', short: 'For pula muggu, welcome and decoration', unit: 'pack', unit_label: '500 g', price: 149, stock: 15, cats: ['loose-flowers', 'decorations', 'functions'], tags: ['decoration', 'wedding', 'festival'], colors: ['mixed'] },
+  ganneru_poolu: { slug: 'ganneru-oleander', name: 'Oleander', name_te: 'గన్నేరు పూలు', ...BY_WEIGHT, price: 400, stock: 3, cats: ['loose-flowers', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['pink', 'red'] },
+  nandivardhanam_poolu: { slug: 'nandivardhanam-poolu', name: 'Crape Jasmine', name_te: 'నందివర్ధనం పూలు', ...BY_WEIGHT, price: 400, stock: 3, cats: ['loose-flowers', 'daily-pooja'], tags: ['pooja'], colors: ['white'] },
+  parijatham_poolu: { slug: 'parijatham-poolu', name: 'Night Jasmine', name_te: 'పారిజాతం పూలు', short: 'Collected fresh at dawn', ...BY_WEIGHT, price: 500, stock: 2, cats: ['loose-flowers', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['white', 'orange'] },
+  mishrama_pula_rekkalu: { slug: 'mixed-petals-rangoli', name: 'Mixed Petals for Rangoli', name_te: 'మిశ్రమ పూల రేకులు', short: 'For pula muggu, welcome and decoration', ...BY_WEIGHT, price: 500, stock: 10, cats: ['loose-flowers', 'decorations', 'functions'], tags: ['decoration', 'wedding', 'festival'], colors: ['mixed'] },
+};
+
+const GARLANDS = {
+  // Dandalu — existing sample products get the photo and the local name
+  malle_dandalu: { slug: 'jasmine-malle-string', cat: 'garlands', renameFrom: 'Jasmine (Malle) String', newName: 'Jasmine String (Malle Danda)', newNameTe: 'మల్లె పూల దండ' },
+  gulabi_dandalu: { slug: 'rose-garland-temple', cat: 'garlands', renameFrom: 'Rose Garland', newName: 'Rose Garland', newNameTe: 'గులాబీ దండ' },
+  tulasi_mala: { slug: 'tulsi-mala', cat: 'garlands', renameFrom: 'Tulsi Mala', newName: 'Tulasi Garland', newNameTe: 'తులసి మాల' },
+  pelli_dandalu: { slug: 'varmala-rose-jasmine', cat: 'garlands', renameFrom: 'Varmala / Jaimala (Pair)', newName: 'Wedding Garlands (pair)', newNameTe: 'పెళ్ళి దండలు' },
+  // Dandalu — new products
+  malle_kanakambaram_dandalu: { slug: 'malle-kanakambaram-string', name: 'Jasmine & Kanakambaram String', name_te: 'మల్లె కనకాంబరం దండ', short: 'For hair and for Ammavaru', unit: 'string', unit_label: '1 mura (approx. 1.2 m)', price: 80, stock: 20, cats: ['garlands', 'daily-pooja', 'weddings'], tags: ['pooja', 'wedding'], colors: ['white', 'orange'] },
+  banthi_poola_dandalu: { slug: 'marigold-garland', name: 'Marigold Garland', name_te: 'బంతి పూల దండ', unit: 'garland', unit_label: 'approx. 3 ft', price: 120, stock: 20, cats: ['garlands', 'daily-pooja', 'festivals', 'temple-offerings'], tags: ['pooja', 'festival'], colors: ['orange', 'yellow'] },
+  chamanthi_dandalu: { slug: 'chamanthi-garland', name: 'Chrysanthemum Garland', name_te: 'చామంతి దండ', unit: 'garland', unit_label: 'approx. 3 ft', price: 150, stock: 15, cats: ['garlands', 'daily-pooja', 'functions'], tags: ['pooja'], colors: ['white', 'yellow'] },
+  devudi_patala_dandalu: { slug: 'god-photo-garlands-5', name: 'Small Garlands for God Photos', name_te: 'దేవుడి పటాల దండలు', short: 'Five small garlands for the pooja room photos', unit: 'set', unit_label: 'set of 5', price: 100, stock: 20, cats: ['garlands', 'daily-pooja'], tags: ['pooja'], colors: ['mixed'] },
+
+  // Pooja aakulu (leaves)
+  tulasi_dalalu: { slug: 'tulasi-leaves', name: 'Tulasi Leaves', name_te: 'తులసి దళాలు', unit: 'bunch', unit_label: 'bunch', price: 20, stock: 30, cats: ['pooja-leaves', 'daily-pooja'], tags: ['pooja'], colors: ['green'] },
+  maredu_dalalu: { slug: 'bilva-leaves', name: 'Bilva Leaves (Maredu)', name_te: 'మారేడు దళాలు', short: 'For Shiva pooja', unit: 'bunch', unit_label: 'bunch', price: 30, stock: 30, cats: ['pooja-leaves', 'daily-pooja', 'temple-offerings'], tags: ['pooja'], colors: ['green'] },
+  garika: { slug: 'durva-grass', name: 'Durva Grass (Garika)', name_te: 'గరిక', short: 'For Ganapati pooja', unit: 'bunch', unit_label: 'bunch', price: 20, stock: 30, cats: ['pooja-leaves', 'daily-pooja'], tags: ['pooja'], colors: ['green'] },
+  mamidi_aakulu: { slug: 'mango-leaves', name: 'Mango Leaves', name_te: 'మామిడి ఆకులు', short: 'For toranam, kalasham and festivals', unit: 'bunch', unit_label: 'bunch of 25', price: 30, stock: 30, cats: ['pooja-leaves', 'festivals', 'decorations'], tags: ['pooja', 'festival'], colors: ['green'] },
+  vepa_aakulu: { slug: 'neem-leaves', name: 'Neem Leaves (Vepa)', name_te: 'వేప ఆకులు', short: 'For Ugadi and Bonalu', unit: 'bunch', unit_label: 'bunch', price: 20, stock: 30, cats: ['pooja-leaves', 'festivals'], tags: ['pooja', 'festival'], colors: ['green'] },
+  arati_aakulu: { slug: 'banana-leaves', name: 'Banana Leaves', name_te: 'అరటి ఆకులు', short: 'For naivedyam and festival meals', unit: 'pack', unit_label: 'pack of 10', price: 60, stock: 20, cats: ['pooja-leaves', 'festivals', 'functions'], tags: ['pooja', 'festival'], colors: ['green'] },
+};
+
+const FESTIVALS = {
+  // existing sample products: attach the photo and give them the local name
+  bathukamma_poola_set: { slug: 'bathukamma-flower-set', cat: 'festivals', renameFrom: 'Bathukamma Flower Set', newName: 'Bathukamma Flower Set', newNameTe: 'బతుకమ్మ పూల సెట్' },
+  mamidi_aakula_toranam: { slug: 'ugadi-mango-leaf-toran', cat: 'festivals', renameFrom: 'Ugadi Mango Leaf & Marigold Toran', newName: 'Mango Leaf Toran', newNameTe: 'మామిడి ఆకుల తోరణం' },
+  banthi_poola_toranam: { slug: 'diwali-dasara-marigold-toran', cat: 'festivals', renameFrom: 'Dasara & Diwali Marigold Toran', newName: 'Marigold Door Toran', newNameTe: 'బంతి పూల తోరణం' },
+  // new products
+  tangedu_poolu: { slug: 'tangedu-poolu', name: 'Tangedu Flowers', name_te: 'తంగేడు పూలు', short: 'The golden flower of Bathukamma', ...BY_WEIGHT, price: 400, stock: 20, cats: ['festivals', 'loose-flowers'], tags: ['festival', 'bathukamma'], colors: ['yellow'], months: [9, 10] },
+  gunugu_poolu: { slug: 'gunugu-poolu', name: 'Gunugu Flowers', name_te: 'గునుగు పూలు', short: 'For the Bathukamma layers — natural or coloured', ...BY_WEIGHT, price: 400, stock: 20, cats: ['festivals', 'loose-flowers'], tags: ['festival', 'bathukamma'], colors: ['white', 'pink'], months: [9, 10] },
+  gummadi_poolu: { slug: 'gummadi-poolu', name: 'Pumpkin Flowers', name_te: 'గుమ్మడి పూలు', short: 'For Bathukamma and Gowramma', unit: 'pack', unit_label: 'pack of 10', price: 50, stock: 15, cats: ['festivals'], tags: ['festival', 'bathukamma'], colors: ['yellow'], months: [9, 10] },
+  vinayaka_chavithi_patri: { slug: 'vinayaka-chavithi-patri', name: 'Vinayaka Chavithi Patri (21 leaves)', name_te: 'వినాయక చవితి పత్రి', short: 'All 21 kinds of patri for Ganapati pooja', unit: 'set', unit_label: 'set of 21 leaves', price: 149, stock: 30, cats: ['festivals', 'pooja-leaves', 'daily-pooja'], tags: ['festival', 'pooja'], colors: ['green'] },
+  varalakshmi_vratham_poolu: { slug: 'varalakshmi-vratham-set', name: 'Varalakshmi Vratham Flower Set', name_te: 'వరలక్ష్మీ వ్రతం పూల సెట్', short: 'Lotus, roses, jasmine string and marigold for the vratham', unit: 'set', unit_label: 'complete pooja set', price: 499, stock: 15, cats: ['festivals', 'daily-pooja'], tags: ['festival', 'pooja'], colors: ['mixed'] },
+};
+
+// New "What do you need flowers for?" tiles a set brings with it (created once, never overwritten)
+const CATEGORIES = {
+  garlands: [
+    { slug: 'garlands', name: 'Dandalu (Garlands)', name_te: 'దండలు', icon: '🌼', sort_order: -2 },
+    { slug: 'pooja-leaves', name: 'Pooja Aakulu (Leaves)', name_te: 'పూజ ఆకులు', icon: '🌿', sort_order: -1 },
+  ],
 };
 
 const SETS = {
   loose: { items: LOOSE, folder: 'flowers-loose' },
+  garlands: { items: GARLANDS, folder: 'flowers-garlands' },
+  festivals: { items: FESTIVALS, folder: 'flowers-festivals' },
 };
 
 const [setName, srcDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -43,8 +93,27 @@ const [setName, srcDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'
 async function main() {
   const set = SETS[setName];
   if (!set) throw new Error(`Choose a set: ${Object.keys(SETS).join(', ')}  e.g. npm run import:flowers -- loose "C:\\path\\to\\photos"`);
+  for (const c of CATEGORIES[setName] || []) {
+    await pool.query(
+      `INSERT INTO categories (department, slug, name, name_te, icon, is_purpose, sort_order)
+       VALUES ('flowers', $1, $2, $3, $4, TRUE, $5) ON CONFLICT (slug) DO NOTHING`,
+      [c.slug, c.name, c.name_te, c.icon, c.sort_order],
+    );
+  }
   const summary = await importPhotos({ srcDir, items: set.items, department: 'flowers', folder: set.folder });
 
+  // Existing sample products marked with `cat` also go into the set's tile
+  for (const def of Object.values(set.items).filter((d) => d.cat)) {
+    await pool.query(
+      `INSERT INTO product_categories (product_id, category_id)
+       SELECT p.id, c.id FROM products p, categories c WHERE p.slug = $1 AND c.slug = $2 ON CONFLICT DO NOTHING`,
+      [def.slug, def.cat],
+    );
+  }
+  if (setName === 'garlands') {
+    // First tiles: Vidi poolu, Dandalu, Pooja aakulu, then Daily pooja …
+    await pool.query("UPDATE categories SET sort_order = -3 WHERE slug = 'loose-flowers' AND sort_order = -1");
+  }
   if (setName === 'loose') {
     // Vidi poolu is what Siddipet buys every day: make it the first "What do you need flowers for?" tile
     await pool.query(

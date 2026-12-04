@@ -4,8 +4,8 @@ export const DEFAULT_SETTINGS = {
   store: {
     name: 'Poolu & Pandlu',
     tagline: 'Fresh flowers for every pooja, festival and celebration in Siddipet',
-    support_phone: '+91 90000 00000',
-    support_whatsapp: '+91 90000 00000',
+    support_phone: '+91 86886 87412',
+    support_whatsapp: '+91 86886 87412',
     support_email: 'support@example.com',
   },
   hours: { open_time: '06:00', close_time: '21:00' },

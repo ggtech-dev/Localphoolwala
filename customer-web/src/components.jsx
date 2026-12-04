@@ -75,10 +75,72 @@ export function Steps({ current }) {
   );
 }
 
-export function QtyStepper({ value, min = 1, step = 1, max = 50, unit, onChange, size }) {
+/**
+ * Next quantity for the − / + buttons. Weights (kg) move in friendly jumps:
+ * 50 g steps up to 1 kg, 250 g steps up to 5 kg, 1 kg steps above — always a multiple of the product's own step.
+ */
+export function stepQty(value, dir, { min = 1, step = 1, max = 50, unit }) {
   const round = (v) => Math.round(v * 100) / 100;
-  const dec = () => onChange(round(Math.max(min, value - step)));
-  const inc = () => onChange(round(Math.min(max, value + step)));
+  let jump = Number(step);
+  if (unit === 'kg') {
+    const at = dir > 0 ? value : value - 0.001; // going down from exactly 1 kg uses the smaller jump
+    const friendly = at < 1 ? 0.05 : at < 5 ? 0.25 : 1;
+    jump = Math.max(Number(step), Math.ceil(friendly / step - 1e-9) * step);
+  }
+  const next = round(value + dir * jump);
+  // Snap to the product's step grid (from min) and keep within limits
+  const snapped = round(Number(min) + Math.round((next - min) / step) * step);
+  return Math.min(Number(max), Math.max(Number(min), snapped));
+}
+
+const WEIGHT_CHOICES = [0.05, 0.1, 0.25, 0.5, 0.75, 1, 2, 3, 5];
+
+/**
+ * Weight buttons for products sold by kg: 50 g … 1 kg, then 2, 3, 5 kg, each with its price, plus − / + for any other weight.
+ * `priced` = weight_choices from the API (prices calculated by PostgreSQL fn_weight_choices). Without it
+ * (e.g. a product with options) the button prices are an estimate; the cart is always re-priced by the server.
+ */
+export function WeightPicker({ value, min, step, max, unitPrice, priced, onChange }) {
+  const lo = Number(min);
+  const st = Number(step);
+  const hi = Number(max);
+  const valid = (w) => w >= lo - 1e-9 && w <= hi + 1e-9 && Math.abs((w - lo) / st - Math.round((w - lo) / st)) < 1e-6;
+  const choices = priced?.length
+    ? priced
+    : WEIGHT_CHOICES.filter(valid).map((w) => ({ qty: w, label: qtyText(w, 'kg'), amount: Math.round(unitPrice * w * 100) / 100 }));
+  const small = choices.filter((c) => c.qty < 1);
+  const big = choices.filter((c) => c.qty >= 1);
+  const chip = (c) => (
+    <button key={c.qty} type="button" className={`weight-chip ${Math.abs(value - c.qty) < 1e-9 ? 'on' : ''}`} aria-pressed={Math.abs(value - c.qty) < 1e-9} onClick={() => onChange(c.qty)}>
+      <strong>{c.label}</strong>
+      <small>{inr(c.amount)}</small>
+    </button>
+  );
+  const per50 = lo < 0.5 ? choices.find((c) => Math.abs(c.qty - lo) < 1e-9) : null;
+  return (
+    <div className="weight-picker">
+      <div className="weight-head">
+        <span className="weight-title">Choose weight</span>
+        <span className="muted small">{per50 ? `${inr(per50.amount)} per ${per50.label} · ` : ''}{inr(unitPrice)} per kg</span>
+      </div>
+      {small.length > 0 && <div className="weight-grid" role="group" aria-label="Up to 1 kg">{small.map(chip)}</div>}
+      {big.length > 0 && (
+        <>
+          <div className="weight-sub">1 kg and above</div>
+          <div className="weight-grid" role="group" aria-label="1 kg and above">{big.map(chip)}</div>
+        </>
+      )}
+      <div className="weight-custom">
+        <span className="muted small">Other weight</span>
+        <QtyStepper value={value} min={lo} step={st} max={hi} unit="kg" onChange={onChange} />
+      </div>
+    </div>
+  );
+}
+
+export function QtyStepper({ value, min = 1, step = 1, max = 50, unit, onChange, size }) {
+  const dec = () => onChange(stepQty(value, -1, { min, step, max, unit }));
+  const inc = () => onChange(stepQty(value, 1, { min, step, max, unit }));
   return (
     <div className={`qty ${size === 'sm' ? 'qty-sm' : ''}`}>
       <button type="button" onClick={dec} disabled={value <= min} aria-label="Decrease quantity">−</button>
@@ -109,10 +171,11 @@ export function ProductCard({ p }) {
   const altName = lang === 'te' ? p.name : p.name_te; // the other language, shown small
   const navigate = useNavigate();
   const available = p.availability?.available;
+  const byWeight = p.unit === 'kg';
 
   const quickAdd = (e) => {
     e.preventDefault();
-    if (p.has_options) {
+    if (p.has_options || byWeight) { // choose options / weight on the product page
       navigate(`/p/${p.slug}`);
       return;
     }
@@ -135,13 +198,14 @@ export function ProductCard({ p }) {
         {p.unit_label && <p className="product-unit">{p.unit_label}</p>}
         <div className="product-foot">
           <div className="price">
-            <strong>{inr(p.price)}</strong>
-            <span className="per">/ {unitName(p.unit)}</span>
+            {/* Loose flowers: "₹40 / 50 g" (display price from PostgreSQL), else "₹120 / garland" */}
+            <strong>{inr(p.display_per ? p.display_price : p.price)}</strong>
+            <span className="per">/ {p.display_per || unitName(p.unit)}</span>
             {p.compare_at_price && Number(p.compare_at_price) > Number(p.price) && <s className="mrp">{inr(p.compare_at_price)}</s>}
           </div>
           {available ? (
             <button className="btn btn-sm btn-primary" onClick={quickAdd} aria-label={`Add ${p.name}`}>
-              {p.has_options ? 'Choose' : <><Icon name="plus" size={16} stroke={2.4} /> Add</>}
+              {p.has_options || byWeight ? 'Choose' : <><Icon name="plus" size={16} stroke={2.4} /> Add</>}
             </button>
           ) : (
             <AvailabilityBadge availability={p.availability} />
@@ -640,5 +704,37 @@ export function AppCard() {
       </div>
       <InstallButton className="btn btn-primary btn-sm" label={t('install_btn')} />
     </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Floating WhatsApp + Call buttons (shop number from Settings → store.support_whatsapp / support_phone)
+// ---------------------------------------------------------------------------
+export function ContactFab() {
+  const { config } = useApp();
+  const { pathname } = useLocation();
+  const s = config?.store;
+  if (!s?.support_whatsapp && !s?.support_phone) return null;
+  const wa = s.support_whatsapp?.replace(/\D/g, '');
+  const tel = s.support_phone?.replace(/[^\d+]/g, '');
+  const text = encodeURIComponent(`Namaste ${s.name || ''}, I would like to order flowers.`);
+  // Product / cart / checkout pages have a bottom buy bar on phones: sit above it
+  const lifted = /^\/(p|cart|checkout)(\/|$)/.test(pathname);
+  return (
+    <div className={`contact-fab ${lifted ? 'lifted' : ''}`}>
+      {tel && (
+        <a className="fab fab-call" href={`tel:${tel}`} aria-label={`Call the shop ${s.support_phone}`} title={`Call ${s.support_phone}`}>
+          <Icon name="phone" size={21} stroke={2.2} />
+        </a>
+      )}
+      {wa && (
+        <a className="fab fab-wa" href={`https://wa.me/${wa}?text=${text}`} target="_blank" rel="noreferrer" aria-label="Chat with the shop on WhatsApp" title="WhatsApp us">
+          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="currentColor">
+            <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3Zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.7-5.7C5.1 10 10 5.3 16 5.3S26.9 10 26.9 15.8 22 26.4 16 26.4Zm6-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.9 8.9 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.6 4.9 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z" />
+          </svg>
+          <span className="fab-ring" aria-hidden="true" />
+        </a>
+      )}
+    </div>
   );
 }

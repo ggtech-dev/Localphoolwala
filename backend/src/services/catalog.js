@@ -5,6 +5,7 @@ import { monthOf } from '../lib/time.js';
 export const PRODUCT_SELECT = `
   SELECT p.id, p.department, p.slug, p.name, p.name_te, p.short_description, p.description, p.contents,
          p.unit, p.unit_label, p.price, p.compare_at_price, p.min_qty, p.qty_step, p.max_qty,
+         fn_display_price(p.price, p.unit, p.min_qty) AS display_price, fn_display_per(p.unit, p.min_qty) AS display_per,
          p.is_active, p.is_available, p.is_featured, p.is_customizable, p.is_combo, p.includes_fruits,
          p.track_stock, p.default_daily_stock, p.low_stock_threshold, p.occasion_tags, p.colors,
          p.available_months, p.lead_time_hours, p.delivery_note, p.attributes, p.sort_order, p.deleted_at,
@@ -59,6 +60,9 @@ export function toPublicProduct(row, date, fruitsEnabled) {
     unit: row.unit,
     unit_label: row.unit_label,
     price: row.price,
+    // Loose flowers are shown per 50 g ("₹40 / 50 g"); display_per is null for everything else
+    display_price: row.display_price,
+    display_per: row.display_per,
     compare_at_price: row.compare_at_price,
     min_qty: Number(row.min_qty),
     qty_step: Number(row.qty_step),
@@ -91,13 +95,15 @@ export async function getProductDetail(where, value, date, { includeHidden = fal
   const fruitsEnabled = await isFruitsEnabled();
   if (!includeHidden && (!row.is_active || !row.department_enabled || (row.includes_fruits && !fruitsEnabled))) return null;
 
-  const [images, options, combo, categories, substitutes] = await Promise.all([
+  const [images, options, combo, categories, substitutes, weights] = await Promise.all([
     query('SELECT id, url, alt FROM product_images WHERE product_id = $1 ORDER BY sort_order, id', [row.id]),
     query('SELECT id, group_name, name, price_delta, is_default FROM product_options WHERE product_id = $1 ORDER BY group_name, sort_order, id', [row.id]),
     query('SELECT item_name, quantity_label, value FROM combo_items WHERE product_id = $1 ORDER BY sort_order, id', [row.id]),
     query(`SELECT c.id, c.slug, c.name, c.name_te FROM categories c JOIN product_categories pc ON pc.category_id = c.id
             WHERE pc.product_id = $1 AND c.is_visible ORDER BY c.sort_order`, [row.id]),
     query(`${PRODUCT_SELECT} WHERE p.id IN (SELECT substitute_id FROM product_substitutes WHERE product_id = $2) AND p.deleted_at IS NULL`, [date, row.id]),
+    // Weight buttons with prices (PostgreSQL fn_weight_choices) — empty unless sold by kg
+    query('SELECT qty, label, amount FROM fn_weight_choices($1)', [row.id]),
   ]);
 
   // Group options: [{ group, choices: [...] }]
@@ -115,6 +121,7 @@ export async function getProductDetail(where, value, date, { includeHidden = fal
     images: images.rows,
     option_groups: groups,
     combo_items: combo.rows,
+    weight_choices: weights.rows.map((w) => ({ qty: Number(w.qty), label: w.label, amount: w.amount })),
     categories: categories.rows,
     substitutes: substitutes.rows
       .map((s) => toPublicProduct(s, date, fruitsEnabled))

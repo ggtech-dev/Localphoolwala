@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { useFetch, Spinner, Empty, QtyStepper, ProductImage, Steps, ProductCard, toCartLine, AvailabilityBadge } from '../components.jsx';
-import { inr, unitName } from '../format.js';
+import { useFetch, Spinner, Empty, QtyStepper, WeightPicker, ProductImage, Steps, ProductCard, toCartLine, AvailabilityBadge } from '../components.jsx';
+import { inr, unitName, qtyText } from '../format.js';
 
 export default function ProductPage() {
   const { slug } = useParams();
@@ -15,7 +15,9 @@ export default function ProductPage() {
 function ProductView({ p }) {
   const { addToCart, notify, nameOf, t } = useApp();
   const navigate = useNavigate();
-  const [qty, setQty] = useState(p.min_qty);
+  // Sold by weight: starts at the smallest weight (50 g for loose flowers)
+  const byWeight = p.unit === 'kg';
+  const [qty, setQty] = useState(() => Number(p.min_qty));
   const [imgIdx, setImgIdx] = useState(0);
   const [choices, setChoices] = useState(() =>
     Object.fromEntries(p.option_groups.map((g) => [g.group, (g.choices.find((c) => c.is_default) || g.choices[0]).id])),
@@ -75,7 +77,11 @@ function ProductView({ p }) {
           <h1>{nameOf(p)}</h1>
           {p.name_te && nameOf(p) !== p.name_te && <p className="te-name">{p.name_te}</p>}
           <div className="price-big">
-            <strong>{inr(unitPrice)}</strong> <span className="muted">/ {unitName(p.unit)}{p.unit_label ? ` · ${p.unit_label}` : ''}</span>
+            {p.display_per && !p.option_groups.length ? (
+              <><strong>{inr(p.display_price)}</strong> <span className="muted">/ {p.display_per} · {inr(unitPrice)} per kg</span></>
+            ) : (
+              <><strong>{inr(unitPrice)}</strong> <span className="muted">/ {unitName(p.unit)}{p.unit_label ? ` · ${p.unit_label}` : ''}</span></>
+            )}
             {p.compare_at_price && Number(p.compare_at_price) > Number(p.price) && <s className="mrp">{inr(p.compare_at_price)}</s>}
           </div>
           {p.short_description && <p>{p.short_description}</p>}
@@ -116,10 +122,20 @@ function ProductView({ p }) {
 
           {available ? (
             <div className="buy-box card">
-              <div className="buy-row">
-                <QtyStepper value={qty} min={p.min_qty} step={p.qty_step} max={p.max_qty} unit={p.unit} onChange={setQty} />
-                <div className="buy-total" aria-live="polite"><span className="muted small">{t('total')}</span><strong>{inr(total)}</strong></div>
-              </div>
+              {byWeight ? (
+                <>
+                  <WeightPicker value={qty} min={p.min_qty} step={p.qty_step} max={p.max_qty} unitPrice={unitPrice} priced={p.option_groups.length ? null : p.weight_choices} onChange={setQty} />
+                  <div className="buy-row">
+                    <span className="muted">Selected: <strong className="ink">{qtyText(qty, 'kg')}</strong></span>
+                    <div className="buy-total" aria-live="polite"><span className="muted small">{t('total')}</span><strong>{inr(total)}</strong></div>
+                  </div>
+                </>
+              ) : (
+                <div className="buy-row">
+                  <QtyStepper value={qty} min={p.min_qty} step={p.qty_step} max={p.max_qty} unit={p.unit} onChange={setQty} />
+                  <div className="buy-total" aria-live="polite"><span className="muted small">{t('total')}</span><strong>{inr(total)}</strong></div>
+                </div>
+              )}
               {optionLabels.length > 0 && <p className="muted small">Your choice: {optionLabels.join(' · ')}</p>}
               <div className="buy-actions">
                 <button className="btn btn-outline" onClick={() => add(false)}>{t('add_to_cart')}</button>
@@ -152,7 +168,7 @@ function ProductView({ p }) {
 
       {available && (
         <div className="sticky-buy show-mobile">
-          <div><span className="muted small">{t('total')}</span> <strong>{inr(total)}</strong></div>
+          <div><span className="muted small">{t('total')}{byWeight ? ` · ${qtyText(qty, 'kg')}` : ''}</span> <strong>{inr(total)}</strong></div>
           <button className="btn btn-primary" onClick={() => add(true)}>{t('buy_now')}</button>
         </div>
       )}

@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { query, withTransaction } from '../../db.js';
 import { parse, notFound, conflict } from '../../lib/errors.js';
 import { requireAdmin } from '../../middleware/auth.js';
-import { toPaise, fromPaise } from '../../lib/money.js';
 import { istDateTime } from '../../lib/time.js';
 import { addHistory, notifyCustomer, loadOrder } from '../../services/orders.js';
 
@@ -62,8 +61,7 @@ router.post('/enquiries/:id/quotations', guard, async (req, res) => {
   const id = Number(req.params.id);
   const { rows: e } = await query('SELECT * FROM enquiries WHERE id = $1', [id]);
   if (!e[0]) throw notFound('Enquiry not found');
-  const itemsPaise = b.items.reduce((s, i) => s + Math.round(toPaise(i.unit_price) * i.quantity), 0);
-  const amount = fromPaise(itemsPaise + toPaise(b.delivery_fee));
+  const { rows: [{ amount }] } = await query('SELECT fn_quotation_amount($1::jsonb, $2) AS amount', [JSON.stringify(b.items), b.delivery_fee]);
   const q = await withTransaction(async (c) => {
     await c.query(`UPDATE quotations SET status = 'expired' WHERE enquiry_id = $1 AND status = 'sent'`, [id]);
     const { rows } = await c.query(
@@ -85,7 +83,7 @@ router.post('/enquiries/:id/convert', guard, async (req, res) => {
       delivery_time: z.string().regex(/^\d{2}:\d{2}$/).default('09:00'),
       address_line: z.string().trim().min(3).max(300),
       pincode: z.string().trim().regex(/^\d{6}$/),
-      city: z.string().trim().min(2).max(60).default('Hyderabad'),
+      city: z.string().trim().min(2).max(60).default('Siddipet'),
       payment_method: z.enum(['cod', 'upi']).default('cod'),
     }),
     req.body,
@@ -105,7 +103,7 @@ router.post('/enquiries/:id/convert', guard, async (req, res) => {
       ? enquiry.customer_id
       : (await c.query(`INSERT INTO customers (phone, name) VALUES ($1, $2) ON CONFLICT (phone) DO UPDATE SET name = COALESCE(customers.name, EXCLUDED.name) RETURNING id`, [enquiry.phone, enquiry.name])).rows[0].id;
 
-    const subtotal = toPaise(quote.amount) - toPaise(quote.delivery_fee);
+    const { rows: [{ subtotal }] } = await c.query('SELECT fn_quotation_subtotal($1::jsonb) AS subtotal', [JSON.stringify(quote.items)]);
     const when = istDateTime(b.delivery_date, b.delivery_time);
     const { rows: [order] } = await c.query(
       `INSERT INTO orders (order_number, customer_id, source, enquiry_id, status, delivery_type, delivery_date, slot_label, window_start, window_end,
@@ -114,12 +112,12 @@ router.post('/enquiries/:id/convert', guard, async (req, res) => {
        RETURNING id, order_number`,
       [customer, id, b.delivery_date, `Event at ${b.delivery_time}`, when, new Date(when.getTime() + 2 * 3600000),
         JSON.stringify({ contact_name: enquiry.name, contact_phone: enquiry.phone, line1: b.address_line, city: b.city, pincode: b.pincode, area_name: enquiry.location || 'Event' }),
-        fromPaise(subtotal), quote.delivery_fee, quote.amount, b.payment_method, req.admin.id],
+        subtotal, quote.delivery_fee, quote.amount, b.payment_method, req.admin.id],
     );
     for (const it of quote.items) {
       await c.query(
-        `INSERT INTO order_items (order_id, department, product_name, unit, unit_price, quantity, line_total) VALUES ($1, 'flowers', $2, 'set', $3, $4, $5)`,
-        [order.id, it.name, it.unit_price, it.quantity, fromPaise(Math.round(toPaise(it.unit_price) * it.quantity))],
+        `INSERT INTO order_items (order_id, department, product_name, unit, unit_price, quantity, line_total) VALUES ($1, 'flowers', $2, 'set', $3, $4, fn_line_total($3, $4))`,
+        [order.id, it.name, it.unit_price, it.quantity],
       );
     }
     await addHistory(c, order.id, 'placed', `Created from quotation #${quote.id}`, 'admin', req.admin.id);

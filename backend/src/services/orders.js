@@ -1,15 +1,20 @@
 import { z } from 'zod';
 import { query, withTransaction } from '../db.js';
 import { PRODUCT_SELECT, computeAvailability, isFruitsEnabled, toPublicProduct } from './catalog.js';
-import { getDeliveryOptions, deliveryFeePaise } from './delivery.js';
+import { getDeliveryOptions } from './delivery.js';
 import { getSettings } from '../lib/settings.js';
-import { toPaise, fromPaise } from '../lib/money.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
 import { todayIST } from '../lib/time.js';
 
 // ---------------------------------------------------------------------------
 // Labels shown in timelines / notifications
 // ---------------------------------------------------------------------------
+/** 0.25 kg → "250 g", 2 kg → "2 kg", 3 pieces → "3" */
+function fmtQty(q, unit) {
+  if (unit === 'kg') return q < 1 ? `${Math.round(q * 1000)} g` : `${Number(q.toFixed(2))} kg`;
+  return String(Number(q.toFixed(2)));
+}
+
 export const STATUS_LABELS = {
   placed: 'Order Placed',
   accepted: 'Order Received',
@@ -82,16 +87,11 @@ export const placeOrderSchema = z.object({
 // ---------------------------------------------------------------------------
 // Pricing (shared by cart quote and order placement)
 // ---------------------------------------------------------------------------
-function isMultipleOfStep(qty, min, step) {
-  const q = Math.round(qty * 100);
-  const m = Math.round(min * 100);
-  const s = Math.round(step * 100);
-  return (q - m) % s === 0;
-}
-
 /**
  * Re-price cart items from the database (client prices are never trusted).
- * Returns lines, problems (unavailable items with suggested substitutes) and totals in paise.
+ * All arithmetic (quantity rules, unit price + options, line totals, subtotal) is done by the
+ * PostgreSQL functions in migrations/004_pricing_functions.sql; here we only pick the option rows
+ * and collect availability problems. Returns lines, problems and totals as NUMERIC strings.
  */
 export async function priceCart(runner, rawItems, date) {
   const ids = [...new Set(rawItems.map((i) => i.product_id))];
@@ -104,49 +104,52 @@ export async function priceCart(runner, rawItems, date) {
   const lines = [];
   const problems = [];
   const qtyByProduct = new Map();
-  let subtotalPaise = 0;
   let maxLeadHours = 0;
 
+  // 1. Pick one option per group (customer's choice, else default, else first)
+  const candidates = [];
   for (const item of rawItems) {
     const p = products.get(item.product_id);
     if (!p || p.deleted_at) {
       problems.push({ product_id: item.product_id, message: 'This product is no longer sold' });
       continue;
     }
-    const qty = Number(item.quantity);
-    const min = Number(p.min_qty);
-    const max = Number(p.max_qty);
-    const step = Number(p.qty_step);
-    if (qty < min || qty > max || !isMultipleOfStep(qty, min, step)) {
-      problems.push({ product_id: p.id, message: `${p.name}: choose a quantity between ${min} and ${max} (steps of ${step})` });
-      continue;
-    }
-
-    // Resolve one choice per option group (customer's choice, else default, else first)
     const groups = new Map();
     for (const o of optionRows.filter((o) => o.product_id === p.id)) {
       if (!groups.has(o.group_name)) groups.set(o.group_name, []);
       groups.get(o.group_name).push(o);
     }
     const chosen = [];
-    let unitPaise = toPaise(p.price);
     let badOption = false;
     for (const [group, choices] of groups) {
       const wanted = item.options?.[group];
       let pick = wanted ? choices.find((c) => c.id === Number(wanted)) : null;
       if (wanted && !pick) badOption = true;
       pick = pick || choices.find((c) => c.is_default) || choices[0];
-      unitPaise += toPaise(pick.price_delta);
       chosen.push({ group, option_id: pick.id, name: pick.name, price_delta: pick.price_delta });
     }
     if (badOption) {
       problems.push({ product_id: p.id, message: `${p.name}: one of the chosen options is no longer offered` });
       continue;
     }
-    if (unitPaise < 0) unitPaise = 0;
+    candidates.push({ p, chosen, quantity: String(item.quantity) });
+  }
 
+  // 2. PostgreSQL prices every line in one call
+  const toPrice = candidates.map((c) => ({ product_id: c.p.id, quantity: c.quantity, option_ids: c.chosen.map((o) => o.option_id) }));
+  const { rows: priced } = toPrice.length
+    ? await runner.query('SELECT * FROM fn_price_lines($1::jsonb)', [JSON.stringify(toPrice)])
+    : { rows: [] };
+
+  const orderItems = [];
+  for (const row of priced) {
+    const { p, chosen, quantity } = candidates[row.idx];
+    if (!row.qty_ok) {
+      problems.push({ product_id: p.id, message: `${p.name}: choose a quantity between ${fmtQty(Number(p.min_qty), p.unit)} and ${fmtQty(Number(p.max_qty), p.unit)} (steps of ${fmtQty(Number(p.qty_step), p.unit)})` });
+      continue;
+    }
+    const qty = Number(row.quantity);
     const avail = computeAvailability(p, date, fruitsEnabled);
-    const linePaise = Math.round(unitPaise * qty);
     lines.push({
       product_id: p.id,
       slug: p.slug,
@@ -157,24 +160,28 @@ export async function priceCart(runner, rawItems, date) {
       unit_label: p.unit_label,
       image_url: p.image_url,
       quantity: qty,
-      min_qty: min,
-      qty_step: step,
-      max_qty: max,
+      min_qty: Number(p.min_qty),
+      qty_step: Number(p.qty_step),
+      max_qty: Number(p.max_qty),
       options: chosen,
-      unit_price: fromPaise(unitPaise),
-      line_total: fromPaise(linePaise),
+      unit_price: row.unit_price,
+      line_total: row.line_total,
       lead_time_hours: p.lead_time_hours,
       available: avail.available,
       reason: avail.reason || null,
       _row: p,
     });
+    orderItems.push(toPrice[row.idx]);
     if (!avail.available) {
       problems.push({ product_id: p.id, message: `${p.name}: ${avail.reason}` });
     }
-    qtyByProduct.set(p.id, (qtyByProduct.get(p.id) || 0) + qty);
-    subtotalPaise += linePaise;
+    // Sum in thousandths so 0.05 + 0.1 stays 0.15 (no float drift into the stock check)
+    qtyByProduct.set(p.id, Math.round(((qtyByProduct.get(p.id) || 0) + qty) * 1000) / 1000);
     maxLeadHours = Math.max(maxLeadHours, p.lead_time_hours);
   }
+
+  // 3. Subtotal of the priceable lines (PostgreSQL)
+  const { rows: [totals] } = await runner.query('SELECT subtotal FROM fn_cart_totals($1::jsonb, NULL, FALSE)', [JSON.stringify(orderItems)]);
 
   // Combined quantity of the same product (different options) must fit the stock left
   for (const [pid, qty] of qtyByProduct) {
@@ -205,7 +212,8 @@ export async function priceCart(runner, rawItems, date) {
     lines,
     problems,
     qtyByProduct,
-    subtotalPaise,
+    orderItems,
+    subtotal: totals.subtotal,
     maxLeadHours,
     hasFlowers: lines.some((l) => l.department === 'flowers'),
     hasFruits: lines.some((l) => l.department === 'fruits' || l._row.includes_fruits),
@@ -275,12 +283,14 @@ export async function placeOrder(customerId, input) {
       }
     }
 
-    const minOrder = toPaise(opts.area.min_order_amount);
-    if (priced.subtotalPaise < minOrder) {
-      throw badRequest(`Minimum order for ${opts.area.name} is ₹${fromPaise(minOrder)}`);
+    // Delivery fee, total and minimum-order check: PostgreSQL (fn_cart_totals → fn_delivery_fee)
+    const { rows: [totals] } = await client.query(
+      'SELECT * FROM fn_cart_totals($1::jsonb, $2, $3)',
+      [JSON.stringify(priced.orderItems), opts.area.id, data.delivery.type === 'asap'],
+    );
+    if (totals.below_minimum) {
+      throw badRequest(`Minimum order for ${opts.area.name} is ₹${Number(totals.min_order_amount)}`);
     }
-    const feePaise = deliveryFeePaise(opts.area, priced.subtotalPaise, data.delivery.type === 'asap', toPaise);
-    const totalPaise = priced.subtotalPaise + feePaise;
 
     const paymentStatus = data.payment_method === 'upi' && data.payment_reference ? 'awaiting_verification' : 'pending';
 
@@ -294,7 +304,7 @@ export async function placeOrder(customerId, input) {
       [
         customerId, data.delivery.type, date, slot?.id || null, slotLabel, windowStart, windowEnd, opts.area.id,
         JSON.stringify({ ...data.address, area_name: opts.area.name }), data.substitution_preference, data.note || null,
-        fromPaise(priced.subtotalPaise), fromPaise(feePaise), fromPaise(totalPaise), priced.hasFlowers, priced.hasFruits,
+        totals.subtotal, totals.delivery_fee, totals.total, priced.hasFlowers, priced.hasFruits,
         data.payment_method, paymentStatus, data.payment_reference || null,
       ],
     );

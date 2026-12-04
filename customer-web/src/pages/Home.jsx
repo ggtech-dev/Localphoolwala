@@ -1,18 +1,21 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { useFetch, ProductGrid, Spinner, Steps, ProductCard, useReorder } from '../components.jsx';
 import { Icon } from '../icons.jsx';
-import { inr, fmtDate, STATUS_TEXT } from '../format.js';
+import { inr, fmtDate, STATUS_TEXT, unitName } from '../format.js';
 
 export default function Home() {
   const { t, nameOf, fruitsEnabled, customer, config } = useApp();
   const cats = useFetch('/categories?department=flowers');
   const featured = useFetch('/products?department=flowers&featured=1&limit=8');
+  const showcase = useFetch('/products?department=flowers&limit=30');
   const collections = useFetch('/collections');
   const fruitPeek = useFetch(fruitsEnabled ? '/products?department=fruits&limit=6' : null);
   const purposes = (cats.data || []).filter((c) => c.is_purpose);
   const isPhoto = (p) => p.image_url && !p.image_url.endsWith('.svg');
-  const heroImages = (featured.data?.products || []).filter(isPhoto).slice(0, 3);
+  // Hero photos: available flowers with real photos (loose flowers, dandalu, festival sets come first)
+  const heroImages = (showcase.data?.products || []).filter((p) => isPhoto(p) && p.availability?.available).slice(0, 8);
   const fruitImages = (fruitPeek.data?.products || []).filter(isPhoto).slice(0, 3);
 
   return (
@@ -27,12 +30,13 @@ export default function Home() {
               <a href="#purposes" className="btn btn-light btn-lg">{t('hero_cta')} <Icon name="arrow" size={18} /></a>
               {fruitsEnabled && <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>}
             </div>
+            <ul className="hero-points">
+              <li><Icon name="chat" size={16} /> Order online or on WhatsApp</li>
+              <li><Icon name="clock" size={16} /> 45-min delivery in Siddipet Town</li>
+              <li><Icon name="wallet" size={16} /> Cash on delivery or UPI</li>
+            </ul>
           </div>
-          {heroImages.length === 3 ? (
-            <div className="hero-art" aria-hidden="true">
-              {heroImages.map((p, i) => <img key={p.id} src={p.image_url} alt="" className={`hero-img hero-img-${i}`} />)}
-            </div>
-          ) : <HeroBloom />}
+          {heroImages.length >= 4 ? <HeroShowcase items={heroImages} /> : <HeroBloom />}
         </div>
       </section>
 
@@ -161,6 +165,39 @@ function ReorderStrip() {
     </section>
   );
 }
+
+/** Desktop hero: a round "pooja plate" photo that changes every few seconds, in a slowly turning golden ring,
+ *  with small round photos floating around it and the flower's name + price underneath. */
+function HeroShowcase({ items }) {
+  const { nameOf } = useApp();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = setInterval(() => setI((n) => (n + 1) % items.length), 3800);
+    return () => clearInterval(id);
+  }, [items.length]);
+  const cur = items[i];
+  const orbit = [1, 2, 3].map((k) => items[(i + k) % items.length]);
+  return (
+    <div className="hero-art hero-showcase">
+      <div className="plate-ring" aria-hidden="true" />
+      <div className="plate">
+        {items.map((p, n) => <img key={p.id} src={p.image_url} alt={n === i ? nameOf(p) : ''} className={n === i ? 'on' : ''} />)}
+      </div>
+      {orbit.map((p, k) => (
+        <button key={k} type="button" className={`orbit orbit-${k}`} onClick={() => setI(items.indexOf(p))} aria-label={`Show ${nameOf(p)}`}>
+          <img src={p.image_url} alt="" />
+        </button>
+      ))}
+      <Link to={`/p/${cur.slug}`} className="plate-caption" key={cur.id}>
+        <strong>{nameOf(cur)}</strong>
+        {cur.name_te && nameOf(cur) !== cur.name_te && <span lang="te">{cur.name_te}</span>}
+        <em>{inr(cur.display_per ? cur.display_price : cur.price)} / {cur.display_per || unitName(cur.unit)}</em>
+      </Link>
+    </div>
+  );
+}
+
 
 /** Decorative marigold (banthi) for the hero, used until real flower photos are uploaded */
 function HeroBloom() {
