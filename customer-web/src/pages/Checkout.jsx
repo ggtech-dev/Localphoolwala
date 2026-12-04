@@ -6,7 +6,7 @@ import { useFetch, OtpLogin, Spinner, ErrorBox, Steps } from '../components.jsx'
 import { useCartQuote } from './Cart.jsx';
 import { inr, fmtTime, dayLabel, qtyText } from '../format.js';
 
-const EMPTY_ADDRESS = { contact_name: '', contact_phone: '', line1: '', line2: '', landmark: '', city: 'Hyderabad', pincode: '', label: 'Home' };
+const EMPTY_ADDRESS = { contact_name: '', contact_phone: '', line1: '', line2: '', landmark: '', city: 'Siddipet', pincode: '', label: 'Home' };
 
 export default function CheckoutPage() {
   const { cart, customer, authReady, config, t, clearCart, notify, nameOf } = useApp();

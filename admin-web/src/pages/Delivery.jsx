@@ -41,7 +41,7 @@ export default function DeliveryPage() {
 
       <section className="card pad">
         <div className="row-between"><h2>Service areas (Telangana)</h2>
-          <button className="btn btn-sm btn-primary" onClick={() => setEditArea({ name: '', city: 'Hyderabad', pincodes_text: '', delivery_fee: 40, free_delivery_above: 999, min_order_amount: 0, asap_enabled: true, asap_eta_minutes: 90, asap_fee: 0, is_active: true })}>+ Add area</button>
+          <button className="btn btn-sm btn-primary" onClick={() => setEditArea({ name: '', city: 'Siddipet', pincodes_text: '', delivery_fee: 30, free_delivery_above: 499, min_order_amount: 0, asap_enabled: true, asap_eta_minutes: 90, asap_fee: 0, is_active: true })}>+ Add area</button>
         </div>
         {areas.loading && !areas.data ? <Loading /> : <ErrorMsg error={areas.error} />}
         {areas.data && (

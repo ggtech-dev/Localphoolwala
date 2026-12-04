@@ -6,38 +6,42 @@
 :root {
   color-scheme: light only;
 
-  --brand-25: #fff7fb;
-  --brand-50: #fdf2f8;
-  --brand-100: #fce7f3;
-  --brand-200: #fbcfe8;
-  --brand-500: #ec4899;
-  --brand-600: #db2777;
-  --brand-700: #be185d;
-  --brand-800: #9d174d;
-  --brand-900: #831843;
+  /* Traditional Telugu palette: saffron (kumkum-orange) brand, marigold/turmeric accent,
+     mango-leaf green, on a warm cream background */
+  --brand-25: #fffaf3;
+  --brand-50: #fff4e6;
+  --brand-100: #ffe8cc;
+  --brand-200: #fed7aa;
+  --brand-500: #f97316;
+  --brand-600: #ea580c;
+  --brand-700: #c2410c;
+  --brand-800: #9a3412;
+  --brand-900: #7c2d12;
 
   --gold-50: #fffbeb;
   --gold-100: #fef3c7;
-  --gold-500: #f59e0b;
-  --gold-700: #b45309;
+  --gold-500: #eab308;
+  --gold-700: #a16207;
 
-  --green-50: #ecfdf5;
-  --green-100: #d1fae5;
-  --green-600: #059669;
-  --green-700: #047857;
+  --green-50: #f0fdf4;
+  --green-100: #dcfce7;
+  --green-600: #15803d;
+  --green-700: #166534;
 
+  --kumkum: #b91c1c;
   --blue-50: #eff6ff;
   --blue-700: #1d4ed8;
 
-  --ink: #0f172a;
-  --ink-2: #334155;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --line-2: #edf0f5;
-  --bg: #f6f7fb;
+  --ink: #2b1a0e;
+  --ink-2: #4a3728;
+  --muted: #7a6553;
+  --line: #eadcc6;
+  --line-2: #f2e8d8;
+  --bg: #fdf8f0;
   --surface: #ffffff;
-  --fill: #f1f4f9;
-  --danger: #dc2626;
+  --fill: #f8efe1;
+  --danger: #b91c1c;
+  --font-display: Georgia, 'Noto Serif', 'Noto Serif Telugu', Cambria, 'Times New Roman', serif;
 
   /* legacy names used across pages */
   --rose: var(--brand-700);
@@ -52,10 +56,10 @@
   --r-sm: 10px;
   --r: 14px;
   --r-lg: 20px;
-  --sh-1: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --sh-2: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -6px rgba(15, 23, 42, 0.10);
-  --sh-3: 0 2px 4px rgba(15, 23, 42, 0.05), 0 18px 40px -12px rgba(15, 23, 42, 0.22);
-  --ring: 0 0 0 4px rgba(219, 39, 119, 0.16);
+  --sh-1: 0 1px 2px rgba(68, 35, 10, 0.05);
+  --sh-2: 0 1px 2px rgba(68, 35, 10, 0.04), 0 6px 20px -6px rgba(68, 35, 10, 0.10);
+  --sh-3: 0 2px 4px rgba(68, 35, 10, 0.05), 0 18px 40px -12px rgba(68, 35, 10, 0.22);
+  --ring: 0 0 0 4px rgba(234, 88, 12, 0.18);
 
   --nav-h: 64px;
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -120,7 +124,7 @@ a, button, label, select { touch-action: manipulation; }
 }
 .btn:active:not(:disabled) { transform: scale(0.98); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-primary { background: var(--brand-700); color: #fff; box-shadow: 0 1px 2px rgba(131, 24, 67, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+.btn-primary { background: var(--brand-700); color: #fff; box-shadow: 0 1px 2px rgba(124, 45, 18, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
 .btn-primary:hover:not(:disabled) { background: var(--brand-800); color: #fff; }
 .btn-outline { border-color: var(--line); color: var(--brand-700); background: var(--surface); box-shadow: var(--sh-1); }
 .btn-outline:hover:not(:disabled) { border-color: var(--brand-200); background: var(--brand-25); }
@@ -193,7 +197,7 @@ a, button, label, select { touch-action: manipulation; }
 .header-row { display: flex; align-items: center; gap: 14px; padding-top: 10px; padding-bottom: 10px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none !important; min-width: 0; }
 .brand:hover { color: var(--ink); }
-.logo-mark { flex: 0 0 auto; border-radius: 10px; box-shadow: 0 4px 12px -4px rgba(131, 24, 67, 0.5); }
+.logo-mark { flex: 0 0 auto; border-radius: 10px; box-shadow: 0 4px 12px -4px rgba(124, 45, 18, 0.5); }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .brand-name { font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; white-space: nowrap; }
 .brand-sub { font-size: 0.7rem; color: var(--muted); font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
@@ -218,7 +222,7 @@ a, button, label, select { touch-action: manipulation; }
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
 .dept-tab:hover { color: var(--ink); }
-.dept-tab.active { background: #fff; color: var(--brand-700); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), 0 1px 1px rgba(15, 23, 42, 0.04); }
+.dept-tab.active { background: #fff; color: var(--brand-700); box-shadow: 0 1px 3px rgba(68, 35, 10, 0.10), 0 1px 1px rgba(68, 35, 10, 0.04); }
 .dept-tab-fruits.active { color: var(--green-700); }
 .dept-tab-events.active { color: var(--gold-700); }
 .bell { position: relative; }
@@ -233,9 +237,9 @@ a, button, label, select { touch-action: manipulation; }
 .hero {
   position: relative; overflow: hidden; color: #fff; padding: 30px 0 62px;
   background:
-    radial-gradient(600px 300px at 85% 10%, rgba(251, 191, 36, 0.28), transparent 60%),
-    radial-gradient(500px 340px at 0% 100%, rgba(236, 72, 153, 0.45), transparent 60%),
-    linear-gradient(135deg, #6b0f3a 0%, #9d174d 45%, #be185d 100%);
+    radial-gradient(600px 300px at 85% 15%, rgba(250, 204, 21, 0.30), transparent 60%),
+    radial-gradient(520px 340px at 0% 100%, rgba(185, 28, 28, 0.45), transparent 60%),
+    linear-gradient(135deg, #7c2d12 0%, #9a3412 40%, #c2410c 100%);
 }
 .hero::after { /* soft dotted texture */
   content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
@@ -450,7 +454,7 @@ select:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--
   position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); z-index: 40;
   background: rgba(255, 255, 255, 0.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   border-top: 1px solid var(--line-2); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  box-shadow: 0 -8px 24px -12px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 -8px 24px -12px rgba(68, 35, 10, 0.18);
 }
 
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
@@ -486,7 +490,7 @@ select:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--
 }
 .seg { display: inline-flex; background: var(--fill); border-radius: 12px; padding: 4px; margin-bottom: 14px; gap: 2px; max-width: 100%; }
 .seg button { border: 0; background: none; padding: 9px 16px; border-radius: 9px; font-weight: 700; color: var(--muted); min-height: 40px; }
-.seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); color: var(--brand-700); }
+.seg button.on { background: #fff; box-shadow: 0 1px 3px rgba(68, 35, 10, 0.1); color: var(--brand-700); }
 .gift-box { background: var(--brand-25); border: 1px solid var(--brand-100); border-radius: 14px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
 .form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .form-grid > * { min-width: 0; }
@@ -586,7 +590,7 @@ select:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; display: flex;
   height: calc(var(--nav-h) + var(--safe-b)); padding: 0 max(4px, env(safe-area-inset-left)) var(--safe-b) max(4px, env(safe-area-inset-right));
   background: rgba(255, 255, 255, 0.95); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
-  border-top: 1px solid var(--line-2); box-shadow: 0 -6px 20px -12px rgba(15, 23, 42, 0.15);
+  border-top: 1px solid var(--line-2); box-shadow: 0 -6px 20px -12px rgba(68, 35, 10, 0.15);
 }
 .bottom-nav a {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #8391a7;
@@ -614,7 +618,7 @@ select:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--
 body:has(.install-banner) .page { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 120px); }
 
 .sheet-backdrop {
-  position: fixed; inset: 0; z-index: 130; background: rgba(15, 23, 42, 0.45); display: flex; align-items: flex-end; justify-content: center;
+  position: fixed; inset: 0; z-index: 130; background: rgba(68, 35, 10, 0.45); display: flex; align-items: flex-end; justify-content: center;
   animation: fade 0.2s ease-out; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
 }
 @keyframes fade { from { opacity: 0; } }
@@ -747,3 +751,70 @@ body:has(.install-banner) .page { padding-bottom: calc(var(--nav-h) + var(--safe
   .lang-btn { padding: 0 11px; }
   .header-actions .icon-btn { min-width: 40px; padding: 0 8px; }
 }
+
+/* ==========================================================================
+   Traditional Telugu touches
+   ========================================================================== */
+/* Toran: mango leaves + marigolds hanging under the header */
+.toran {
+  height: 26px; margin-top: -2px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='26' viewBox='0 0 56 26'%3E%3Cpath d='M0 2.5 Q14 6 28 2.5 T56 2.5' fill='none' stroke='%23a16207' stroke-width='1.6'/%3E%3Cpath d='M14 4c-4.6 5.4-4.6 12.6 0 20 4.6-7.4 4.6-14.6 0-20z' fill='%2316a34a'/%3E%3Cpath d='M14 6v16' stroke='%23166534' stroke-width='.9'/%3E%3Ccircle cx='42' cy='9.5' r='6.2' fill='%23f97316'/%3E%3Ccircle cx='42' cy='9.5' r='3.6' fill='%23fbbf24'/%3E%3Ccircle cx='42' cy='17.5' r='2.3' fill='%23dc2626'/%3E%3C/svg%3E") repeat-x top left / 56px 26px;
+  position: absolute; left: 0; right: 0; bottom: -24px; z-index: 1;
+}
+.site-header { border-bottom: 0; box-shadow: 0 1px 0 var(--line-2); }
+.site-header + main .page:not(.page-home) { padding-top: 34px; }
+.page-home .hero { padding-top: 46px; }
+.brand-sub { display: inline-flex; align-items: center; gap: 3px; color: var(--brand-700); }
+
+/* Muggu (kolam) dot pattern on the hero instead of plain dots */
+.hero::after {
+  opacity: 0.22;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.85) 1.3px, transparent 1.6px),
+    radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.3px);
+  background-size: 26px 26px, 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+.hero-kicker { color: #fef08a; background: rgba(0, 0, 0, 0.16); border-color: rgba(254, 240, 138, 0.35); }
+
+/* Elegant serif headings (English) with marigold ornament */
+.hero h1, .section-title, .page-head h1, .page > h1, .container.page > h1, .product-info h1 { font-family: var(--font-display); letter-spacing: -0.01em; font-weight: 700; }
+.section-title::before {
+  content: ''; flex: 0 0 18px; width: 18px; height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg fill='%23f59e0b'%3E%3Cellipse cx='0' cy='-5.5' rx='2.6' ry='4'/%3E%3Cellipse cx='0' cy='-5.5' rx='2.6' ry='4' transform='rotate(60)'/%3E%3Cellipse cx='0' cy='-5.5' rx='2.6' ry='4' transform='rotate(120)'/%3E%3Cellipse cx='0' cy='-5.5' rx='2.6' ry='4' transform='rotate(180)'/%3E%3Cellipse cx='0' cy='-5.5' rx='2.6' ry='4' transform='rotate(240)'/%3E%3Cellipse cx='0' cy='-5.5' rx='2.6' ry='4' transform='rotate(300)'/%3E%3C/g%3E%3Ccircle r='3' fill='%23c2410c'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.section-head .section-title::before { margin-right: 0; }
+
+/* Product names: English big, Telugu small (or the other way in Telugu mode) */
+.product-alt { margin: -1px 0 1px; font-size: 0.8rem; color: var(--brand-800); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Noto Sans Telugu', 'Nirmala UI', 'Gautami', var(--font); }
+.te-name { color: var(--brand-800); font-weight: 600; }
+
+/* Cards: warm border with a thin turmeric top line on hover */
+.card { border-color: var(--line-2); }
+.product-card { border: 1px solid var(--line-2); }
+.product-img-wrap { background: #fbf5ea; }
+.count-badge { background: var(--kumkum); }
+.price strong { color: var(--ink); }
+
+/* Purpose tiles: cream tiles with a saffron ring icon */
+.purpose-tile { background: var(--brand-25); border-color: var(--line-2); }
+.purpose-icon { box-shadow: 0 0 0 2px var(--brand-100), var(--sh-1); }
+
+/* Dept tabs: filled saffron when active (more traditional than the white segment) */
+.dept-tabs { background: var(--fill); }
+.dept-tab.active { background: var(--brand-700); color: #fff; box-shadow: 0 4px 12px -4px rgba(154, 52, 18, 0.55); }
+.dept-tab-fruits.active { background: var(--green-600); color: #fff; box-shadow: 0 4px 12px -4px rgba(21, 128, 61, 0.55); }
+.dept-tab-events.active { background: var(--gold-500); color: var(--ink); box-shadow: 0 4px 12px -4px rgba(161, 98, 7, 0.5); }
+
+/* Footer: muggu dot border on top */
+.site-footer { position: relative; background: #fffaf2; }
+.site-footer::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 8px;
+  background: radial-gradient(circle, var(--brand-500) 1.6px, transparent 2px) 0 50% / 14px 8px repeat-x;
+  opacity: 0.55;
+}
+
+/* Bottom nav active colour + header search tint */
+.bottom-nav { background: rgba(255, 252, 246, 0.96); }
+.search input { background: #f6ecdc; }
+.search input::placeholder { color: #9a8670; }

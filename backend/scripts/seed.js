@@ -161,12 +161,11 @@ const FRUITS = [
 // Delivery areas and slots (sample — edit in Admin → Delivery)
 // ---------------------------------------------------------------------------
 const AREAS = [
-  ['Hyderabad Central', 'Hyderabad', ['500001', '500002', '500004', '500012', '500020', '500027', '500028', '500029', '500034', '500082'], 40, 999, 199, true, 90, 30],
-  ['Secunderabad', 'Secunderabad', ['500003', '500015', '500017', '500025', '500026', '500061', '500080', '500094'], 50, 999, 199, true, 90, 30],
-  ['Gachibowli & HITEC City', 'Hyderabad', ['500019', '500032', '500046', '500081', '500084', '500089', '500033'], 60, 1199, 299, true, 120, 40],
-  ['Kukatpally & Miyapur', 'Hyderabad', ['500018', '500049', '500072', '500085', '500090'], 60, 1199, 249, true, 120, 40],
-  ['LB Nagar & Dilsukhnagar', 'Hyderabad', ['500035', '500036', '500060', '500068', '500074'], 50, 999, 199, true, 90, 30],
-  ['Warangal', 'Warangal', ['506001', '506002', '506007'], 80, 1499, 299, false, 120, 0],
+  // Siddipet first. Pincodes are examples: check them in Admin → Delivery before going live.
+  ['Siddipet Town', 'Siddipet', ['502103'], 20, 499, 99, true, 45, 20],
+  ['Gajwel', 'Gajwel', ['502278'], 50, 799, 199, false, 120, 0],
+  ['Dubbak', 'Dubbak', ['502108'], 50, 799, 199, false, 120, 0],
+  ['Husnabad', 'Husnabad', ['505467'], 60, 999, 199, false, 120, 0],
 ];
 const SLOTS = [
   ['Early morning 6–8 AM (pooja)', '06:00', '08:00', 20, 600],

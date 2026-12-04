@@ -60,7 +60,7 @@ async function main() {
   const large = detail.data.product.option_groups.find((g) => g.group === 'Size').choices.find((c) => c.name.startsWith('Large'));
   const items = [{ product_id: detail.data.product.id, quantity: 1, options: { Size: large.id } }];
 
-  const quote = await call('POST', '/cart/quote', { items, date: today, pincode: '500001', delivery_type: 'slot' });
+  const quote = await call('POST', '/cart/quote', { items, date: today, pincode: '502103', delivery_type: 'slot' });
   ok(quote.data.subtotal === '999.00', `quote re-prices with options (₹${quote.data.subtotal})`, quote.data);
   ok(quote.data.delivery_fee === '0.00', 'free delivery above threshold');
 
@@ -69,7 +69,7 @@ async function main() {
 
   // Use tomorrow so slots are always open regardless of current time
   const tomorrow = new Date(Date.parse(`${today}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
-  const opts = await call('GET', `/delivery/options?pincode=500001&date=${tomorrow}`);
+  const opts = await call('GET', `/delivery/options?pincode=502103&date=${tomorrow}`);
   const slot = opts.data.slots.find((s) => s.available);
   ok(slot, `available slot for tomorrow (${slot?.label})`);
 
@@ -85,7 +85,7 @@ async function main() {
   const order = await call('POST', '/orders', {
     items,
     delivery: { type: 'slot', date: tomorrow, slot_id: slot.id },
-    address: { contact_name: 'Lakshmi', contact_phone: '9876543210', line1: '12-3-45, Abids Road', city: 'Hyderabad', pincode: '500001' },
+    address: { contact_name: 'Lakshmi', contact_phone: '9876543210', line1: '3-5-12, Mustabad Road', city: 'Siddipet', pincode: '502103' },
     gift: { enabled: true, recipient_name: 'Lakshmi', recipient_phone: '9876543210', message: 'Happy birthday!', card_language: 'te', hide_price: true, sender_name: 'Ravi' },
     substitution_preference: 'contact',
     payment_method: 'cod',
@@ -117,7 +117,7 @@ async function main() {
   const before = (await pool.query('SELECT fn_product_remaining($1, $2) AS r', [items[0].product_id, tomorrow])).rows[0].r;
   const o2 = await call('POST', '/orders', {
     items, delivery: { type: 'slot', date: tomorrow, slot_id: slot.id },
-    address: { contact_name: 'Test', contact_phone: '9876543210', line1: '1-1-1 Test St', city: 'Hyderabad', pincode: '500001' },
+    address: { contact_name: 'Test', contact_phone: '9876543210', line1: '1-1-1 Test St', city: 'Siddipet', pincode: '502103' },
     payment_method: 'cod',
   }, ct);
   const mid = (await pool.query('SELECT fn_product_remaining($1, $2) AS r', [items[0].product_id, tomorrow])).rows[0].r;

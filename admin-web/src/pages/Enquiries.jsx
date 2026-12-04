@@ -56,7 +56,7 @@ export function EnquiryDetailPage() {
   if (e.error) return <ErrorMsg error={e.error} />;
   const enq = e.data;
   const total = items.reduce((s, i) => s + Number(i.quantity || 0) * Number(i.unit_price || 0), 0) + Number(quote.delivery_fee || 0);
-  const conversion = conv || { delivery_date: enq.event_date || '', delivery_time: '08:00', address_line: enq.location || '', pincode: '', city: 'Hyderabad', payment_method: 'cod' };
+  const conversion = conv || { delivery_date: enq.event_date || '', delivery_time: '08:00', address_line: enq.location || '', pincode: '', city: 'Siddipet', payment_method: 'cod' };
 
   const setStatus = async (status) => { if (await run(() => api(`/enquiries/${id}`, { method: 'PATCH', body: { status } }), 'Status updated')) e.reload(); };
   const sendQuote = async () => {

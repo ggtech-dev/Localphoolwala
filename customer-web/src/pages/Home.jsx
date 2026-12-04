@@ -22,7 +22,7 @@ export default function Home() {
           <div className="hero-copy">
             <span className="hero-kicker"><Icon name="sparkle" size={16} /> {t('hero_kicker')}</span>
             <h1>{config?.store?.tagline || 'Fresh flowers for every occasion'}</h1>
-            <p className="hero-sub">Choose what you need flowers for — we will show the right sets, bouquets and delivery times.</p>
+            <p className="hero-sub">Vidi poolu, dandalu, pooja sets and bouquets — delivered fresh across Siddipet. Choose what you need flowers for and we will show the right items and delivery times.</p>
             <div className="hero-ctas">
               <a href="#purposes" className="btn btn-light btn-lg">{t('hero_cta')} <Icon name="arrow" size={18} /></a>
               {fruitsEnabled && <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>}
@@ -162,22 +162,18 @@ function ReorderStrip() {
   );
 }
 
-/** Decorative bloom for the hero (used until real flower photos are uploaded) */
+/** Decorative marigold (banthi) for the hero, used until real flower photos are uploaded */
 function HeroBloom() {
-  const petals = [0, 45, 90, 135, 180, 225, 270, 315];
+  const ring = (n, offset = 0) => Array.from({ length: n }, (_, i) => offset + (360 / n) * i);
   return (
     <div className="hero-art hero-bloom" aria-hidden="true">
       <svg viewBox="-100 -100 200 200" width="300" height="300">
-        <defs>
-          <radialGradient id="hb-petal" cx="0.5" cy="0.9" r="0.9">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
-            <stop offset="1" stopColor="#fbcfe8" stopOpacity="0.75" />
-          </radialGradient>
-        </defs>
-        <g className="hb-outer">{petals.map((a) => <ellipse key={a} cx="0" cy="-52" rx="24" ry="46" transform={`rotate(${a})`} fill="url(#hb-petal)" />)}</g>
-        <g className="hb-inner">{petals.map((a) => <ellipse key={a} cx="0" cy="-30" rx="15" ry="28" transform={`rotate(${a + 22.5})`} fill="#fff" opacity="0.9" />)}</g>
-        <circle r="20" fill="#f59e0b" />
-        <circle r="9" fill="#fde68a" />
+        <g className="hb-outer">{ring(16).map((a) => <ellipse key={a} cx="0" cy="-64" rx="17" ry="30" transform={`rotate(${a})`} fill="#f59e0b" />)}</g>
+        <g>{ring(16, 11).map((a) => <ellipse key={a} cx="0" cy="-48" rx="15" ry="26" transform={`rotate(${a})`} fill="#fbbf24" />)}</g>
+        <g>{ring(14, 5).map((a) => <ellipse key={a} cx="0" cy="-32" rx="12" ry="20" transform={`rotate(${a})`} fill="#fcd34d" />)}</g>
+        <g>{ring(12, 15).map((a) => <ellipse key={a} cx="0" cy="-18" rx="9" ry="14" transform={`rotate(${a})`} fill="#f97316" />)}</g>
+        <circle r="13" fill="#c2410c" />
+        <circle r="6" fill="#7c2d12" />
       </svg>
     </div>
   );

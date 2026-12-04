@@ -105,7 +105,8 @@ export function AvailabilityBadge({ availability }) {
 // Product card with quick add
 // ---------------------------------------------------------------------------
 export function ProductCard({ p }) {
-  const { addToCart, notify, nameOf, t } = useApp();
+  const { addToCart, notify, nameOf, t, lang } = useApp();
+  const altName = lang === 'te' ? p.name : p.name_te; // the other language, shown small
   const navigate = useNavigate();
   const available = p.availability?.available;
 
@@ -130,6 +131,7 @@ export function ProductCard({ p }) {
       </div>
       <div className="product-body">
         <h3 className="product-name">{nameOf(p)}</h3>
+        {altName && altName !== nameOf(p) && <p className="product-alt" lang={lang === 'te' ? 'en' : 'te'}>{altName}</p>}
         {p.unit_label && <p className="product-unit">{p.unit_label}</p>}
         <div className="product-foot">
           <div className="price">
@@ -240,7 +242,7 @@ export function Header() {
           <Logo size={36} />
           <span className="brand-text">
             <span className="brand-name">{config?.store?.name || 'Poolu & Pandlu'}</span>
-            <span className="brand-sub">Flowers · Fruits · Telangana</span>
+            <span className="brand-sub"><Icon name="pin" size={12} stroke={2.2} /> Siddipet · Flowers &amp; Fruits</span>
           </span>
         </Link>
         <form className="search" onSubmit={submit} role="search">
@@ -278,6 +280,7 @@ export function Header() {
           </NavLink>
         </nav>
       </div>
+      <div className="toran" aria-hidden="true" />
     </header>
   );
 }

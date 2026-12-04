@@ -26,6 +26,7 @@ const PATHS = {
   plusSquare: <><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" /><path d="M12 8v8M8 12h8" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
   plus: <><path d="M12 5v14M5 12h14" /></>,
+  pin: <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>,
   sparkle: <><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7Z" /><path d="M19 15.5c.2 1.4.9 2.1 2.3 2.3-1.4.2-2.1.9-2.3 2.3-.2-1.4-.9-2.1-2.3-2.3 1.4-.2 2.1-.9 2.3-2.3Z" /></>,
   truck: <><path d="M2.5 6.5A1.5 1.5 0 0 1 4 5h9.5v11H2.5V6.5Z" /><path d="M13.5 9h4l3.5 3.8V16h-7.5" /><circle cx="7" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></>,
   repeat: <><path d="M17 2.5 20.5 6 17 9.5" /><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5" /><path d="M7 21.5 3.5 18 7 14.5" /><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5" /></>,
@@ -54,23 +55,23 @@ export function Icon({ name, size = 22, stroke = 1.8, className = '', title }) {
   );
 }
 
-/** Brand mark: five petals with a marigold centre (same artwork as the app icon) */
+/** Brand mark: a marigold (banthi) on a saffron tile — same artwork as the app icon */
 export function Logo({ size = 34 }) {
+  const outer = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="logo-mark">
       <defs>
         <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#db2777" />
-          <stop offset="1" stopColor="#831843" />
+          <stop offset="0" stopColor="#c2410c" />
+          <stop offset="1" stopColor="#7c2d12" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="url(#lg-bg)" />
-      <g transform="translate(32 32)" fill="#fff">
-        {[0, 72, 144, 216, 288].map((a) => (
-          <ellipse key={a} cx="0" cy="-11" rx="7" ry="11" transform={`rotate(${a})`} opacity="0.96" />
-        ))}
-        <circle r="7" fill="#f59e0b" />
-        <circle r="3" fill="#fde68a" />
+      <g transform="translate(32 32)">
+        {outer.map((a) => <ellipse key={a} cx="0" cy="-14" rx="6" ry="9" transform={`rotate(${a})`} fill="#fbbf24" />)}
+        {outer.map((a) => <ellipse key={a} cx="0" cy="-9" rx="4.5" ry="7" transform={`rotate(${a + 15})`} fill="#f59e0b" />)}
+        <circle r="7" fill="#ea580c" />
+        <circle r="3.2" fill="#9a3412" />
       </g>
     </svg>
   );
