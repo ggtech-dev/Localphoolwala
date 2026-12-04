@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useApp } from '../store.jsx';
-import { useFetch, OtpLogin, Spinner, ErrorBox, Steps } from '../components.jsx';
+import { useFetch, SignInForm, Spinner, ErrorBox, Steps } from '../components.jsx';
 import { useCartQuote } from './Cart.jsx';
 import { inr, fmtTime, dayLabel, qtyText } from '../format.js';
 
@@ -131,17 +131,20 @@ export default function CheckoutPage() {
         <div className="stack">
           {/* 1. Sign in (only now) */}
           <section className="card pad">
-            <h2 className="h3"><span className="num-badge">1</span> Your mobile number</h2>
+            <h2 className="h3"><span className="num-badge">1</span> {customer ? 'Your account' : 'Sign in to book'}</h2>
             {customer ? (
               <p>Signed in as <strong>+91 {customer.phone}</strong>{customer.name ? ` (${customer.name})` : ''}</p>
             ) : (
               <>
-                <p className="muted small">Your cart is saved. Verify your number to place the order.</p>
-                <OtpLogin compact />
+                <p className="muted small">Your cart is saved. Sign in with your mobile number and password, or create an account in a few seconds.</p>
+                <SignInForm compact />
               </>
             )}
           </section>
 
+          {/* Steps 2–4 unlock after sign-in */}
+          <fieldset className="checkout-steps stack" disabled={!customer} aria-describedby={customer ? undefined : 'signin-first'}>
+          {!customer && <p id="signin-first" className="locked-note">🔒 Sign in above to choose the address, delivery time and payment.</p>}
           {/* 2. Who & where */}
           <section className="card pad">
             <h2 className="h3"><span className="num-badge">2</span> Delivery address</h2>
@@ -267,6 +270,7 @@ export default function CheckoutPage() {
               </div>
             )}
           </section>
+          </fieldset>
         </div>
 
         {/* Review */}

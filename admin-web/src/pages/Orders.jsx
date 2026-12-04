@@ -4,9 +4,10 @@ import { api } from '../api.js';
 import { useAlerts, useLoad, Loading, ErrorMsg, useAction, Modal } from '../core.jsx';
 import { inr, fmtDate, fmtDateTime, qtyText, STATUS_TEXT, PAYMENT_TEXT } from '../format.js';
 
-const STATUS_OPTIONS = [['open', 'All open'], ['placed', 'New'], ['accepted', 'Accepted'], ['preparing', 'Preparing'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['rejected', 'Rejected'], ['', 'All']];
+const STATUS_OPTIONS = [['open', 'All open'], ['placed', 'New'], ['accepted', 'Order received'], ['preparing', 'Order preparing'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['rejected', 'Rejected'], ['', 'All']];
 const NEXT = { placed: 'accepted', accepted: 'preparing', preparing: 'out_for_delivery', out_for_delivery: 'delivered' };
-const NEXT_LABEL = { accepted: '✓ Accept order', preparing: '🌸 Start preparing', out_for_delivery: '🚚 Out for delivery', delivered: '✅ Mark delivered' };
+// One button per step: the customer's tracking page shows each step as soon as it is clicked
+const NEXT_LABEL = { accepted: '✓ Order received', preparing: '🌸 Order preparing', out_for_delivery: '🚚 Out for delivery', delivered: '✅ Delivered' };
 
 export function OrdersPage() {
   const [params, setParams] = useSearchParams();

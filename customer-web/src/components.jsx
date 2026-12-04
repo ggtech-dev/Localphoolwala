@@ -452,39 +452,65 @@ function IosInstallSheet({ onClose }) {
 }
 
 // ---------------------------------------------------------------------------
-// Phone OTP sign-in (used on the login page and inline at checkout)
+// Sign in / create account / forgot password (login page and inline at checkout)
+//   Sign in:        mobile + password
+//   New customer:   name + mobile + date of birth + password
+//   Forgot:         mobile + date of birth → new password
 // ---------------------------------------------------------------------------
-export function OtpLogin({ onDone, compact }) {
-  const { signIn, notify } = useApp();
+function PasswordInput({ value, onChange, autoComplete, label = 'Password', hint }) {
+  const [show, setShow] = useState(false);
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <div className="password-input">
+        <input type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} minLength={6} maxLength={72} required />
+        <button type="button" className="pw-toggle" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? 'Hide' : 'Show'}</button>
+      </div>
+      {hint && <small className="muted">{hint}</small>}
+    </label>
+  );
+}
+
+function PhoneInput({ value, onChange }) {
+  return (
+    <label className="field">
+      <span>Mobile number</span>
+      <div className="phone-input">
+        <span>+91</span>
+        <input type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} placeholder="98765 43210" required />
+      </div>
+    </label>
+  );
+}
+
+export function SignInForm({ onDone, compact, initialMode = 'login' }) {
+  const { signIn, notify, config } = useApp();
+  const [mode, setMode] = useState(initialMode); // login | register | forgot
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
-  const [code, setCode] = useState('');
-  const [sent, setSent] = useState(null);
+  const [dob, setDob] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const today = config?.today;
 
-  const request = async (e) => {
-    e?.preventDefault();
-    setError(null);
-    if (!/^[6-9]\d{9}$/.test(phone)) return setError('Enter your 10-digit mobile number');
-    setBusy(true);
-    try {
-      setSent(await api('/auth/otp/request', { method: 'POST', body: { phone } }));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const switchTo = (m) => { setMode(m); setError(null); setPassword(''); };
 
-  const verify = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     setError(null);
+    if (!/^[6-9]\d{9}$/.test(phone)) return setError('Enter your 10-digit mobile number');
+    if ((mode === 'register' || mode === 'forgot') && !dob) return setError('Enter your date of birth');
+    if (password.length < 6) return setError('Password must be at least 6 characters');
     setBusy(true);
     try {
-      const res = await api('/auth/otp/verify', { method: 'POST', body: { phone, code, name } });
+      const res = mode === 'login'
+        ? await api('/auth/login', { method: 'POST', body: { phone, password } })
+        : mode === 'register'
+          ? await api('/auth/register', { method: 'POST', body: { phone, name, date_of_birth: dob, password } })
+          : await api('/auth/password/reset', { method: 'POST', body: { phone, date_of_birth: dob, new_password: password } });
       await signIn(res.token, res.customer);
-      notify('Signed in');
+      notify(mode === 'forgot' ? 'Password changed. You are signed in.' : mode === 'register' ? 'Welcome! Your account is ready.' : 'Signed in');
       onDone?.(res.customer);
     } catch (err) {
       setError(err.message);
@@ -494,35 +520,82 @@ export function OtpLogin({ onDone, compact }) {
   };
 
   return (
-    <div className={compact ? '' : 'card pad'}>
-      {!sent ? (
-        <form onSubmit={request} className="stack">
-          <label className="field">
-            <span>Mobile number</span>
-            <div className="phone-input">
-              <span>+91</span>
-              <input inputMode="numeric" autoComplete="tel-national" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))} placeholder="98765 43210" required />
-            </div>
-          </label>
-          <label className="field">
-            <span>Your name <em className="muted">(optional)</em></span>
-            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} />
-          </label>
-          {error && <ErrorBox message={error} />}
-          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Sending…' : 'Send OTP'}</button>
-          <p className="muted small">We only ask for your number to confirm orders and send delivery updates.</p>
-        </form>
-      ) : (
-        <form onSubmit={verify} className="stack">
-          <p>Enter the 6-digit code sent to <strong>+91 {phone}</strong> <button type="button" className="link" onClick={() => setSent(null)}>Change</button></p>
-          {sent.dev_code && <div className="alert alert-info small">Test mode (no SMS set up): your code is <strong>{sent.dev_code}</strong></div>}
-          <input className="otp-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} aria-label="OTP code" autoFocus required />
-          {error && <ErrorBox message={error} />}
-          <button className="btn btn-primary btn-block" disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Verify & continue'}</button>
-          <button type="button" className="link small" onClick={request} disabled={busy}>Resend code</button>
-        </form>
+    <div className={compact ? 'signin' : 'card pad signin'}>
+      {mode !== 'forgot' && (
+        <div className="seg seg-full" role="tablist" aria-label="Sign in or create account">
+          <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => switchTo('login')}>Sign in</button>
+          <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => switchTo('register')}>New customer</button>
+        </div>
       )}
+      {mode === 'forgot' && (
+        <div className="forgot-head">
+          <strong>Reset your password</strong>
+          <p className="muted small">Enter your mobile number and the date of birth you gave when you registered, then choose a new password.</p>
+        </div>
+      )}
+
+      <form onSubmit={submit} className="stack" noValidate>
+        {mode === 'register' && (
+          <label className="field">
+            <span>Your name</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} required />
+          </label>
+        )}
+        <PhoneInput value={phone} onChange={setPhone} />
+        {(mode === 'register' || mode === 'forgot') && (
+          <label className="field">
+            <span>Date of birth</span>
+            <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} min="1900-01-01" max={today} autoComplete="bday" required />
+            {mode === 'register' && <small className="muted">Used only to reset your password if you forget it.</small>}
+          </label>
+        )}
+        <PasswordInput
+          value={password}
+          onChange={setPassword}
+          label={mode === 'forgot' ? 'New password' : 'Password'}
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          hint={mode === 'login' ? null : 'At least 6 characters'}
+        />
+        {error && <ErrorBox message={error} />}
+        <button className="btn btn-primary btn-block btn-lg" disabled={busy}>
+          {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Change password & sign in'}
+        </button>
+        {mode === 'login' && <button type="button" className="link small center" onClick={() => switchTo('forgot')}>Forgot password?</button>}
+        {mode === 'forgot' && <button type="button" className="link small center" onClick={() => switchTo('login')}>← Back to sign in</button>}
+      </form>
     </div>
+  );
+}
+
+/** Change password while signed in (Account page) */
+export function ChangePassword() {
+  const { signIn, notify } = useApp();
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const submit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await api('/me/password', { method: 'POST', body: { current_password: current, new_password: next } });
+      await signIn(res.token, res.customer);
+      setCurrent(''); setNext('');
+      notify('Password changed. Other devices are signed out.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="stack" onSubmit={submit}>
+      <PasswordInput label="Current password" value={current} onChange={setCurrent} autoComplete="current-password" />
+      <PasswordInput label="New password" value={next} onChange={setNext} autoComplete="new-password" hint="At least 6 characters" />
+      {error && <ErrorBox message={error} />}
+      <button className="btn btn-outline" disabled={busy || !current || next.length < 6}>{busy ? 'Saving…' : 'Change password'}</button>
+    </form>
   );
 }
 

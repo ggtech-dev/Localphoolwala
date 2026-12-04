@@ -64,7 +64,6 @@ Other commands:
 | `CORS_ORIGINS` | Comma-separated browser origins allowed to call the API |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | PostgreSQL connection |
 | `CUSTOMER_JWT_SECRET`, `ADMIN_JWT_SECRET` | Two **different** long random strings |
-| `OTP_DEV_MODE` | `true` = no SMS provider yet; the OTP is shown on screen and printed in the API log |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | First owner account created by `db:seed` |
 
 `customer-web/.env`, `admin-web/.env`: `PORT`, `API_URL` (the dev server proxies `/api` and `/uploads` to it).
@@ -100,8 +99,9 @@ Money is `NUMERIC(10,2)` (calculated in paise in code), timestamps are `TIMESTAM
 - Category pages filter by date, budget, colour and occasion, with a sort order. A product can sit in several categories.
 - Product page: size, colour and wrapping choices with a live total, a quantity stepper that respects units (e.g. 0.25 kg steps), combo contents with the bundle discount, season and lead-time notes, and similar substitutes when an item is sold out.
 - The cart works before sign-in and is priced by the server. Unavailable items show one-tap substitutes, and the cart syncs to the account after sign-in.
-- Checkout asks for the phone OTP only here. It then covers: for me or **send as a gift** (recipient, message, English/Telugu card, hide price), address with pincode check, **express or a time slot on any open date (only bookable slots can be chosen)**, substitution preference, cash on delivery or UPI with a reference, and a review step.
-- Order tracking timeline (Placed → Accepted → Preparing → Out for Delivery → Delivered, plus Cancelled and Refund Pending), substitute approval, UPI reference entry, cancelling while still new, call/WhatsApp support, notifications bell and reorder.
+- **Sign-in is asked for only at booking (checkout)**, and the delivery, time and payment steps stay locked until the customer signs in. Customers sign in with **mobile number + password**. New customers register with name, mobile number, **date of birth** and password. **Forgot password:** mobile number + date of birth, then a new password. 5 wrong tries lock the account for 15 minutes, and changing the password signs out the customer's other devices. Customers can change their password on the Account page.
+- Checkout It then covers: for me or **send as a gift** (recipient, message, English/Telugu card, hide price), address with pincode check, **express or a time slot on any open date (only bookable slots can be chosen)**, substitution preference, cash on delivery or UPI with a reference, and a review step.
+- Order tracking timeline that **updates live** (about every 10 seconds, and immediately when the app is reopened): Placed → **Order Received** → **Order Preparing** → **Out for Delivery** → Delivered, plus Cancelled and Refund Pending), substitute approval, UPI reference entry, cancelling while still new, call/WhatsApp support, notifications bell and reorder.
 - Event Flower Planner (occasion, date, guests, budget, items, reference photo) → quotation → the customer accepts → the admin confirms it into an order.
 - **Installable app (PWA):** Android Chrome, Samsung Internet and desktop Chrome/Edge get an **Install app** banner above the bottom bar, plus a button in the footer and on the Account page. iPhone/iPad Safari get step-by-step *Share → Add to Home Screen* instructions. The app opens full-screen with its own icon. A service worker (`customer-web/public/sw.js`) caches the app shell and product photos but never prices, stock or orders. Installing needs **HTTPS** in production; localhost works for testing.
 - Clean corporate theme: one set of SVG icons that looks the same on Android, Samsung, iPhone and Windows; inputs are 16px so iPhone Safari doesn't zoom; safe areas for notched phones; light mode is forced so Samsung's dark mode doesn't recolour the shop; hover effects only on mouse devices; reduced motion is respected.
@@ -109,16 +109,16 @@ Money is `NUMERIC(10,2)` (calculated in paise in code), timestamps are `TIMESTAM
 
 **Admin portal** (separate app, roles owner / manager / staff, checked on every API call)
 - Dashboard with a **live new-order alert** (banner, repeating chime, browser notification, acknowledge), today's numbers, a pipeline view, deliveries per slot, and low stock.
-- Orders: filter and search, accept/reject, status steps, cancel with reason (stock is returned automatically), record payments and refunds, suggest substitutes (the customer must approve unless they allowed similar ones), internal notes, and a printable delivery slip that hides prices for gifts.
+- Orders go **only to the admin portal** (no agents or middlemen). Each order has one-click buttons, **Order received → Order preparing → Out for delivery → Delivered**, and the customer sees each step on their tracking page. Orders: filter and search, reject, status steps, cancel with reason (stock is returned automatically), record payments and refunds, suggest substitutes (the customer must approve unless they allowed similar ones), internal notes, and a printable delivery slip that hides prices for gifts.
 - Products (Flowers and Fruits managed separately): add, edit, hide, mark sold out, delete, quick price edit, photo upload (JPG/PNG/WEBP, verified, max 5 MB), options, combos, categories, tags, season months, lead time, and substitutes.
 - Stock by date (copy to the next day), categories, festival collections, delivery areas (pincodes, fees, free-above, minimum order, express), slots (capacity and cut-off), and closed dates.
 - Event enquiries → quotations → confirm into an order.
 - Reports: today, yesterday, 7 days, this month or a custom range. Gross vs net is clearly defined and cancelled orders are excluded. Also flowers vs fruits, best products and categories, busy slots, payment methods, refunds, low stock, and CSV export.
 - Settings: store info, hours, limits, payment methods, **Fruits on/off**, admin users, and change password.
 
-**Security:** bcrypt passwords, separate customer and admin JWT secrets and audiences, rate-limited login and OTP, parameterised SQL everywhere, zod validation on the server plus checks in the client, transactions with row locks for orders and stock, image type checking by file signature (no SVG uploads), and secrets kept only in `.env`.
+**Security:** bcrypt passwords, separate customer and admin JWT secrets and audiences, rate-limited sign-in with account lockout, sessions revoked on password change, parameterised SQL everywhere, zod validation on the server plus checks in the client, transactions with row locks for orders and stock, image type checking by file signature (no SVG uploads), and secrets kept only in `.env`.
 
-**Later (structured for, not built):** SMS provider for OTP (`routes/customer.js`, marked spot), online payment gateway, daily/weekly subscriptions, festival reminders, recommendations.
+**Later (structured for, not built):** SMS order updates, online payment gateway, daily/weekly subscriptions, festival reminders, recommendations.
 
 ## 6. Sample data
 The seed prices are reasonable Hyderabad examples meant to be edited. The fruit photos come from `import:fruits` (stored in `backend/uploads/products/fruits/`, git-ignored). The other product pictures are generated illustrations in `backend/uploads/samples/`. Replace them with real photos via Admin → Products → Upload photo. Delivery-area pincodes are examples too, so check them in Admin → Delivery.

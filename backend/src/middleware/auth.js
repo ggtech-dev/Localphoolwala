@@ -9,31 +9,43 @@ function bearer(req) {
 }
 
 // ---------------- Customers ----------------
-export function signCustomerToken(customerId) {
-  return jwt.sign({ sub: String(customerId) }, config.customerJwtSecret, { audience: 'customer', expiresIn: '30d' });
+// `v` is the account's token_version: changing the password bumps it, so older sessions stop working.
+export function signCustomerToken(customerId, tokenVersion = 0) {
+  return jwt.sign({ sub: String(customerId), v: tokenVersion }, config.customerJwtSecret, { audience: 'customer', expiresIn: '30d' });
 }
 
-function readCustomer(req) {
+async function readCustomer(req) {
   const token = bearer(req);
   if (!token) return null;
+  let payload;
   try {
-    const payload = jwt.verify(token, config.customerJwtSecret, { audience: 'customer' });
-    return { id: Number(payload.sub) };
+    payload = jwt.verify(token, config.customerJwtSecret, { audience: 'customer' });
   } catch {
     return null;
   }
+  const { rows } = await query('SELECT id, token_version FROM customers WHERE id = $1', [Number(payload.sub)]);
+  if (!rows[0] || rows[0].token_version !== Number(payload.v ?? -1)) return null;
+  return { id: rows[0].id };
 }
 
-export function requireCustomer(req, _res, next) {
-  const customer = readCustomer(req);
-  if (!customer) return next(new HttpError(401, 'Please sign in to continue'));
-  req.customer = customer;
-  next();
+export async function requireCustomer(req, _res, next) {
+  try {
+    const customer = await readCustomer(req);
+    if (!customer) return next(new HttpError(401, 'Please sign in to continue'));
+    req.customer = customer;
+    next();
+  } catch (err) {
+    next(err);
+  }
 }
 
-export function optionalCustomer(req, _res, next) {
-  req.customer = readCustomer(req);
-  next();
+export async function optionalCustomer(req, _res, next) {
+  try {
+    req.customer = await readCustomer(req);
+    next();
+  } catch (err) {
+    next(err);
+  }
 }
 
 // ---------------- Admins ----------------

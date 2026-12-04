@@ -19,7 +19,7 @@ async function main() {
 
   const app = createApp();
   const server = app.listen(config.port, () => {
-    console.log(`[api] Flower marketplace API on http://localhost:${config.port}  (TZ Asia/Kolkata, OTP dev mode: ${config.otpDevMode})`);
+    console.log(`[api] Flower marketplace API on http://localhost:${config.port}  (TZ Asia/Kolkata)`);
   });
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {

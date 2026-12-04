@@ -55,8 +55,8 @@ export function qtyText(qty, unit) {
 
 export const STATUS_TEXT = {
   placed: 'Order Placed',
-  accepted: 'Accepted',
-  preparing: 'Preparing',
+  accepted: 'Order Received',
+  preparing: 'Order Preparing',
   out_for_delivery: 'Out for Delivery',
   delivered: 'Delivered',
   cancelled: 'Cancelled',

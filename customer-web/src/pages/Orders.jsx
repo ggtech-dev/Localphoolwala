@@ -54,11 +54,20 @@ export function OrderDetailPage() {
   useEffect(() => {
     if (!customer) return undefined;
     let alive = true;
-    const load = () => api(`/me/orders/${id}`).then((o) => alive && setOrder(o)).catch((e) => alive && setError(e.message));
+    let lastStatus = null;
+    const load = () => api(`/me/orders/${id}`).then((o) => {
+      if (!alive) return;
+      // Tell the customer as soon as the shop moves the order on (Order Received → Preparing → Out for Delivery)
+      if (lastStatus && o.status !== lastStatus) notify(`Order update: ${STATUS_TEXT[o.status] || o.status}`);
+      lastStatus = o.status;
+      setOrder(o);
+    }).catch((e) => alive && setError(e.message));
     load();
-    const iv = setInterval(load, 20000); // live status updates
-    return () => { alive = false; clearInterval(iv); };
-  }, [id, customer]);
+    const iv = setInterval(() => { if (document.visibilityState === 'visible') load(); }, 10000); // live status updates
+    const onVisible = () => document.visibilityState === 'visible' && load(); // refresh when the app is opened again
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { alive = false; clearInterval(iv); document.removeEventListener('visibilitychange', onVisible); };
+  }, [id, customer]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (authReady && !customer) return <Navigate to={`/login?next=/orders/${id}`} replace />;
   if (error) return <div className="container page"><ErrorBox message={error} /></div>;

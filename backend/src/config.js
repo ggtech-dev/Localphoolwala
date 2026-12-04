@@ -22,7 +22,6 @@ export const config = {
   },
   customerJwtSecret: required('CUSTOMER_JWT_SECRET'),
   adminJwtSecret: required('ADMIN_JWT_SECRET'),
-  otpDevMode: String(process.env.OTP_DEV_MODE || 'false').toLowerCase() === 'true',
   timezone: 'Asia/Kolkata',
 };
 

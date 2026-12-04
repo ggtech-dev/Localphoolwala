@@ -34,7 +34,7 @@ export default function Dashboard() {
         <section className="card pad">
           <h2>Needs attention</h2>
           <div className="pipeline">
-            {[['placed', 'New'], ['accepted', 'Accepted'], ['preparing', 'Preparing'], ['out_for_delivery', 'Out for delivery']].map(([k, label]) => (
+            {[['placed', 'New'], ['accepted', 'Received'], ['preparing', 'Preparing'], ['out_for_delivery', 'Out for delivery']].map(([k, label]) => (
               <Link key={k} to={`/orders?status=${k}`} className={`pipe pipe-${k}`}><strong>{open[k] || 0}</strong><span>{label}</span></Link>
             ))}
           </div>

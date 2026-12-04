@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useApp } from '../store.jsx';
-import { useFetch, OtpLogin, Spinner, ErrorBox, AppCard } from '../components.jsx';
+import { useFetch, SignInForm, ChangePassword, Spinner, ErrorBox, AppCard } from '../components.jsx';
 import { Icon } from '../icons.jsx';
 import { inr, fmtDate } from '../format.js';
 
@@ -14,9 +14,9 @@ export function LoginPage() {
   if (customer) return <Navigate to={next.startsWith('/') ? next : '/account'} replace />;
   return (
     <div className="container page narrow">
-      <h1>Sign in</h1>
-      <p className="muted">Sign in with your mobile number to track orders and reorder quickly.</p>
-      <OtpLogin onDone={() => navigate(next.startsWith('/') ? next : '/account', { replace: true })} />
+      <h1>Welcome</h1>
+      <p className="muted">Sign in with your mobile number and password to book flowers, track orders and reorder quickly.</p>
+      <SignInForm onDone={() => navigate(next.startsWith('/') ? next : '/account', { replace: true })} />
     </div>
   );
 }
@@ -96,6 +96,12 @@ export function AccountPage() {
             </ul>
           )}
           <Link to="/orders" className="btn btn-outline btn-block"><Icon name="package" size={18} /> {t('orders')}</Link>
+        </section>
+
+        <section className="card pad">
+          <h2 className="h3">Password</h2>
+          <p className="muted small">Changing your password signs you out on your other phones.</p>
+          <ChangePassword />
         </section>
       </div>
 

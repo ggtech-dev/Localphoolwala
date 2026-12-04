@@ -1,10 +1,8 @@
 import { Router } from 'express';
-import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { query, withTransaction } from '../db.js';
-import { config } from '../config.js';
 import { parse, badRequest, notFound, conflict, HttpError } from '../lib/errors.js';
 import { requireCustomer, optionalCustomer, signCustomerToken } from '../middleware/auth.js';
 import { imageUpload, saveImage } from '../lib/uploads.js';
@@ -25,47 +23,121 @@ function normalisePhone(raw) {
 }
 
 // ---------------------------------------------------------------------------
-// OTP sign-in (asked for only at checkout / account)
+// Sign-in with mobile number + password (asked for only at checkout / account)
+//   register: mobile, name, date of birth, password
+//   login:    mobile, password
+//   forgot:   mobile + date of birth → set a new password
+// Protection: per-IP rate limits, and 5 wrong tries lock the account for 15 minutes.
 // ---------------------------------------------------------------------------
-// Per-IP limits (per-phone limits: 30 s resend cooldown and 5 wrong tries per code)
-const otpRequestLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many codes requested. Please wait a few minutes.' } });
-const otpVerifyLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Please wait a few minutes.' } });
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Please wait a few minutes.' } });
+const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many new accounts from this network. Please try later.' } });
+const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many reset attempts. Please try again in an hour.' } });
 
-router.post('/auth/otp/request', otpRequestLimiter, async (req, res) => {
+const MAX_FAILS = 5;
+const LOCK_MINUTES = 15;
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('not-a-real-password', 10);
+const PUBLIC_CUSTOMER = 'id, phone, name, email, preferred_language, date_of_birth';
+
+const passwordSchema = z.string().min(6, 'Password must be at least 6 characters').max(72, 'Password is too long');
+const dobSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter your date of birth').refine((d) => {
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return !Number.isNaN(t) && d >= '1900-01-01' && d <= todayIST();
+}, 'Enter a valid date of birth');
+
+async function issueSession(customer) {
+  const { token_version: v, password_hash: _h, failed_attempts: _f, locked_until: _l, ...pub } = customer;
+  return { token: signCustomerToken(customer.id, v), customer: pub };
+}
+
+function assertNotLocked(c) {
+  if (c?.locked_until && new Date(c.locked_until) > new Date()) {
+    const mins = Math.max(1, Math.ceil((new Date(c.locked_until) - new Date()) / 60000));
+    throw new HttpError(429, `Too many wrong attempts. Please try again in ${mins} minute${mins > 1 ? 's' : ''}.`);
+  }
+}
+
+async function recordFailure(c) {
+  if (!c) return;
+  await query(
+    `UPDATE customers SET failed_attempts = CASE WHEN failed_attempts + 1 >= $2 THEN 0 ELSE failed_attempts + 1 END,
+            locked_until = CASE WHEN failed_attempts + 1 >= $2 THEN now() + make_interval(mins => $3) ELSE locked_until END
+      WHERE id = $1`,
+    [c.id, MAX_FAILS, LOCK_MINUTES],
+  );
+}
+
+router.post('/auth/register', registerLimiter, async (req, res) => {
   const phone = normalisePhone(req.body?.phone);
-  const recent = await query(`SELECT 1 FROM otp_codes WHERE phone = $1 AND created_at > now() - interval '30 seconds'`, [phone]);
-  if (recent.rows.length) throw new HttpError(429, 'Please wait 30 seconds before requesting another code');
-  const code = String(crypto.randomInt(100000, 1000000));
-  await query(`INSERT INTO otp_codes (phone, code_hash, expires_at) VALUES ($1, $2, now() + interval '10 minutes')`, [phone, await bcrypt.hash(code, 8)]);
-  // SMS provider integration point: send `code` to `phone` here.
-  if (config.otpDevMode) console.log(`[otp] ${phone} → ${code}`);
-  res.json({ sent: true, phone, ...(config.otpDevMode ? { dev_code: code } : {}) });
+  const b = parse(
+    z.object({ name: z.string().trim().min(2, 'Enter your name').max(80), date_of_birth: dobSchema, password: passwordSchema }),
+    req.body,
+  );
+  const hash = await bcrypt.hash(b.password, 10);
+  // A number that exists without a password (older account) may be claimed; one with a password may not.
+  const { rows } = await query(
+    `INSERT INTO customers (phone, name, date_of_birth, password_hash, password_changed_at) VALUES ($1, $2, $3, $4, now())
+     ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name, date_of_birth = EXCLUDED.date_of_birth,
+            password_hash = EXCLUDED.password_hash, password_changed_at = now(), token_version = customers.token_version + 1
+      WHERE customers.password_hash IS NULL
+     RETURNING ${PUBLIC_CUSTOMER}, token_version`,
+    [phone, b.name, b.date_of_birth, hash],
+  );
+  if (!rows[0]) throw conflict('This mobile number is already registered. Please sign in, or use “Forgot password”.');
+  res.status(201).json(await issueSession(rows[0]));
 });
 
-router.post('/auth/otp/verify', otpVerifyLimiter, async (req, res) => {
+router.post('/auth/login', loginLimiter, async (req, res) => {
   const phone = normalisePhone(req.body?.phone);
-  const code = String(req.body?.code || '').trim();
-  if (!/^\d{6}$/.test(code)) throw badRequest('Enter the 6-digit code');
-  const { rows } = await query(
-    `SELECT * FROM otp_codes WHERE phone = $1 AND consumed_at IS NULL AND expires_at > now() ORDER BY created_at DESC LIMIT 1`,
-    [phone],
-  );
-  const otp = rows[0];
-  if (!otp) throw badRequest('Code expired. Please request a new one.');
-  if (otp.attempts >= 5) throw badRequest('Too many wrong attempts. Please request a new code.');
-  if (!(await bcrypt.compare(code, otp.code_hash))) {
-    await query('UPDATE otp_codes SET attempts = attempts + 1 WHERE id = $1', [otp.id]);
-    throw badRequest('That code is not correct');
+  const password = String(req.body?.password || '');
+  if (!password) throw badRequest('Enter your password');
+  const { rows } = await query(`SELECT ${PUBLIC_CUSTOMER}, password_hash, token_version, failed_attempts, locked_until FROM customers WHERE phone = $1`, [phone]);
+  const c = rows[0];
+  assertNotLocked(c);
+  // Same work whether or not the number exists, so response time does not reveal registered numbers
+  const ok = await bcrypt.compare(password, c?.password_hash || DUMMY_PASSWORD_HASH);
+  if (!c?.password_hash) throw new HttpError(401, 'Mobile number or password is wrong. New here? Create an account.');
+  if (!ok) {
+    await recordFailure(c);
+    throw new HttpError(401, 'Mobile number or password is wrong');
   }
-  await query('UPDATE otp_codes SET consumed_at = now() WHERE id = $1', [otp.id]);
-  const name = typeof req.body?.name === 'string' ? req.body.name.trim().slice(0, 80) || null : null;
-  const { rows: [customer] } = await query(
-    `INSERT INTO customers (phone, name) VALUES ($1, $2)
-     ON CONFLICT (phone) DO UPDATE SET name = COALESCE(customers.name, EXCLUDED.name)
-     RETURNING id, phone, name, email, preferred_language`,
-    [phone, name],
+  await query('UPDATE customers SET failed_attempts = 0, locked_until = NULL WHERE id = $1', [c.id]);
+  res.json(await issueSession(c));
+});
+
+router.post('/auth/password/reset', resetLimiter, async (req, res) => {
+  const phone = normalisePhone(req.body?.phone);
+  const b = parse(z.object({ date_of_birth: dobSchema, new_password: passwordSchema }), req.body);
+  const { rows } = await query('SELECT id, date_of_birth, locked_until FROM customers WHERE phone = $1 AND password_hash IS NOT NULL', [phone]);
+  const c = rows[0];
+  assertNotLocked(c);
+  if (!c || c.date_of_birth !== b.date_of_birth) {
+    await recordFailure(c);
+    throw badRequest('Mobile number and date of birth do not match our records');
+  }
+  const { rows: [updated] } = await query(
+    `UPDATE customers SET password_hash = $2, password_changed_at = now(), token_version = token_version + 1, failed_attempts = 0, locked_until = NULL
+      WHERE id = $1 RETURNING ${PUBLIC_CUSTOMER}, token_version`,
+    [c.id, await bcrypt.hash(b.new_password, 10)],
   );
-  res.json({ token: signCustomerToken(customer.id), customer });
+  res.json(await issueSession(updated));
+});
+
+// Change password while signed in (signs out other devices)
+router.post('/me/password', requireCustomer, loginLimiter, async (req, res) => {
+  const b = parse(z.object({ current_password: z.string().min(1, 'Enter your current password'), new_password: passwordSchema }), req.body);
+  const { rows } = await query(`SELECT ${PUBLIC_CUSTOMER}, password_hash, token_version, locked_until FROM customers WHERE id = $1`, [req.customer.id]);
+  const c = rows[0];
+  assertNotLocked(c);
+  if (!c?.password_hash || !(await bcrypt.compare(b.current_password, c.password_hash))) {
+    await recordFailure(c);
+    throw badRequest('Current password is wrong');
+  }
+  const { rows: [updated] } = await query(
+    `UPDATE customers SET password_hash = $2, password_changed_at = now(), token_version = token_version + 1, failed_attempts = 0
+      WHERE id = $1 RETURNING ${PUBLIC_CUSTOMER}, token_version`,
+    [c.id, await bcrypt.hash(b.new_password, 10)],
+  );
+  res.json(await issueSession(updated));
 });
 
 // ---------------------------------------------------------------------------

@@ -12,8 +12,8 @@ import { todayIST } from '../lib/time.js';
 // ---------------------------------------------------------------------------
 export const STATUS_LABELS = {
   placed: 'Order Placed',
-  accepted: 'Accepted',
-  preparing: 'Preparing',
+  accepted: 'Order Received',
+  preparing: 'Order Preparing',
   out_for_delivery: 'Out for Delivery',
   delivered: 'Delivered',
   cancelled: 'Cancelled',
@@ -363,7 +363,7 @@ export async function notifyCustomer(client, customerId, orderId, title, body) {
 }
 
 const CUSTOMER_MESSAGES = {
-  accepted: 'Your order has been accepted.',
+  accepted: 'The shop has received your order.',
   preparing: 'Our florists are preparing your order.',
   out_for_delivery: 'Your order is on the way!',
   delivered: 'Your order has been delivered. Thank you!',

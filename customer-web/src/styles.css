@@ -818,3 +818,18 @@ body:has(.install-banner) .page { padding-bottom: calc(var(--nav-h) + var(--safe
 .bottom-nav { background: rgba(255, 252, 246, 0.96); }
 .search input { background: #f6ecdc; }
 .search input::placeholder { color: #9a8670; }
+
+/* Sign-in form */
+.seg-full { display: flex; width: 100%; }
+.seg-full button { flex: 1; }
+.password-input { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; transition: border-color 0.15s, box-shadow 0.15s; }
+.password-input:focus-within { border-color: var(--brand-500); box-shadow: var(--ring); }
+.password-input input { flex: 1; border: 0 !important; box-shadow: none !important; min-width: 0; }
+.pw-toggle { flex: 0 0 auto; border: 0; background: none; color: var(--brand-700); font-weight: 700; font-size: 0.85rem; padding: 0 14px; min-height: 46px; }
+.field input[type='date'] { min-height: 46px; background: #fff; }
+.forgot-head { margin-bottom: 12px; }
+.link.center { align-self: center; padding: 8px; }
+/* Checkout: steps locked until signed in */
+.checkout-steps { border: 0; padding: 0; margin: 0; min-width: 0; }
+.checkout-steps:disabled > section { opacity: 0.5; filter: grayscale(0.4); pointer-events: none; }
+.locked-note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--gold-50); border: 1px dashed #facc15; color: #713f12; font-weight: 600; font-size: 0.9rem; }

@@ -73,10 +73,21 @@ async function main() {
   const slot = opts.data.slots.find((s) => s.available);
   ok(slot, `available slot for tomorrow (${slot?.label})`);
 
-  const otp = await call('POST', '/auth/otp/request', { phone: TEST_PHONE });
-  ok(otp.data.dev_code, 'OTP requested (dev mode)');
-  const login = await call('POST', '/auth/otp/verify', { phone: TEST_PHONE, code: otp.data.dev_code, name: 'Smoke Test' });
-  ok(login.data.token, 'customer signed in with OTP');
+  // Register → wrong password → forgot password (mobile + date of birth) → old session signed out
+  const reg = await call('POST', '/auth/register', { phone: TEST_PHONE, name: 'Smoke Test', date_of_birth: '1990-05-17', password: 'first-pass1' });
+  ok(reg.status === 201 && reg.data.token, 'customer registered with mobile, DOB and password');
+  const dup = await call('POST', '/auth/register', { phone: TEST_PHONE, name: 'Other', date_of_birth: '1991-01-01', password: 'other-pass1' });
+  ok(dup.status === 409, 'same mobile cannot register twice');
+  const wrong = await call('POST', '/auth/login', { phone: TEST_PHONE, password: 'nope-nope' });
+  ok(wrong.status === 401, 'wrong password rejected');
+  const badDob = await call('POST', '/auth/password/reset', { phone: TEST_PHONE, date_of_birth: '1990-05-18', new_password: 'second-pass2' });
+  ok(badDob.status === 400, 'reset refused with wrong date of birth');
+  const reset = await call('POST', '/auth/password/reset', { phone: TEST_PHONE, date_of_birth: '1990-05-17', new_password: 'second-pass2' });
+  ok(reset.data.token, 'password reset with mobile + date of birth');
+  const oldSession = await call('GET', '/me', null, reg.data.token);
+  ok(oldSession.status === 401, 'old session signed out after password reset');
+  const login = await call('POST', '/auth/login', { phone: TEST_PHONE, password: 'second-pass2' });
+  ok(login.data.token, 'customer signed in with new password');
   const ct = login.data.token;
 
   const adminBlocked = await call('GET', '/admin/orders', null, ct);
