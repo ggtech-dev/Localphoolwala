@@ -1,11 +1,11 @@
-/* Poolu & Pandlu service worker — makes the shop installable and fast on slow networks.
+/* LocalPoolwala service worker — makes the shop installable and fast on slow networks.
  * - Pages: network first, falls back to the cached app shell when offline.
  * - Built assets (/assets/*, hashed names) and icons: cache first.
  * - Product photos (/uploads/*): stale-while-revalidate, capped.
  * - API (/api/*): never cached — prices, stock and orders are always live.
  * Bump VERSION to drop old caches.
  */
-const VERSION = 'pp-v3';
+const VERSION = 'lpw-v4';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const IMAGES = `${VERSION}-images`;

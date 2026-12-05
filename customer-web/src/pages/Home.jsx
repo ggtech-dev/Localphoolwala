@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { useFetch, ProductGrid, Spinner, Steps, ProductCard, useReorder, CatIcon, GiftIcon } from '../components.jsx';
+import { useFetch, ProductGrid, Spinner, Steps, ProductCard, useReorder, CatIcon } from '../components.jsx';
 import { Icon } from '../icons.jsx';
 import { inr, fmtDate, STATUS_TEXT, unitName } from '../format.js';
 
 export default function Home() {
   const { t, nameOf, fruitsEnabled, customer, config } = useApp();
   const cats = useFetch('/categories?department=flowers');
+  // Payment text follows Admin → Settings (UPI on/off)
+  const upiOn = (config?.payment_methods || []).some((m) => m.code === 'upi');
   const featured = useFetch('/products?department=flowers&featured=1&limit=8');
   const showcase = useFetch('/products?department=flowers&limit=30');
   const collections = useFetch('/collections');
   const fruitPeek = useFetch(fruitsEnabled ? '/products?department=fruits&limit=6' : null);
-  const purposes = (cats.data || []).filter((c) => c.is_purpose);
   const isPhoto = (p) => p.image_url && !p.image_url.endsWith('.svg');
   // Hero photos: available flowers with real photos (loose flowers, dandalu, festival sets come first)
   const heroImages = (showcase.data?.products || []).filter((p) => isPhoto(p) && p.availability?.available).slice(0, 8);
@@ -33,7 +34,7 @@ export default function Home() {
             <ul className="hero-points">
               <li><Icon name="chat" size={16} /> Order online or on WhatsApp</li>
               <li><Icon name="clock" size={16} /> 45-min delivery in Siddipet Town</li>
-              <li><Icon name="wallet" size={16} /> Cash on delivery or UPI</li>
+              <li><Icon name="wallet" size={16} /> {upiOn ? 'Cash on delivery or UPI' : 'Cash on delivery'}</li>
             </ul>
           </div>
           {heroImages.length >= 4 ? <HeroShowcase items={heroImages} /> : <HeroBloom />}
@@ -42,25 +43,14 @@ export default function Home() {
 
       <div className="container">
         <section className="section section-first" id="purposes">
-          <div className="section-head">
-            <h2 className="section-title">{t('what_for')}</h2>
-          </div>
+          <h2 className="section-title">{t('all_categories')}</h2>
           {cats.loading ? <Spinner /> : (
-            <div className="purpose-grid">
-              {purposes.map((c) => (
-                <Link key={c.id} to={`/flowers/${c.slug}`} className="purpose-tile">
-                  <span className={`purpose-icon ${c.image_url ? 'has-img' : ''}`} aria-hidden="true"><CatIcon c={c} size={52} /></span>
-                  <span className="purpose-name">{nameOf(c)}</span>
+            <div className="cat-list">
+              {(cats.data || []).map((c) => (
+                <Link key={c.id} to={c.slug === 'custom-bulk' ? '/event-planner' : `/flowers/${c.slug}`} className="cat-chip">
+                  <span className="cat-chip-icon" aria-hidden="true"><CatIcon c={c} size={22} /></span> {nameOf(c)}
                 </Link>
               ))}
-              <Link to="/flowers/bouquets?gift=1" className="purpose-tile purpose-gift">
-                <span className="purpose-icon purpose-icon-svg has-img" aria-hidden="true"><GiftIcon size={52} /></span>
-                <span className="purpose-text">
-                  <span className="purpose-name">{t('send_gift')}</span>
-                  <span className="purpose-sub">{t('send_gift_sub')}</span>
-                </span>
-                <Icon name="chevron" size={18} className="purpose-chev" />
-              </Link>
             </div>
           )}
         </section>
@@ -119,22 +109,11 @@ export default function Home() {
           <span className="banner-cta"><Icon name="arrow" size={20} /></span>
         </Link>
 
-        <section className="section">
-          <h2 className="section-title">{t('all_categories')}</h2>
-          <div className="cat-list">
-            {(cats.data || []).map((c) => (
-              <Link key={c.id} to={c.slug === 'custom-bulk' ? '/event-planner' : `/flowers/${c.slug}`} className="cat-chip">
-                <span className="cat-chip-icon" aria-hidden="true"><CatIcon c={c} size={22} /></span> {nameOf(c)}
-              </Link>
-            ))}
-          </div>
-        </section>
-
         <section className="trust" aria-label="Why order with us">
           <div><span className="trust-icon"><Icon name="leaf" /></span><strong>{t('trust_fresh')}</strong><small>{t('trust_fresh_sub')}</small></div>
           <div><span className="trust-icon"><Icon name="clock" /></span><strong>{t('trust_time')}</strong><small>{t('trust_time_sub')}</small></div>
           <div><span className="trust-icon"><Icon name="shield" /></span><strong>{t('trust_swap')}</strong><small>{t('trust_swap_sub')}</small></div>
-          <div><span className="trust-icon"><Icon name="wallet" /></span><strong>{t('trust_pay')}</strong><small>{t('trust_pay_sub')}</small></div>
+          <div><span className="trust-icon"><Icon name="wallet" /></span><strong>{t(upiOn ? 'trust_pay_upi' : 'trust_pay')}</strong><small>{t('trust_pay_sub')}</small></div>
         </section>
       </div>
     </div>

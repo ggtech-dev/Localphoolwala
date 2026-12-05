@@ -305,7 +305,7 @@ export function Header() {
         <Link to="/" className="brand" aria-label="Home">
           <Logo size={36} />
           <span className="brand-text">
-            <span className="brand-name">{config?.store?.name || 'Poolu & Pandlu'}</span>
+            <span className="brand-name">{config?.store?.name || 'LocalPoolwala'}</span>
             <span className="brand-sub"><Icon name="pin" size={12} stroke={2.2} /> Siddipet · Flowers &amp; Fruits</span>
           </span>
         </Link>

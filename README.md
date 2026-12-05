@@ -1,4 +1,4 @@
-# Poolu & Pandlu — Telangana Flower & Fruit Marketplace
+# LocalPoolwala — Siddipet Flower & Fruit Marketplace
 
 A mobile-first local shop for flowers (first release) with a separately managed **Fruits** feature (Phase 2, switch on from the admin portal).
 

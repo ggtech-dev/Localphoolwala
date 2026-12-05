@@ -2,11 +2,11 @@ import { query } from '../db.js';
 
 export const DEFAULT_SETTINGS = {
   store: {
-    name: 'Poolu & Pandlu',
+    name: 'LocalPoolwala',
     tagline: 'Fresh flowers for every pooja, festival and celebration in Siddipet',
     support_phone: '+91 86886 87412',
     support_whatsapp: '+91 86886 87412',
-    support_email: 'support@example.com',
+    support_email: '',
   },
   hours: { open_time: '06:00', close_time: '21:00' },
   ordering: {
@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS = {
       enabled: true,
       label: 'UPI (pay manually)',
       upi_id: 'yourshop@upi',
-      payee_name: 'Poolu & Pandlu',
+      payee_name: 'LocalPoolwala',
       instructions: 'Pay the order total to this UPI ID and enter the UTR / reference number. We confirm payment manually.',
     },
   },

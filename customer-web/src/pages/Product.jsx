@@ -24,7 +24,7 @@ function ProductView({ p }) {
   );
 
   useEffect(() => {
-    document.title = `${p.name} — Poolu & Pandlu`;
+    document.title = `${p.name} — LocalPoolwala`;
   }, [p.name]);
 
   // Live price: base + chosen option deltas, × quantity
