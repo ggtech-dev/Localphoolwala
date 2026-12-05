@@ -22,11 +22,16 @@ export function ProductsPage() {
     }
   };
   const editPrice = (p) => {
-    const v = window.prompt(`New price for ${p.name} (₹ per ${p.unit})`, p.price);
+    // Loose flowers (sold by kg from 50 g): the owner types the price per 50 g; we store the price per kg
+    const per = Number(p.min_qty);
+    const small = p.unit === 'kg' && per < 0.5;
+    const label = small ? `${Math.round(per * 1000)} g` : p.unit;
+    const current = small ? Math.round(Number(p.price) * per * 100) / 100 : p.price;
+    const v = window.prompt(`New price for ${p.name} (₹ per ${label})`, current);
     if (v === null) return;
     const n = Number(v);
     if (!(n >= 0)) return window.alert('Enter a valid price');
-    patch(p, { price: n }, 'Price updated');
+    patch(p, { price: small ? Math.round((n / per) * 100) / 100 : n }, small ? `Price updated: ₹${n} per ${label}` : 'Price updated');
   };
   const remove = async (p) => {
     if (!window.confirm(`Delete "${p.name}"? It will disappear from the shop. Past orders keep their records.`)) return;
@@ -62,7 +67,7 @@ export function ProductsPage() {
                     <Link to={`/products/${p.id}`}><strong>{p.name}</strong></Link>
                     <div className="small muted">{p.unit_label || p.unit}{p.is_featured ? ' · ⭐ featured' : ''}{p.is_combo ? ' · combo' : ''}{p.lead_time_hours ? ` · ${p.lead_time_hours}h notice` : ''}</div>
                   </td>
-                  <td className="num"><button className="link" onClick={() => editPrice(p)} title="Change price">{inr(p.price)}</button><div className="small muted">/ {p.unit}</div></td>
+                  <td className="num"><button className="link" onClick={() => editPrice(p)} title="Change price">{p.display_per ? inr(Math.round(Number(p.price) * Number(p.min_qty) * 100) / 100) : inr(p.price)}</button><div className="small muted">{p.display_per ? `/ ${p.display_per} · ${inr(p.price)}/kg` : `/ ${p.unit}`}</div></td>
                   <td className="small">{p.availability.available ? <span className="ok">Available{p.availability.remaining != null ? ` (${p.availability.remaining})` : ''}</span> : <span className="warn">{p.availability.reason}</span>}</td>
                   <td><Toggle checked={p.is_active} disabled={busy} onChange={(v) => patch(p, { is_active: v }, v ? 'Shown in shop' : 'Hidden from shop')} label="Visible in shop" /></td>
                   <td><Toggle checked={p.is_available} disabled={busy} onChange={(v) => patch(p, { is_available: v }, v ? 'Back in stock' : 'Marked sold out')} label="Available (not sold out)" /></td>
@@ -195,12 +200,18 @@ export function ProductEditPage() {
           <section className="card pad">
             <h2>Price & unit</h2>
             <div className="form-grid three">
-              <label className="field"><span>Price (₹) *</span><input type="number" step="0.01" min="0" value={p.price} onChange={set('price')} required /></label>
+              <label className="field">
+                <span>Price (₹{p.unit === 'kg' ? ' per kg' : ''}) *</span>
+                <input type="number" step="0.01" min="0" value={p.price} onChange={set('price')} required />
+                {p.unit === 'kg' && Number(p.min_qty) < 0.5 && Number(p.price) > 0 && (
+                  <small className="muted">Customers see {inr(Math.round(Number(p.price) * Number(p.min_qty) * 100) / 100)} per {Math.round(Number(p.min_qty) * 1000)} g</small>
+                )}
+              </label>
               <label className="field"><span>Was (₹, optional)</span><input type="number" step="0.01" min="0" value={p.compare_at_price} onChange={set('compare_at_price')} /></label>
               <label className="field"><span>Selling unit</span><select value={p.unit} onChange={set('unit')}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></label>
               <label className="field span-3"><span>Size / quantity label</span><input value={p.unit_label || ''} onChange={set('unit_label')} placeholder="e.g. 12 stems · approx. 1.2 m (1 mura) · 5–6 pieces" /></label>
-              <label className="field"><span>Minimum qty</span><input type="number" step="0.25" min="0.25" value={p.min_qty} onChange={set('min_qty')} /></label>
-              <label className="field"><span>Qty step</span><input type="number" step="0.25" min="0.25" value={p.qty_step} onChange={set('qty_step')} /></label>
+              <label className="field"><span>Minimum qty</span><input type="number" step="0.05" min="0.05" value={p.min_qty} onChange={set('min_qty')} /></label>
+              <label className="field"><span>Qty step</span><input type="number" step="0.05" min="0.05" value={p.qty_step} onChange={set('qty_step')} /></label>
               <label className="field"><span>Maximum qty</span><input type="number" step="1" min="1" value={p.max_qty} onChange={set('max_qty')} /></label>
             </div>
           </section>
