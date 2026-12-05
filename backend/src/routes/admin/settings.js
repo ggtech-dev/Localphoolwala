@@ -5,14 +5,39 @@ import { query } from '../../db.js';
 import { parse, notFound, badRequest, conflict } from '../../lib/errors.js';
 import { requireAdmin } from '../../middleware/auth.js';
 import { getSettings } from '../../lib/settings.js';
+import { maskAlertSecrets, sendOwnerAlert } from '../../services/ownerAlerts.js';
 
 const router = Router();
 
 // ---------------- Store settings ----------------
-router.get('/settings', requireAdmin('staff'), async (_req, res) => {
+router.get('/settings', requireAdmin('staff'), async (req, res) => {
   const settings = await getSettings();
+  if (req.admin.role !== 'owner') settings.alerts = maskAlertSecrets(settings.alerts);
   const { rows } = await query('SELECT * FROM departments ORDER BY sort_order');
   res.json({ settings, departments: rows });
+});
+
+// ---------------- Order alerts on the owner's phone ----------------
+router.post('/alerts/test', requireAdmin('owner'), async (_req, res) => {
+  const { alerts } = await getSettings();
+  const results = await sendOwnerAlert(`✅ Test from LocalPhoolwala — order alerts work. (${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })})`, alerts);
+  if (!results.length) throw badRequest('Switch on WhatsApp or Telegram and save first');
+  res.json({ results });
+});
+
+/** Telegram: after the owner presses Start in the bot, list the chats that wrote to it */
+router.post('/alerts/telegram-chats', requireAdmin('owner'), async (_req, res) => {
+  const { alerts } = await getSettings();
+  if (!alerts.telegram_bot_token) throw badRequest('Paste the bot token and save first');
+  const r = await fetch(`https://api.telegram.org/bot${alerts.telegram_bot_token}/getUpdates`, { signal: AbortSignal.timeout(10000) }).catch(() => null);
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (!j.ok) throw badRequest(`Telegram did not accept the token${j.description ? `: ${j.description}` : ''}`);
+  const chats = new Map();
+  for (const u of j.result || []) {
+    const c = (u.message || u.my_chat_member || u.channel_post)?.chat;
+    if (c) chats.set(String(c.id), { id: String(c.id), name: c.title || [c.first_name, c.last_name].filter(Boolean).join(' ') || c.username || 'chat' });
+  }
+  res.json({ chats: [...chats.values()] });
 });
 
 const time = z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM');
@@ -34,6 +59,19 @@ const settingsSchema = z.object({
     low_stock_alert: z.boolean().optional().default(true),
     first_order_free_delivery: z.boolean().optional().default(true),
   }).optional(),
+  alerts: z.object({
+    whatsapp_enabled: z.boolean(),
+    whatsapp_phone: z.string().trim().max(20).regex(/^\+?[\d\s]*$/, 'WhatsApp number: digits only, with country code e.g. +91 98765 43210'),
+    whatsapp_apikey: z.string().trim().max(40),
+    telegram_enabled: z.boolean(),
+    telegram_bot_token: z.string().trim().max(100),
+    telegram_chat_ids: z.string().trim().max(200),
+    on_orders: z.boolean(),
+    on_price_requests: z.boolean(),
+    on_enquiries: z.boolean(),
+  }).refine((a) => !a.whatsapp_enabled || (a.whatsapp_phone.replace(/\D/g, '').length >= 11 && a.whatsapp_apikey), 'WhatsApp alerts need the number with country code (+91…) and the CallMeBot API key')
+    .refine((a) => !a.telegram_enabled || a.telegram_bot_token, 'Telegram alerts need the bot token')
+    .optional(),
   payments: z.object({
     cod: z.object({ enabled: z.boolean(), label: z.string().trim().min(2).max(40) }),
     upi: z.object({

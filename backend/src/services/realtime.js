@@ -1,6 +1,7 @@
 import pg from 'pg';
 import { config } from '../config.js';
 import { broadcastAdmin } from '../lib/events.js';
+import { alertNewOrder } from './ownerAlerts.js';
 
 // A dedicated connection LISTENs for the 'new_order' NOTIFY raised by the orders trigger,
 // so admins are alerted no matter which process created the order. Reconnects on failure.
@@ -11,7 +12,9 @@ export async function startOrderListener() {
       client = new pg.Client({ ...config.db, options: `-c timezone=${config.timezone}` });
       client.on('notification', (msg) => {
         try {
-          broadcastAdmin('order.created', JSON.parse(msg.payload));
+          const order = JSON.parse(msg.payload);
+          broadcastAdmin('order.created', order);
+          alertNewOrder(order.id); // WhatsApp / Telegram to the owner's phone
         } catch {
           /* ignore malformed payload */
         }

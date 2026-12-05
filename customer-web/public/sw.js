@@ -5,7 +5,7 @@
  * - API (/api/*): never cached — prices, stock and orders are always live.
  * Bump VERSION to drop old caches.
  */
-const VERSION = 'lpw-v18';
+const VERSION = 'lpw-v19';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const IMAGES = `${VERSION}-images`;

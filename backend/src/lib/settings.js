@@ -18,6 +18,12 @@ export const DEFAULT_SETTINGS = {
     low_stock_alert: true,
     first_order_free_delivery: true, // offer: free delivery on the first order, once per mobile number
   },
+  // Order alerts on the owner's phone (services/ownerAlerts.js)
+  alerts: {
+    whatsapp_enabled: false, whatsapp_phone: '+91 86886 87412', whatsapp_apikey: '', // owner's WhatsApp
+    telegram_enabled: false, telegram_bot_token: '', telegram_chat_ids: '',
+    on_orders: true, on_price_requests: true, on_enquiries: true,
+  },
   payments: {
     cod: { enabled: true, label: 'Cash on delivery' },
     upi: {

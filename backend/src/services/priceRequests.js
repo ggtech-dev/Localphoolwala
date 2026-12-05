@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { query, withTransaction } from '../db.js';
 import { badRequest, notFound, conflict } from '../lib/errors.js';
 import { broadcastAdmin } from '../lib/events.js';
+import { alertPriceRequest } from './ownerAlerts.js';
 import { todayIST } from '../lib/time.js';
 import { getSettings } from '../lib/settings.js';
 import { getDeliveryOptions } from './delivery.js';
@@ -146,6 +147,7 @@ export async function createRequest(customerId, b) {
     return row;
   });
   broadcastAdmin('price.updated', { id: r.id, request_number: r.request_number, turn: 'shop', kind: 'new', title: b.title });
+  alertPriceRequest(r.id, 'new');
   return loadRequest({ query }, r.id);
 }
 
@@ -186,6 +188,7 @@ export async function customerCounter(customerId, id, { amount, message }) {
     );
   });
   broadcastAdmin('price.updated', { id, turn: 'shop', kind: 'counter', amount });
+  alertPriceRequest(id, 'counter', amount);
   return loadRequest({ query }, id);
 }
 

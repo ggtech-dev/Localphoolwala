@@ -8,6 +8,7 @@ import { requireCustomer, optionalCustomer, signCustomerToken } from '../middlew
 import { imageUpload, saveImage } from '../lib/uploads.js';
 import { todayIST } from '../lib/time.js';
 import { broadcastAdmin } from '../lib/events.js';
+import { alertEnquiry } from '../services/ownerAlerts.js';
 import {
   placeOrderSchema, placeOrder, loadOrder, changeOrderStatus, addHistory, addressSchema, cartItemSchema, priceCart, stripInternal,
 } from '../services/orders.js';
@@ -340,6 +341,7 @@ router.post('/enquiries', enquiryLimiter, optionalCustomer, imageUpload.single('
       b.budget === '' ? null : b.budget ?? null, b.location || null, b.requested_items, imageUrl],
   );
   broadcastAdmin('enquiry.created', { id: rows[0].id, name: b.name, occasion: b.occasion });
+  alertEnquiry(rows[0].id, b.name, b.occasion, phone);
   res.status(201).json(rows[0]);
 });
 

@@ -410,3 +410,7 @@ a.pr-row:hover { border-color: var(--brand-2); box-shadow: 0 4px 14px rgba(0, 0,
   .nob-more { display: inline-flex; }
   .nob-sound { display: none; }
 }
+
+/* order alerts test results */
+.ok-text { color: #15803d; }
+.error-text { color: #b91c1c; }

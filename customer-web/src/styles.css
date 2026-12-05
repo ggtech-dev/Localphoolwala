@@ -1247,3 +1247,6 @@ h1 .bi-2, .section-title .bi-2 { font-family: inherit; font-size: 0.6em; font-we
 .bargain-more li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
 .bargain-more .step-no { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--brand-700, #b4400a); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; margin-top: 1px; }
 .bargain-more li p { margin: 4px 0 0; }
+
+/* long (Telugu) text on the location button wraps instead of running off the screen */
+.location-btn { white-space: normal; line-height: 1.35; height: auto; min-height: 44px; padding-top: 8px; padding-bottom: 8px; text-align: center; }

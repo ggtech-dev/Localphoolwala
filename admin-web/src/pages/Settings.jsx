@@ -9,6 +9,7 @@ export function SettingsPage() {
   const s = useLoad('/settings');
   const [form, setForm] = useState(null);
   const { busy, run } = useAction();
+  const [alertInfo, setAlertInfo] = useState(null); // test results / found Telegram chats
   useEffect(() => { if (s.data) setForm(structuredClone(s.data.settings)); }, [s.data]);
 
   if (s.loading && !s.data) return <Loading />;
@@ -25,13 +26,35 @@ export function SettingsPage() {
     const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, payments: { ...f.payments, [m]: { ...f.payments[m], [key]: v } } }));
   };
-  const save = async () => {
-    const { store, hours, ordering, payments } = form;
-    const body = {
-      store, hours, ordering,
+  const saveBody = () => {
+    const { store, hours, ordering, payments, alerts } = form;
+    return {
+      store, hours, ordering, alerts,
       payments: { cod: { enabled: payments.cod.enabled, label: payments.cod.label }, upi: { enabled: payments.upi.enabled, label: payments.upi.label, upi_id: payments.upi.upi_id, payee_name: payments.upi.payee_name, instructions: payments.upi.instructions } },
     };
-    if (await run(() => api('/settings', { method: 'PUT', body }), 'Settings saved')) s.reload();
+  };
+  const save = async () => {
+    if (await run(() => api('/settings', { method: 'PUT', body: saveBody() }), 'Settings saved')) s.reload();
+  };
+  // Save first, then send a test message to every channel that is on
+  const testAlerts = async () => {
+    setAlertInfo(null);
+    await run(async () => {
+      await api('/settings', { method: 'PUT', body: saveBody() });
+      const r = await api('/alerts/test', { method: 'POST' });
+      setAlertInfo({ results: r.results });
+    });
+  };
+  const findTelegramChats = async () => {
+    setAlertInfo(null);
+    await run(async () => {
+      await api('/settings', { method: 'PUT', body: saveBody() });
+      const r = await api('/alerts/telegram-chats', { method: 'POST' });
+      if (!r.chats.length) { setAlertInfo({ note: 'No chats yet. Open your bot in Telegram, press START (or send "hi"), then tap this button again.' }); return; }
+      const ids = r.chats.map((c) => c.id).join(', ');
+      setForm((f) => ({ ...f, alerts: { ...f.alerts, telegram_chat_ids: ids } }));
+      setAlertInfo({ note: `Found: ${r.chats.map((c) => `${c.name} (${c.id})`).join(', ')} — press Save settings.` });
+    });
   };
   const toggleFruits = async () => {
     const on = !fruits.is_enabled;
@@ -82,6 +105,56 @@ export function SettingsPage() {
             <label className="check"><input type="checkbox" checked={form.ordering.first_order_free_delivery !== false} onChange={set('ordering', 'first_order_free_delivery')} /> 🎉 Offer: free delivery on a customer's first order (once per mobile number) — also shows the scrolling offer strip on the shop</label>
           </div>
         </section>
+
+        {owner && form.alerts && (
+          <section className="card pad">
+            <h2>📲 Order alerts on your phone</h2>
+            <p className="small muted">A message comes to your phone for every new order — even when this admin page is closed (for example at 6 AM). Both ways are free; you can use one or both.</p>
+            <div className="form-grid">
+              <label className="check span-2"><input type="checkbox" checked={form.alerts.whatsapp_enabled} onChange={set('alerts', 'whatsapp_enabled')} /> <strong>WhatsApp</strong> (free CallMeBot service)</label>
+              <label className="field"><span>Your WhatsApp number (with +91)</span><input value={form.alerts.whatsapp_phone} onChange={set('alerts', 'whatsapp_phone')} placeholder="+91 98765 43210" inputMode="tel" /></label>
+              <label className="field"><span>CallMeBot API key</span><input value={form.alerts.whatsapp_apikey} onChange={set('alerts', 'whatsapp_apikey')} placeholder="e.g. 123456" autoComplete="off" /></label>
+              <details className="span-2 small">
+                <summary>How to get the WhatsApp API key (2 minutes)</summary>
+                <ol>
+                  <li>On the phone that should get the alerts, open <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noreferrer">callmebot.com → Free WhatsApp API</a>.</li>
+                  <li>Do what it says: save their number in your contacts and send them the WhatsApp message shown there (“I allow callmebot to send me messages”).</li>
+                  <li>They reply with your <strong>API key</strong>. Type it above with your number, tick WhatsApp, and press <strong>Send test alert</strong>.</li>
+                </ol>
+                <p className="muted">Note: CallMeBot is a free service run by another company; once in a while a message can be late. For the most reliable alerts, also switch on Telegram.</p>
+              </details>
+
+              <label className="check span-2"><input type="checkbox" checked={form.alerts.telegram_enabled} onChange={set('alerts', 'telegram_enabled')} /> <strong>Telegram</strong> (free, very reliable — can also alert staff)</label>
+              <label className="field"><span>Bot token</span><input value={form.alerts.telegram_bot_token} onChange={set('alerts', 'telegram_bot_token')} placeholder="123456789:AA…" autoComplete="off" /></label>
+              <label className="field"><span>Chat ID(s)</span>
+                <div className="row-gap"><input value={form.alerts.telegram_chat_ids} onChange={set('alerts', 'telegram_chat_ids')} placeholder="filled by Find my chat" /><button type="button" className="btn btn-sm" disabled={busy} onClick={findTelegramChats}>Find my chat</button></div>
+              </label>
+              <details className="span-2 small">
+                <summary>How to set up Telegram (3 minutes)</summary>
+                <ol>
+                  <li>Install Telegram. Search <strong>@BotFather</strong>, open it and send <code>/newbot</code>. Give any name, e.g. “LocalPhoolwala Orders”, and a username ending in “bot”.</li>
+                  <li>BotFather sends a <strong>token</strong>. Paste it above and tick Telegram.</li>
+                  <li>Open your new bot in Telegram and press <strong>START</strong>. Then tap <strong>Find my chat</strong> here, and <strong>Send test alert</strong>.</li>
+                  <li>Staff can get alerts too: they press START in the same bot, then tap Find my chat again.</li>
+                </ol>
+              </details>
+
+              <span className="span-2 small"><strong>Send an alert for:</strong></span>
+              <label className="check"><input type="checkbox" checked={form.alerts.on_orders} onChange={set('alerts', 'on_orders')} /> 🌼 Every new order</label>
+              <label className="check"><input type="checkbox" checked={form.alerts.on_price_requests} onChange={set('alerts', 'on_price_requests')} /> 🪔 Pooja / event price requests and bargains</label>
+              <label className="check"><input type="checkbox" checked={form.alerts.on_enquiries} onChange={set('alerts', 'on_enquiries')} /> 🎉 Event enquiries</label>
+            </div>
+            <div className="row-gap">
+              <button type="button" className="btn btn-primary" disabled={busy || !(form.alerts.whatsapp_enabled || form.alerts.telegram_enabled)} onClick={testAlerts}>Save &amp; send test alert</button>
+            </div>
+            {alertInfo?.results && (
+              <ul className="small">
+                {alertInfo.results.map((r) => <li key={r.channel} className={r.ok ? 'ok-text' : 'error-text'}>{r.ok ? '✅' : '❌'} {r.channel}: {r.ok ? 'sent — check your phone' : r.error}</li>)}
+              </ul>
+            )}
+            {alertInfo?.note && <p className="small">{alertInfo.note}</p>}
+          </section>
+        )}
 
         <section className="card pad">
           <h2>Payment methods</h2>
