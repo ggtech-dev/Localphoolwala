@@ -950,3 +950,13 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
    so a sideways product row never widens the page */
 .scroller, .product-card { position: relative; }
 .home-row .section-title::before { display: none; }
+
+/* ---------- Checkout: exact location ---------- */
+.location-box { margin: 12px 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; background: var(--surface); }
+.location-box.on { border-style: solid; border-color: var(--green-700); background: #f3faf4; }
+.location-box p { margin: 4px 0; }
+.location-btn { width: 100%; justify-content: center; }
+.location-actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; font-weight: 600; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--brand-700); text-decoration: underline; cursor: pointer; }
+.link-btn:disabled { opacity: .6; cursor: default; }
+.error-text { color: var(--danger); }

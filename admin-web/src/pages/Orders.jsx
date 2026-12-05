@@ -164,6 +164,7 @@ export function OrderDetailPage() {
               {order.address.landmark && <>{order.address.landmark}<br /></>}
               {order.address.city} {order.address.pincode} · <em>{order.address.area_name}</em>
             </p>
+            <MapLinks order={order} />
             <p className="small">Customer: {order.customer_name || '—'} · <a href={`tel:${order.customer_phone}`}>{order.customer_phone}</a>{' '}
               <a href={`https://wa.me/91${order.customer_phone}`} target="_blank" rel="noreferrer">WhatsApp</a></p>
             {order.gift && (
@@ -274,6 +275,47 @@ function SubstituteModal({ item, cands, order, onClose, onSubmit, busy }) {
   );
 }
 
+/** Google Maps links: the customer's exact pin when shared, otherwise the typed address */
+export function orderMaps(order) {
+  const a = order.address || {};
+  const lat = a.latitude != null && a.latitude !== '' ? Number(a.latitude) : null;
+  const lng = a.longitude != null && a.longitude !== '' ? Number(a.longitude) : null;
+  const pinned = Number.isFinite(lat) && Number.isFinite(lng);
+  const text = [a.line1, a.line2, a.landmark, a.city, a.pincode].filter(Boolean).join(', ');
+  const dest = encodeURIComponent(pinned ? `${lat},${lng}` : text);
+  return {
+    pinned,
+    accuracy: a.location_accuracy_m,
+    navigate: `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`,
+    view: `https://www.google.com/maps/search/?api=1&query=${dest}`,
+  };
+}
+
+function MapLinks({ order }) {
+  const m = orderMaps(order);
+  const a = order.address;
+  const forDriver = [
+    `Delivery ${order.order_number}`,
+    `${a.contact_name} · ${a.contact_phone}`,
+    [a.line1, a.line2, a.landmark, a.city, a.pincode].filter(Boolean).join(', '),
+    `Map: ${m.view}`,
+  ].join('\n');
+  return (
+    <div className={`map-links ${m.pinned ? 'pinned' : ''}`}>
+      <p className="small">
+        {m.pinned
+          ? <><strong>📍 Customer shared exact location</strong>{m.accuracy ? <span className="muted"> (±{m.accuracy} m)</span> : null}</>
+          : <span className="muted">No GPS pin shared — the map uses the typed address.</span>}
+      </p>
+      <div className="row-actions">
+        <a className="btn btn-primary btn-sm" href={m.navigate} target="_blank" rel="noreferrer">🧭 Navigate</a>
+        <a className="btn btn-ghost btn-sm" href={m.view} target="_blank" rel="noreferrer">Open map</a>
+        <a className="btn btn-ghost btn-sm" href={`https://wa.me/?text=${encodeURIComponent(forDriver)}`} target="_blank" rel="noreferrer">Send to delivery person</a>
+      </div>
+    </div>
+  );
+}
+
 /** Printable delivery slip — hides prices for gifts when requested */
 function PrintSlip({ order }) {
   const hide = order.gift?.hide_price;
@@ -281,7 +323,8 @@ function PrintSlip({ order }) {
     <div className="print-only slip">
       <h2>Delivery slip · {order.order_number}</h2>
       <p><strong>{order.delivery_type === 'asap' ? 'EXPRESS' : fmtDate(order.delivery_date)}</strong> · {order.slot_label}</p>
-      <p><strong>Deliver to:</strong> {order.address.contact_name}, {order.address.contact_phone}<br />{order.address.line1}{order.address.line2 ? `, ${order.address.line2}` : ''}, {order.address.landmark} {order.address.city} {order.address.pincode}</p>
+      <p><strong>Deliver to:</strong> {order.address.contact_name}, {order.address.contact_phone}<br />{order.address.line1}{order.address.line2 ? `, ${order.address.line2}` : ''}, {order.address.landmark} {order.address.city} {order.address.pincode}
+        {orderMaps(order).pinned && <><br />Map: {orderMaps(order).view}</>}</p>
       <table className="table">
         <thead><tr><th>Item</th><th>Qty</th>{!hide && <th className="num">Total</th>}</tr></thead>
         <tbody>{order.items.map((i) => <tr key={i.id}><td>{i.substitution?.status === 'approved' ? `${i.substitution.name} (for ${i.product_name})` : i.product_name}{i.options?.length ? ` — ${i.options.map((x) => x.name).join(', ')}` : ''}</td><td>{qtyText(i.quantity, i.unit)}</td>{!hide && <td className="num">{inr(i.line_total)}</td>}</tr>)}</tbody>

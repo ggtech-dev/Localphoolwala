@@ -176,9 +176,10 @@ router.get('/me/addresses', requireCustomer, async (req, res) => {
 router.post('/me/addresses', requireCustomer, async (req, res) => {
   const a = parse(addressSchema, req.body);
   const { rows } = await query(
-    `INSERT INTO addresses (customer_id, label, contact_name, contact_phone, line1, line2, landmark, city, pincode)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-    [req.customer.id, a.label || 'Home', a.contact_name, a.contact_phone, a.line1, a.line2 || null, a.landmark || null, a.city, a.pincode],
+    `INSERT INTO addresses (customer_id, label, contact_name, contact_phone, line1, line2, landmark, city, pincode, latitude, longitude, location_accuracy_m)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
+    [req.customer.id, a.label || 'Home', a.contact_name, a.contact_phone, a.line1, a.line2 || null, a.landmark || null, a.city, a.pincode,
+      a.latitude ?? null, a.longitude ?? null, a.location_accuracy_m ?? null],
   );
   res.status(201).json(rows[0]);
 });

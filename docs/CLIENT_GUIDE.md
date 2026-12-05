@@ -28,9 +28,15 @@ There are two websites:
    | 🚚 **Out for delivery** | "Out for Delivery" |
    | ✅ **Delivered** | "Delivered" |
 
-4. If you cannot do an order, use **Reject** (with a reason) — the stock goes back automatically.
+4. **Finding the house:** at checkout customers can tap **📍 Use my current location** to share their exact GPS pin.
+   On the order page, under the address:
+   - **🧭 Navigate** opens Google Maps with driving directions straight to the customer's door (when no pin was shared, it uses the typed address).
+   - **Open map** shows the spot on the map.
+   - **Send to delivery person** opens WhatsApp with the name, mobile, address and map link, ready to forward to your delivery boy.
+   The printed delivery slip also carries the map link.
+5. If you cannot do an order, use **Reject** (with a reason) — the stock goes back automatically.
    Customers can cancel a new order themselves before you accept it.
-5. **Payment:** the shop is set to **Cash on delivery**. When the delivery person brings the cash, open the order and **Record payment**.
+6. **Payment:** the shop is set to **Cash on delivery**. When the delivery person brings the cash, open the order and **Record payment**.
 
 Call or WhatsApp the customer straight from the order page if something is not available — the customer chose at checkout whether you may send a similar item or must call first.
 

@@ -6,7 +6,8 @@ import { useFetch, SignInForm, Spinner, ErrorBox, Steps } from '../components.js
 import { useCartQuote } from './Cart.jsx';
 import { inr, fmtTime, dayLabel, qtyText } from '../format.js';
 
-const EMPTY_ADDRESS = { contact_name: '', contact_phone: '', line1: '', line2: '', landmark: '', city: 'Siddipet', pincode: '', label: 'Home' };
+const EMPTY_ADDRESS = { contact_name: '', contact_phone: '', line1: '', line2: '', landmark: '', city: 'Siddipet', pincode: '', label: 'Home', latitude: null, longitude: null, location_accuracy_m: null };
+const mapsLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
 export default function CheckoutPage() {
   const { cart, customer, authReady, config, t, clearCart, notify, nameOf } = useApp();
@@ -27,6 +28,8 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState(null);
   const placedRef = useRef(false);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState(null);
 
   const addresses = useFetch(customer ? '/me/addresses' : null, [customer?.id]);
   const dates = useFetch('/delivery/dates');
@@ -52,7 +55,10 @@ export default function CheckoutPage() {
   }, [customer]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Gift: recipient is the delivery contact
-  const deliveryAddress = isGift ? { ...address, contact_name: gift.recipient_name, contact_phone: gift.recipient_phone } : address;
+  // A gift goes to someone else's house, so the sender's own location is never sent with it
+  const deliveryAddress = isGift
+    ? { ...address, contact_name: gift.recipient_name, contact_phone: gift.recipient_phone, latitude: null, longitude: null, location_accuracy_m: null }
+    : address;
   const pincodeOk = /^\d{6}$/.test(address.pincode);
 
   const { quote, error: quoteError } = useCartQuote({ date, pincode: address.pincode, delivery_type: delivery?.type });
@@ -75,6 +81,32 @@ export default function CheckoutPage() {
     if (id === 'new') setAddress({ ...EMPTY_ADDRESS, contact_name: isGift ? '' : customer?.name || '', contact_phone: isGift ? '' : customer?.phone || '' });
     else setAddress({ ...EMPTY_ADDRESS, ...addresses.data.find((a) => String(a.id) === id) });
   };
+
+  const useMyLocation = () => {
+    setLocError(null);
+    if (!navigator.geolocation) { setLocError('This phone or browser cannot share location. Please type a landmark instead.'); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        setAddress((a) => ({
+          ...a,
+          latitude: Number(pos.coords.latitude.toFixed(6)),
+          longitude: Number(pos.coords.longitude.toFixed(6)),
+          location_accuracy_m: Math.round(pos.coords.accuracy || 0),
+        }));
+      },
+      (err) => {
+        setLocating(false);
+        setLocError(err.code === 1
+          ? 'Location permission was blocked. Allow location for this site in your browser settings, then tap again.'
+          : 'Could not find your location. Turn on GPS / Location and tap again, or type a landmark.');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  };
+  const clearLocation = () => setAddress((a) => ({ ...a, latitude: null, longitude: null, location_accuracy_m: null }));
+  const hasLocation = address.latitude != null && address.longitude != null && address.latitude !== '';
 
   const setA = (k) => (e) => setAddress((a) => ({ ...a, [k]: e.target.value }));
   const setG = (k) => (e) => setGift((g) => ({ ...g, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
@@ -199,6 +231,29 @@ export default function CheckoutPage() {
                 <label className="field"><span>City *</span><input value={address.city} onChange={setA('city')} /></label>
                 <label className="field"><span>Pincode *</span><input inputMode="numeric" maxLength={6} value={address.pincode} onChange={(e) => setAddress((a) => ({ ...a, pincode: e.target.value.replace(/\D/g, '') }))} autoComplete="postal-code" /></label>
                 {customer && !isGift && <label className="check span-2"><input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} /> Save this address for next time</label>}
+              </div>
+            )}
+            {customer && !isGift && (
+              <div className={`location-box ${hasLocation ? 'on' : ''}`}>
+                {hasLocation ? (
+                  <>
+                    <p className="ok-text"><strong>📍 Exact location added ✓</strong>{address.location_accuracy_m ? <span className="muted small"> (within about {address.location_accuracy_m} m)</span> : null}</p>
+                    <p className="small muted">The delivery person will use this pin to reach you.</p>
+                    <div className="location-actions">
+                      <a href={mapsLink(address.latitude, address.longitude)} target="_blank" rel="noreferrer">View on map</a>
+                      <button type="button" className="link-btn" onClick={useMyLocation} disabled={locating}>{locating ? 'Finding…' : 'Update'}</button>
+                      <button type="button" className="link-btn" onClick={clearLocation}>Remove</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="btn btn-outline location-btn" onClick={useMyLocation} disabled={locating}>
+                      {locating ? 'Finding your location…' : '📍 Use my current location'}
+                    </button>
+                    <p className="small muted">Are you at the delivery address now? Share your exact location so we reach your door easily. (Optional)</p>
+                  </>
+                )}
+                {locError && <p className="error-text small" role="alert">{locError}</p>}
               </div>
             )}
             {pincodeOk && options.data && !options.data.area && <div className="alert alert-error">{options.data.reason}</div>}

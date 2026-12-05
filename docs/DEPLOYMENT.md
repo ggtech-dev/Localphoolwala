@@ -13,6 +13,7 @@ Browser ──HTTPS──> nginx ─┬─ localpoolwala.in        → customer-
 
 - Both front-ends call relative URLs (`/api/...`, `/uploads/...`), so each domain proxies those paths to the same API.
 - All price calculations (weights, line totals, delivery fee, minimum order, quotations, refunds) are PostgreSQL functions — migrations `004_pricing_functions.sql` and `005_admin_money_functions.sql`.
+- Customer GPS pins (optional) are stored in `addresses.latitude/longitude` (migration `006_address_location.sql`) and copied into each order's address. Location sharing in the browser needs HTTPS.
 - The admin "new order" banner uses Server-Sent Events on `/api/admin/events` — nginx must not buffer it (see the config).
 
 ## 2. Handover package

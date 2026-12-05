@@ -259,3 +259,9 @@ button { cursor: pointer; }
 .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 960px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
 .side-foot .btn-ghost { background: transparent; color: #fff; }
+
+/* Order page: map / navigate links */
+.map-links { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; }
+.map-links.pinned { border-color: #16a34a; background: #f0fdf4; }
+.map-links p { margin: 0 0 8px; }
+.map-links .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }

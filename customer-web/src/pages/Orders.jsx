@@ -164,7 +164,7 @@ export function OrderDetailPage() {
           <h2 className="h3">Delivery</h2>
           <p><strong>{fmtDate(order.delivery_date)}</strong> · {order.slot_label}</p>
           {order.delivery_type === 'asap' && order.window_end && !ended && order.status !== 'delivered' && <p className="muted small">Estimated by {fmtDateTime(order.window_end)}</p>}
-          <p className="small">{order.address.contact_name} · {order.address.contact_phone}<br />{order.address.line1}{order.address.line2 ? `, ${order.address.line2}` : ''}<br />{order.address.landmark ? `${order.address.landmark}, ` : ''}{order.address.city} {order.address.pincode}</p>
+          <p className="small">{order.address.contact_name} · {order.address.contact_phone}<br />{order.address.line1}{order.address.line2 ? `, ${order.address.line2}` : ''}<br />{order.address.landmark ? `${order.address.landmark}, ` : ''}{order.address.city} {order.address.pincode}{order.address.latitude != null ? <><br /><span className="ok-text">📍 Exact location shared with the shop</span></> : null}</p>
           {order.gift && (
             <div className="gift-card">
               <strong>🎁 Gift for {order.gift.recipient_name}</strong>

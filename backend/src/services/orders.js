@@ -56,6 +56,13 @@ export const addressSchema = z.object({
   city: z.string().trim().min(2).max(80),
   pincode: z.string().trim().regex(/^\d{6}$/, 'Pincode must be 6 digits'),
   label: z.string().trim().max(30).optional().nullable(),
+  // Exact location from the customer's phone (optional): shown to the shop with a Navigate button
+  latitude: z.coerce.number().min(-90).max(90).optional().nullable(),
+  longitude: z.coerce.number().min(-180).max(180).optional().nullable(),
+  location_accuracy_m: z.coerce.number().int().min(0).max(100000).optional().nullable(),
+}).refine((a) => (a.latitude == null) === (a.longitude == null), {
+  message: 'Location is incomplete. Tap "Use my current location" again.',
+  path: ['latitude'],
 });
 
 export const placeOrderSchema = z.object({
@@ -340,9 +347,10 @@ export async function placeOrder(customerId, input) {
       );
       if (!exists.rows.length) {
         await client.query(
-          `INSERT INTO addresses (customer_id, label, contact_name, contact_phone, line1, line2, landmark, city, pincode)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-          [customerId, a.label || (data.gift?.enabled ? 'Gift' : 'Home'), a.contact_name, a.contact_phone, a.line1, a.line2 || null, a.landmark || null, a.city, a.pincode],
+          `INSERT INTO addresses (customer_id, label, contact_name, contact_phone, line1, line2, landmark, city, pincode, latitude, longitude, location_accuracy_m)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+          [customerId, a.label || (data.gift?.enabled ? 'Gift' : 'Home'), a.contact_name, a.contact_phone, a.line1, a.line2 || null, a.landmark || null, a.city, a.pincode,
+            a.latitude ?? null, a.longitude ?? null, a.location_accuracy_m ?? null],
         );
       }
     }
