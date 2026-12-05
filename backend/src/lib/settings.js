@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS = {
     support_phone: '+91 86886 87412',
     support_whatsapp: '+91 86886 87412',
     support_email: '',
+    notice: '', // short message shown first in the shop's scrolling top strip (empty = none)
   },
   hours: { open_time: '06:00', close_time: '21:00' },
   ordering: {

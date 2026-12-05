@@ -1202,6 +1202,7 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .offer-strip { overflow: hidden; background: linear-gradient(90deg, #7c2d12, #b45309); color: #fff7ed; font-size: 0.82rem; font-weight: 600; line-height: 30px; height: 30px; white-space: nowrap; }
 .offer-track { display: inline-flex; animation: offer-run 32s linear infinite; will-change: transform; }
 .offer-item { padding: 0 34px; }
+.offer-notice { font-weight: 800; color: #fff3c4; }
 .offer-item::after { content: '✦'; margin-left: 34px; color: var(--gold-500); }
 .offer-strip:hover .offer-track { animation-play-state: paused; }
 @keyframes offer-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }

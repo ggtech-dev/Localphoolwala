@@ -61,7 +61,8 @@ async function main() {
   const items = [{ product_id: detail.data.product.id, quantity: 1, options: { Size: large.id } }];
 
   const quote = await call('POST', '/cart/quote', { items, date: today, pincode: '502103', delivery_type: 'slot' });
-  ok(quote.data.subtotal === '999.00', `quote re-prices with options (₹${quote.data.subtotal})`, quote.data);
+  const expectSub = (Number(detail.data.product.price) + Number(large.price_delta)).toFixed(2);
+  ok(quote.data.subtotal === expectSub, `quote re-prices with options (₹${quote.data.subtotal} = base + size)`, quote.data);
   ok(Number(quote.data.total) === Number(quote.data.subtotal) + Number(quote.data.delivery_fee) && quote.data.area?.name,
     `total = items + delivery for ${quote.data.area?.name} (₹${quote.data.subtotal} + ₹${quote.data.delivery_fee} = ₹${quote.data.total})`, quote.data);
 

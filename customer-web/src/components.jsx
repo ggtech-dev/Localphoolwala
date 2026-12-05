@@ -321,13 +321,14 @@ export function Scroller({ children }) {
   );
 }
 
-/** Scrolling offer strip at the very top: free delivery on the first order (once per mobile number). */
+/** Scrolling strip at the very top: the shop notice (Admin → Settings) and the first-order free delivery offer. */
 function OfferStrip() {
   const { config, customer, t } = useApp();
-  if (!config?.offers?.first_order_free_delivery) return null;
-  if (customer && customer.first_order_free === false) return null; // already used by this mobile number
-  const items = [t('offer_1'), t('offer_2'), t('offer_3')];
-  const run = items.map((x, i) => <span key={i} className="offer-item">{x}</span>);
+  const notice = (config?.store?.notice || '').trim();
+  const offer = config?.offers?.first_order_free_delivery && !(customer && customer.first_order_free === false); // once per mobile number
+  if (!notice && !offer) return null;
+  const items = [...(notice ? [notice] : []), ...(offer ? [t('offer_1'), t('offer_2')] : []), t('offer_3')];
+  const run = items.map((x, i) => <span key={i} className={`offer-item${notice && i === 0 ? ' offer-notice' : ''}`}>{x}</span>);
   return (
     <div className="offer-strip" role="note" aria-label={items.join('. ')}>
       <div className="offer-track" aria-hidden="true">{run}{run}{run}{run}</div>

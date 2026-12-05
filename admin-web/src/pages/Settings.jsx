@@ -66,6 +66,7 @@ export function SettingsPage() {
             <label className="field span-2"><span>Tagline (home page)</span><input value={form.store.tagline} onChange={set('store', 'tagline')} /></label>
             <label className="field"><span>WhatsApp</span><input value={form.store.support_whatsapp} onChange={set('store', 'support_whatsapp')} /></label>
             <label className="field"><span>Support email</span><input value={form.store.support_email} onChange={set('store', 'support_email')} /></label>
+            <label className="field span-2"><span>Shop notice — shown first in the scrolling strip at the top of the shop (leave empty for none)</span><input maxLength={200} placeholder="e.g. 🏷️ Prices will be updated soon" value={form.store.notice || ''} onChange={set('store', 'notice')} /></label>
           </div>
         </section>
 

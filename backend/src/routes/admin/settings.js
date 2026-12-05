@@ -23,6 +23,7 @@ const settingsSchema = z.object({
     support_phone: z.string().trim().max(30),
     support_whatsapp: z.string().trim().max(30).optional().default(''),
     support_email: z.string().trim().max(120).optional().default(''),
+    notice: z.string().trim().max(200).optional().default(''),
   }).optional(),
   hours: z.object({ open_time: time, close_time: time }).refine((h) => h.close_time > h.open_time, 'Closing time must be after opening time').optional(),
   ordering: z.object({
