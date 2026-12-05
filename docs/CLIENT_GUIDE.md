@@ -141,10 +141,12 @@ Category names, Telugu names, descriptions and the order of categories are chang
 
   | Area | Pincode | Fee | Free above | Minimum order | Express |
   |---|---|---|---|---|---|
-  | Siddipet Town | 502103 | ₹20 | ₹499 | ₹99 | Yes, ~45 min (+₹20) |
-  | Gajwel | 502278 | ₹50 | ₹799 | ₹199 | No |
-  | Dubbak | 502108 | ₹50 | ₹799 | ₹199 | No |
-  | Husnabad | 505467 | ₹60 | ₹999 | ₹199 | No |
+  | Siddipet Town | 502103 | ₹30 | never | ₹99 | Yes, ~45 min (no extra charge) |
+  | Gajwel | 502278 | ₹30 | never | ₹199 | No |
+  | Dubbak | 502108 | ₹30 | never | ₹199 | No |
+  | Husnabad | 505467 | ₹30 | never | ₹199 | No |
+
+  Delivery is a flat **₹30 on every order** (order total = items + ₹30). To change it, edit the fee in each area; to give free delivery on big orders again, fill in *Free delivery above*.
 
 - **Time slots:** delivery windows, how many orders each slot can take, and the cut-off time.
 - **Closed dates:** add a date when the shop is closed — customers cannot pick it.
