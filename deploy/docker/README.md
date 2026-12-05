@@ -36,3 +36,9 @@ docker compose logs -f app                 # live logs
 docker compose exec app npm run create-admin -- owner@email.com "Owner Name" owner "Strong-Password-123"
 docker exec postgres pg_dump -U postgres -Fc localphoolwala > /opt/localphoolwala/backups/lp-$(date +%F).dump
 ```
+
+## Second domain: localphoolwala.in
+
+`localphoolwala.in.conf` sends localphoolwala.in and www.localphoolwala.in to https://localphoolwala.com (301),
+so there is one shop and one address for Google. It has its own certificate (`localphoolwala.in`), issued with the
+same certbot helper; copy the file into nginx `conf.d` only after that certificate exists.
