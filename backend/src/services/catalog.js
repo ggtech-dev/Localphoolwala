@@ -36,6 +36,8 @@ export function computeAvailability(row, date, fruitsEnabled) {
   if (row.deleted_at || !row.is_active || !row.department_enabled) return { available: false, reason: 'Not available' };
   if (row.includes_fruits && !fruitsEnabled) return { available: false, reason: 'Not available' };
   if (!row.is_available) return { available: false, reason: 'Sold out' };
+  // Price not set yet (₹0): shown in the shop, but cannot be ordered until the admin enters a price
+  if (!(Number(row.price) > 0)) return { available: false, reason: 'Price coming soon', price_pending: true };
   if (row.available_months?.length && !row.available_months.includes(monthOf(date))) {
     return { available: false, reason: 'Out of season', out_of_season: true };
   }
@@ -82,6 +84,7 @@ export function toPublicProduct(row, date, fruitsEnabled) {
       available: a.available,
       reason: a.reason || null,
       out_of_season: Boolean(a.out_of_season),
+      price_pending: Boolean(a.price_pending),
       only_left: a.available && a.low_stock ? a.remaining : null,
     },
   };

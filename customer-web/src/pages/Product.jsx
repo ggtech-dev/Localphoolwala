@@ -77,7 +77,7 @@ function ProductView({ p }) {
           <h1>{nameOf(p)}</h1>
           {p.name_te && nameOf(p) !== p.name_te && <p className="te-name">{p.name_te}</p>}
           <div className="price-big">
-            {p.display_per && !p.option_groups.length ? (
+            {p.availability.price_pending ? <strong className="muted">Price coming soon</strong> : p.display_per && !p.option_groups.length ? (
               <><strong>{inr(p.display_price)}</strong> <span className="muted">/ {p.display_per} · {inr(unitPrice)} per kg</span></>
             ) : (
               <><strong>{inr(unitPrice)}</strong> <span className="muted">/ {unitName(p.unit)}{p.unit_label ? ` · ${p.unit_label}` : ''}</span></>
@@ -144,8 +144,9 @@ function ProductView({ p }) {
             </div>
           ) : (
             <div className="alert alert-warn">
+              {p.availability.price_pending ? 'We are updating the price of this item — please check back soon, or ask us on WhatsApp.' : <>
               {p.availability.out_of_season ? 'This item is out of season right now.' : 'This item is sold out for today.'}{' '}
-              {p.substitutes.length > 0 ? 'Try one of these similar options:' : 'Please check again tomorrow.'}
+              {p.substitutes.length > 0 ? 'Try one of these similar options:' : 'Please check again tomorrow.'}</>}
             </div>
           )}
 

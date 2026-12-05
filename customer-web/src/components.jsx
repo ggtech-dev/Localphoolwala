@@ -198,12 +198,14 @@ export function ProductCard({ p }) {
         {altName && altName !== nameOf(p) && <p className="product-alt" lang={lang === 'te' ? 'en' : 'te'}>{altName}</p>}
         {p.unit_label && <p className="product-unit">{p.unit_label}</p>}
         <div className="product-foot">
+          {p.availability?.price_pending ? <div className="price" /> : (
           <div className="price">
             {/* Loose flowers: "₹40 / 50 g" (display price from PostgreSQL), else "₹120 / garland" */}
             <strong>{inr(p.display_per ? p.display_price : p.price)}</strong>
             <span className="per">/ {p.display_per || unitName(p.unit)}</span>
             {p.compare_at_price && Number(p.compare_at_price) > Number(p.price) && <s className="mrp">{inr(p.compare_at_price)}</s>}
           </div>
+          )}
           {available ? (
             <button className="btn btn-sm btn-primary" onClick={quickAdd} aria-label={`Add ${p.name}`}>
               {p.has_options || byWeight ? 'Choose' : <><Icon name="plus" size={16} stroke={2.4} /> Add</>}
