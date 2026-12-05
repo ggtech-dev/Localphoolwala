@@ -59,6 +59,8 @@ export const STRINGS = {
     hero_pt_time: '45-min delivery in Siddipet Town',
     hero_pt_cash: 'Cash on delivery', hero_pt_cash_upi: 'Cash on delivery or UPI',
     events_tab: 'Events', events_tab_long: 'Events & bulk',
+    credit_by: 'Website by',
+    credit_pitch: 'Have an idea? We turn it into a real app or website —',
   },
   te: {
     flowers: 'పూలు',
@@ -118,5 +120,7 @@ export const STRINGS = {
     hero_pt_time: 'సిద్దిపేట టౌన్‌లో 45 నిమిషాల్లో డెలివరీ',
     hero_pt_cash: 'డెలివరీ సమయంలో క్యాష్', hero_pt_cash_upi: 'డెలివరీ సమయంలో క్యాష్ లేదా UPI',
     events_tab: 'వేడుకలు', events_tab_long: 'వేడుకలు & బల్క్',
+    credit_by: 'వెబ్‌సైట్ రూపొందించినది:',
+    credit_pitch: 'మీ ఆలోచనను నిజమైన యాప్ / వెబ్‌సైట్‌గా మారుస్తాం —',
   },
 };

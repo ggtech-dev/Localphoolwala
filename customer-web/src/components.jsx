@@ -436,6 +436,13 @@ export function Footer() {
           <InstallButton className="btn btn-outline btn-sm" label={t('install_btn')} />
         </div>
       </div>
+      <div className="container footer-credit">
+        <span>© {new Date().getFullYear()} {s?.name}</span>
+        <span>
+          {t('credit_by')} <a href="https://www.ggtech.info" target="_blank" rel="noopener">GGTech Software Solutions</a>
+          <span className="credit-pitch"> · {t('credit_pitch')} <a href="https://www.ggtech.info" target="_blank" rel="noopener">ggtech.info</a></span>
+        </span>
+      </div>
     </footer>
   );
 }

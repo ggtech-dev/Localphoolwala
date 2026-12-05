@@ -613,6 +613,7 @@ select:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--
 .install-close { flex: 0 0 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; }
 .install-close:hover { background: var(--fill); color: var(--ink); }
 body:has(.install-banner) .page { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 120px); }
+body:has(.install-banner) .site-footer { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 128px); }
 
 .sheet-backdrop {
   position: fixed; inset: 0; z-index: 130; background: rgba(68, 35, 10, 0.45); display: flex; align-items: flex-end; justify-content: center;
@@ -682,6 +683,7 @@ body:has(.install-banner) .page { padding-bottom: calc(var(--nav-h) + var(--safe
   .scroller-item { flex-basis: 210px; }
   .install-banner { left: auto; right: 20px; bottom: 20px; width: 440px; }
   body:has(.install-banner) .page { padding-bottom: 48px; }
+  body:has(.install-banner) .site-footer { padding-bottom: 120px; }
   .sheet-backdrop { align-items: center; }
   .sheet { border-radius: 22px; padding-bottom: 20px; }
   .toast { top: auto; bottom: 24px; }
@@ -1019,6 +1021,9 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .site-footer .footer-brand strong { color: #fff; font-size: 1.2rem; font-weight: 800; }
 .site-footer .muted { color: #fed7aa !important; }
 .site-footer .footer-link { color: #fff; }
+.footer-credit { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255, 237, 213, .22); font-size: 0.8rem; color: #fed7aa; }
+.footer-credit a { color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .4); text-underline-offset: 3px; }
+.footer-credit a:hover { color: var(--gold-100); text-decoration-color: currentColor; }
 .site-footer .footer-link:hover { color: var(--gold-100); }
 .site-footer .footer-link svg, .site-footer .footer-contact .muted svg { color: var(--gold-500); }
 .site-footer .btn-outline { background: #fff; color: var(--brand-800); border-color: #fff; }
@@ -1191,3 +1196,4 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .shelf-add.on { color: #1f7a35; background: #dff3e3; }
 .write-list { width: 100%; min-height: 120px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; line-height: 1.5; resize: vertical; background: repeating-linear-gradient(#fff, #fff 23px, #f3e7da 24px); }
 @media (max-width: 560px) { .shelf-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); max-height: 380px; } .shelf-name { font-size: 0.8rem; } }
+@media (max-width: 900px) { .footer-credit { padding-right: 78px; } } /* keep clear of the floating call / WhatsApp buttons */
