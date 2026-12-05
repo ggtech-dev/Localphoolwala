@@ -1229,3 +1229,21 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 }
 @media (min-width: 1200px) { .scroller-item { flex-basis: calc((100% - 4 * 14px) / 5); } }
 .badge-soon { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+
+/* ---------- Bargaining explained in both languages ---------- */
+.bi { display: block; }
+.bi > span { display: block; }
+.bi-2 { display: block; font-size: 0.86em; font-weight: 500; opacity: 0.78; margin-top: 2px; }
+h1 .bi-2, .section-title .bi-2 { font-family: inherit; font-size: 0.6em; font-weight: 700; opacity: 0.7; }
+.bargain-guide { margin: 0 0 14px; }
+.bargain-guide .pooja-cards-sub { margin: 0 0 8px; }
+.bargain-more { background: #fff; border: 1px solid var(--brand-100); border-radius: 14px; }
+.bargain-more summary { cursor: pointer; padding: 10px 14px; font-weight: 750; color: var(--brand-700, #b4400a); list-style: none; display: flex; align-items: center; gap: 8px; }
+.bargain-more summary::-webkit-details-marker { display: none; }
+.bargain-more summary::before { content: '▸'; font-size: 1.1em; transition: transform .15s; }
+.bargain-more[open] summary::before { transform: rotate(90deg); }
+.bargain-more summary .bi-2 { color: var(--ink-2); }
+.bargain-more ol { list-style: none; margin: 0; padding: 4px 14px 14px; display: grid; gap: 12px; }
+.bargain-more li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.bargain-more .step-no { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--brand-700, #b4400a); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; margin-top: 1px; }
+.bargain-more li p { margin: 4px 0 0; }

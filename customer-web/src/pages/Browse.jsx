@@ -128,7 +128,7 @@ export function CategoryPage() {
         {cat.data?.description && <p className="muted">{cat.data.description}</p>}
       </div>
       {gift && <div className="alert alert-info">🎁 Pick a bouquet — at checkout choose <strong>Send as a gift</strong> to add the recipient, a message card (English or Telugu) and hide the price.</div>}
-      <PoojaCards categorySlug={slug} heading="🪔 Big pooja? Get your price" />
+      <PoojaCards categorySlug={slug} heading={{ en: '🪔 Big pooja? Get your price', te: '🪔 పెద్ద పూజా? మీ ధర తెలుసుకోండి' }} />
       <Steps current={2} />
       {today && <Filters department="flowers" state={state} setState={setState} today={today} />}
       {tags.length > 1 && (

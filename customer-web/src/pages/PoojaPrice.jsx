@@ -22,6 +22,76 @@ const STATUS = {
 };
 
 // ---------------------------------------------------------------------------
+// Bargaining explained in BOTH languages (the chosen language first), so nobody is unsure how it works
+// ---------------------------------------------------------------------------
+export const BARGAIN_TEXT = {
+  flow: {
+    en: <>Make your list → the shop sends a price → <strong>you can bargain</strong> → accept and your order is placed. Cash on delivery.</>,
+    te: <>లిస్ట్ చేయండి → షాప్ ధర పంపుతుంది → <strong>మీరు బేరం చేయవచ్చు</strong> → ఒప్పుకుంటే ఆర్డర్ అవుతుంది. డెలివరీ సమయంలో క్యాష్.</>,
+  },
+  more: { en: 'How does bargaining work? See full details', te: 'బేరం ఎలా చేయాలి? పూర్తి వివరాలు చూడండి' },
+  steps: [
+    {
+      en: ['Send your list', 'Flowers, fruits, garlands, decoration — with the date and place. No payment now.'],
+      te: ['మీ లిస్ట్ పంపండి', 'పూలు, పండ్లు, దండలు, డెకరేషన్ — తేదీ, ప్రదేశంతో. ఇప్పుడు డబ్బు కట్టనవసరం లేదు.'],
+    },
+    {
+      en: ['The shop sends a price', 'Usually within a few hours. You see the price of every item in My orders. The price is open for 48 hours.'],
+      te: ['షాప్ ధర పంపుతుంది', 'సాధారణంగా కొన్ని గంటల్లో. ప్రతి వస్తువు ధర "My orders"లో కనిపిస్తుంది. ఆ ధర 48 గంటలు ఉంటుంది.'],
+    },
+    {
+      en: ['Bargain if you like — 2 times', 'Tap “Offer my price” and type your price. Lowest you can offer is 70 % of the shop’s price — e.g. shop price ₹10,000 → you can offer ₹7,000 or more.'],
+      te: ['కావాలంటే బేరం చేయండి — 2 సార్లు', '“Offer my price” నొక్కి మీ ధర టైప్ చేయండి. షాప్ ధరలో 70 % కంటే తక్కువ చెప్పలేరు — ఉదా: షాప్ ధర ₹10,000 అయితే ₹7,000 లేదా ఎక్కువ చెప్పవచ్చు.'],
+    },
+    {
+      en: ['The shop answers', 'The shop agrees to your price or sends a new one. 🔒 “Final price” means no more bargaining — only accept or cancel.'],
+      te: ['షాప్ జవాబు ఇస్తుంది', 'షాప్ మీ ధరకు ఒప్పుకుంటుంది, లేదా కొత్త ధర పంపుతుంది. 🔒 “Final price” అంటే ఇక బేరం ఉండదు — ఒప్పుకోవచ్చు లేదా క్యాన్సిల్ చేయవచ్చు.'],
+    },
+    {
+      en: ['Accept → your order is placed', 'Tap “Accept” and the order is booked at that price. Pay cash on delivery. Don’t like the price? Cancel — nothing is booked, nothing to pay.'],
+      te: ['ఒప్పుకోండి → ఆర్డర్ అవుతుంది', '“Accept” నొక్కితే ఆ ధరకు ఆర్డర్ బుక్ అవుతుంది. డెలివరీ సమయంలో క్యాష్ కట్టండి. ధర నచ్చలేదా? క్యాన్సిల్ చేయండి — ఏమీ బుక్ అవ్వదు, ఏమీ కట్టనవసరం లేదు.'],
+    },
+  ],
+};
+
+/** Shows a text in the chosen language, with the other language underneath (smaller). */
+export function Bi({ text, as: Tag = 'span', className = '' }) {
+  const { lang } = useApp();
+  const [first, second] = lang === 'te' ? ['te', 'en'] : ['en', 'te'];
+  return (
+    <Tag className={`bi ${className}`}>
+      <span lang={first}>{text[first]}</span>
+      <span className="bi-2" lang={second}>{text[second]}</span>
+    </Tag>
+  );
+}
+
+/** One-line flow + "See full details" that opens every bargaining step, in both languages. */
+export function BargainGuide({ open = false }) {
+  const { lang } = useApp();
+  const [first, second] = lang === 'te' ? ['te', 'en'] : ['en', 'te'];
+  return (
+    <div className="bargain-guide">
+      <Bi text={BARGAIN_TEXT.flow} as="p" className="pooja-cards-sub" />
+      <details className="bargain-more" open={open}>
+        <summary><Bi text={BARGAIN_TEXT.more} /></summary>
+        <ol>
+          {BARGAIN_TEXT.steps.map((s, i) => (
+            <li key={i}>
+              <b className="step-no">{i + 1}</b>
+              <div>
+                <strong lang={first}>{s[first][0]}</strong> <span lang={first}>— {s[first][1]}</span>
+                <p className="bi-2" lang={second}><strong>{s[second][0]}</strong> — {s[second][1]}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Cards: shown on the God's Seasonal Flowers page and on the Events page
 // ---------------------------------------------------------------------------
 export function PoojaCards({ categorySlug, withCustom = false, heading }) {
@@ -31,8 +101,8 @@ export function PoojaCards({ categorySlug, withCustom = false, heading }) {
   if (!shown.length && !withCustom) return null;
   return (
     <section className="pooja-cards" aria-label="Get a price">
-      {heading && <h2 className="section-title">{heading}</h2>}
-      <p className="pooja-cards-sub">Make your list → the shop sends a price → <strong>you can bargain</strong> → accept and your order is placed. Cash on delivery.</p>
+      {heading && <h2 className="section-title">{typeof heading === 'string' ? heading : <Bi text={heading} />}</h2>}
+      <BargainGuide />
       <div className="pooja-grid">
         {shown.map((l) => (
           <Link key={l.id} to={`/pooja/${l.slug}`} className="pooja-card">
@@ -153,12 +223,12 @@ export function PoojaRequestPage() {
         {custom ? <Link to="/event-planner">Events &amp; bulk</Link> : <Link to="/flowers/god-seasonal-flowers">God's Seasonal Flowers</Link>} › <span>{custom ? 'Your list' : nameOf(tpl)}</span>
       </nav>
       <div className="page-head">
-        <h1>{custom ? '📝 Your pooja / event list' : `${tpl.icon} ${nameOf(tpl)}`}</h1>
-        <p className="muted">{custom ? 'Add flowers, fruits and decoration. The shop sends a price — you can bargain before you order.' : tpl.description}</p>
+        <h1>{custom ? <Bi text={{ en: '📝 Your pooja / event list', te: '📝 మీ పూజ / వేడుక లిస్ట్' }} /> : `${tpl.icon} ${nameOf(tpl)}`}</h1>
+        {custom
+          ? <Bi as="p" className="muted" text={{ en: 'Add flowers, fruits and decoration. The shop sends a price — you can bargain before you order.', te: 'పూలు, పండ్లు, డెకరేషన్ జోడించండి. షాప్ ధర పంపుతుంది — ఆర్డర్ చేసే ముందు మీరు బేరం చేయవచ్చు.' }} />
+          : <p className="muted">{tpl.description}</p>}
       </div>
-      <ol className="bargain-steps">
-        <li><b>1</b> Make your list</li><li><b>2</b> Shop sends a price</li><li><b>3</b> Bargain (2 times)</li><li><b>4</b> Accept → order placed</li>
-      </ol>
+      <BargainGuide />
 
       {!authReady ? <Spinner /> : !customer && (
         <section className="card pad"><h2 className="h3">Sign in to send your list</h2><SignInForm compact /></section>
