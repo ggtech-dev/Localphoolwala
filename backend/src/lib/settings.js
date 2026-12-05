@@ -15,6 +15,7 @@ export const DEFAULT_SETTINGS = {
     asap_enabled: true,
     asap_daily_capacity: 40,
     low_stock_alert: true,
+    first_order_free_delivery: true, // offer: free delivery on the first order, once per mobile number
   },
   payments: {
     cod: { enabled: true, label: 'Cash on delivery' },

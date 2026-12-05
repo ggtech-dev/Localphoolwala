@@ -199,7 +199,7 @@ export function OrderDetailPage() {
         </ul>
         <div className="sum-row"><span>Item total</span><span>{inr(order.subtotal)}</span></div>
         {Number(order.discount_total) > 0 && <div className="sum-row ok-text"><span>{order.source === 'price_request' ? 'Discount (agreed price)' : 'Discount'}</span><span>−{inr(order.discount_total)}</span></div>}
-        <div className="sum-row"><span>{order.source === 'web' || !order.source ? 'Delivery' : 'Delivery & decoration'}</span><span>{Number(order.delivery_fee) ? inr(order.delivery_fee) : 'Free'}</span></div>
+        <div className="sum-row"><span>{order.source === 'web' || !order.source ? 'Delivery' : 'Delivery & decoration'}</span><span className={order.first_order_offer ? 'ok-text' : ''}>{Number(order.delivery_fee) ? inr(order.delivery_fee) : order.first_order_offer ? t('offer_free_first') : t('free')}</span></div>
         <div className="sum-row sum-total"><span>Total</span><strong>{inr(order.total)}</strong></div>
         <p className="small">Payment: <strong>{order.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'}</strong> · <span className={`pay pay-${order.payment_status}`}>{PAYMENT_TEXT[order.payment_status]}</span></p>
 

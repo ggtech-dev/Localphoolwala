@@ -300,20 +300,28 @@ export async function placeOrder(customerId, input) {
       throw badRequest(`Minimum order for ${opts.area.name} is ₹${Number(totals.min_order_amount)}`);
     }
 
+    // First-order offer: free delivery once per mobile number. Lock the customer so two orders sent
+    // at the same moment cannot both get it.
+    await client.query('SELECT id FROM customers WHERE id = $1 FOR UPDATE', [customerId]);
+    const { rows: [offer] } = await client.query('SELECT fn_first_order_free($1) AS free', [customerId]);
+    const firstOrderFree = offer.free === true;
+    const deliveryFee = firstOrderFree ? 0 : totals.delivery_fee;
+    const orderTotal = firstOrderFree ? totals.subtotal : totals.total;
+
     const paymentStatus = data.payment_method === 'upi' && data.payment_reference ? 'awaiting_verification' : 'pending';
 
     const { rows: [order] } = await client.query(
       `INSERT INTO orders (order_number, customer_id, delivery_type, delivery_date, slot_id, slot_label,
                            window_start, window_end, area_id, address, substitution_preference, customer_note,
                            subtotal, discount_total, delivery_fee, total, has_flowers, has_fruits,
-                           payment_method, payment_status, payment_reference)
-       VALUES (fn_next_order_number(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 0, $13, $14, $15, $16, $17, $18, $19)
+                           payment_method, payment_status, payment_reference, first_order_offer)
+       VALUES (fn_next_order_number(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 0, $13, $14, $15, $16, $17, $18, $19, $20)
        RETURNING id, order_number`,
       [
         customerId, data.delivery.type, date, slot?.id || null, slotLabel, windowStart, windowEnd, opts.area.id,
         JSON.stringify({ ...data.address, area_name: opts.area.name }), data.substitution_preference, data.note || null,
-        totals.subtotal, totals.delivery_fee, totals.total, priced.hasFlowers, priced.hasFruits,
-        data.payment_method, paymentStatus, data.payment_reference || null,
+        totals.subtotal, deliveryFee, orderTotal, priced.hasFlowers, priced.hasFruits,
+        data.payment_method, paymentStatus, data.payment_reference || null, firstOrderFree,
       ],
     );
 
@@ -334,7 +342,7 @@ export async function placeOrder(customerId, input) {
       );
     }
 
-    await addHistory(client, order.id, 'placed', 'We have received your order', 'customer');
+    await addHistory(client, order.id, 'placed', firstOrderFree ? 'We have received your order — first order, delivery free 🎉' : 'We have received your order', 'customer');
     if (paymentStatus === 'awaiting_verification') {
       await addHistory(client, order.id, 'payment_submitted', `UPI reference ${data.payment_reference}`, 'customer');
     }

@@ -7,6 +7,7 @@ import { todayIST, isValidDateStr, addDays } from '../lib/time.js';
 import { PRODUCT_SELECT, toPublicProduct, getProductDetail, isFruitsEnabled } from '../services/catalog.js';
 import { getDeliveryOptions, findAreaByPincode, publicArea } from '../services/delivery.js';
 import { priceCart, stripInternal, cartItemSchema } from '../services/orders.js';
+import { optionalCustomer } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -33,6 +34,7 @@ router.get('/config', async (_req, res) => {
       code, label, upi_id, payee_name, instructions,
     })),
     closed_dates: closed,
+    offers: { first_order_free_delivery: settings.ordering.first_order_free_delivery !== false },
     today: todayIST(),
     timezone: 'Asia/Kolkata',
     currency: 'INR',
@@ -248,7 +250,7 @@ router.get('/delivery/dates', async (req, res) => {
 });
 
 // ---------------- Cart quote (works before sign-in) ----------------
-router.post('/cart/quote', async (req, res) => {
+router.post('/cart/quote', optionalCustomer, async (req, res) => {
   const body = parse(
     z.object({
       items: z.array(cartItemSchema).max(50),
@@ -277,6 +279,15 @@ router.post('/cart/quote', async (req, res) => {
       out.area = publicArea(area);
       out.delivery_fee = t.delivery_fee;
       out.total = t.total;
+      // First-order offer: free delivery once per mobile number (fn_first_order_free)
+      if (req.customer) {
+        const { rows: [f] } = await query('SELECT fn_first_order_free($1) AS free', [req.customer.id]);
+        if (f.free) {
+          out.first_order_free = true;
+          out.delivery_fee = '0.00';
+          out.total = t.subtotal;
+        }
+      }
       out.below_minimum = t.below_minimum;
     } else {
       out.area = null;

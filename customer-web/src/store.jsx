@@ -90,6 +90,7 @@ export function AppProvider({ children }) {
   const signIn = useCallback(async (token, cust) => {
     setToken(token);
     setCustomer(cust);
+    api('/me').then(setCustomer).catch(() => {}); // adds first-order offer status
     // Merge any cart saved on the account with the current browser cart
     try {
       const saved = await api('/me/cart');

@@ -31,6 +31,7 @@ const settingsSchema = z.object({
     asap_enabled: z.boolean(),
     asap_daily_capacity: z.coerce.number().int().min(0).max(10000),
     low_stock_alert: z.boolean().optional().default(true),
+    first_order_free_delivery: z.boolean().optional().default(true),
   }).optional(),
   payments: z.object({
     cod: z.object({ enabled: z.boolean(), label: z.string().trim().min(2).max(40) }),

@@ -10,7 +10,7 @@ const EMPTY_ADDRESS = { contact_name: '', contact_phone: '', line1: '', line2: '
 const mapsLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
 export default function CheckoutPage() {
-  const { cart, customer, authReady, config, t, clearCart, notify, nameOf } = useApp();
+  const { cart, customer, setCustomer, authReady, config, t, clearCart, notify, nameOf } = useApp();
   const navigate = useNavigate();
 
   // ---- form state ----
@@ -159,6 +159,7 @@ export default function CheckoutPage() {
       navigate(`/orders/${order.id}?placed=1`, { replace: true });
       clearCart();
       notify('Order placed! 🌸');
+      api('/me').then(setCustomer).catch(() => {}); // first-order offer now used → hide the offer strip
     } catch (e) {
       setError(e.details?.problems ? `${e.message}: ${e.details.problems.map((p) => p.message).join('; ')}` : e.message);
       options.reload();
@@ -377,7 +378,8 @@ export default function CheckoutPage() {
           </ul>
           {problems.map((p, i) => <div key={i} className="alert alert-warn small">{p.message} — <Link to="/cart">update cart</Link></div>)}
           <div className="sum-row"><span>{t('subtotal')}</span><span>{inr(quote?.subtotal)}</span></div>
-          <div className="sum-row"><span>{t('delivery_fee')}</span><span>{quote?.delivery_fee !== undefined ? (Number(quote.delivery_fee) === 0 ? t('free') : inr(quote.delivery_fee)) : '—'}</span></div>
+          <div className="sum-row"><span>{t('delivery_fee')}</span><span className={quote?.first_order_free ? 'ok-text' : ''}>{quote?.delivery_fee !== undefined ? (quote.first_order_free ? t('offer_free_first') : Number(quote.delivery_fee) === 0 ? t('free') : inr(quote.delivery_fee)) : '—'}</span></div>
+          {quote?.first_order_free && <p className="offer-note small">{t('offer_checkout')}</p>}
           <div className="sum-row sum-total"><span>{t('total')}</span><strong>{inr(quote?.total ?? quote?.subtotal)}</strong></div>
           {delivery && date && (
             <p className="small review-when">

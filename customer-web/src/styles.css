@@ -73,7 +73,7 @@ body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
   font-family: var(--font); font-size: 15.5px; line-height: 1.55; color: var(--ink); background: var(--bg);
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
-  -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent; overflow-x: hidden; overflow-x: clip; /* clip: hides overflow but the page can never be shifted sideways */
 }
 img { max-width: 100%; display: block; }
 svg.icon { flex: 0 0 auto; display: inline-block; vertical-align: middle; }
@@ -1197,3 +1197,13 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .write-list { width: 100%; min-height: 120px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; line-height: 1.5; resize: vertical; background: repeating-linear-gradient(#fff, #fff 23px, #f3e7da 24px); }
 @media (max-width: 560px) { .shelf-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); max-height: 380px; } .shelf-name { font-size: 0.8rem; } }
 @media (max-width: 900px) { .footer-credit { padding-right: 78px; } } /* keep clear of the floating call / WhatsApp buttons */
+
+/* ---------- Offer strip (first order free delivery) ---------- */
+.offer-strip { overflow: hidden; background: linear-gradient(90deg, #7c2d12, #b45309); color: #fff7ed; font-size: 0.82rem; font-weight: 600; line-height: 30px; height: 30px; white-space: nowrap; }
+.offer-track { display: inline-flex; animation: offer-run 32s linear infinite; will-change: transform; }
+.offer-item { padding: 0 34px; }
+.offer-item::after { content: '✦'; margin-left: 34px; color: var(--gold-500); }
+.offer-strip:hover .offer-track { animation-play-state: paused; }
+@keyframes offer-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .offer-track { animation: none; } .offer-strip { text-align: center; } }
+.offer-note { margin: 4px 0 0; padding: 6px 10px; border-radius: 10px; background: #ecfdf3; color: var(--green-700); font-weight: 600; }

@@ -148,6 +148,8 @@ Category names, Telugu names, descriptions and the order of categories are chang
 
   Delivery is a flat **₹30 on every order** (order total = items + ₹30). To change it, edit the fee in each area; to give free delivery on big orders again, fill in *Free delivery above*.
 
+- **🎉 First order free delivery:** a customer's first order has no delivery charge, **once per mobile number**. The shop shows a scrolling offer strip at the top, checkout shows "Free — first order 🎉", and the order page in the admin says *FREE, first order offer*. If that first order is cancelled or rejected, the customer can use the offer again; once an order is placed or delivered it is used. The strip disappears for customers who have already used it. Switch the offer on/off in **Settings → Hours & order limits**.
+
 - **Time slots:** delivery windows, how many orders each slot can take, and the cut-off time.
 - **Closed dates:** add a date when the shop is closed — customers cannot pick it.
 

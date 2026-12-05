@@ -60,6 +60,11 @@ export const STRINGS = {
     hero_pt_cash: 'Cash on delivery', hero_pt_cash_upi: 'Cash on delivery or UPI',
     events_tab: 'Events', events_tab_long: 'Events & bulk',
     credit_by: 'Website by',
+    offer_1: '🎉 First order? Delivery is FREE!',
+    offer_2: '🚚 One free delivery per mobile number',
+    offer_3: '🌸 Fresh flowers & fruits delivered across Siddipet — order now',
+    offer_free_first: 'Free — first order 🎉',
+    offer_checkout: '🎉 Your first order — delivery is free!',
     credit_pitch: 'Have an idea? We turn it into a real app or website —',
   },
   te: {
@@ -121,6 +126,11 @@ export const STRINGS = {
     hero_pt_cash: 'డెలివరీ సమయంలో క్యాష్', hero_pt_cash_upi: 'డెలివరీ సమయంలో క్యాష్ లేదా UPI',
     events_tab: 'వేడుకలు', events_tab_long: 'వేడుకలు & బల్క్',
     credit_by: 'వెబ్‌సైట్ రూపొందించినది:',
+    offer_1: '🎉 మొదటి ఆర్డర్‌కు డెలివరీ ఉచితం!',
+    offer_2: '🚚 ఒక్క మొబైల్ నంబర్‌కు ఒక్కసారి మాత్రమే',
+    offer_3: '🌸 సిద్దిపేట అంతటా తాజా పూలు, పండ్లు — ఇప్పుడే ఆర్డర్ చేయండి',
+    offer_free_first: 'ఉచితం — మొదటి ఆర్డర్ 🎉',
+    offer_checkout: '🎉 మీ మొదటి ఆర్డర్ — డెలివరీ ఉచితం!',
     credit_pitch: 'మీ ఆలోచనను నిజమైన యాప్ / వెబ్‌సైట్‌గా మారుస్తాం —',
   },
 };

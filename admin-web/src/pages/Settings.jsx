@@ -78,6 +78,7 @@ export function SettingsPage() {
             <label className="field"><span>Max orders per day</span><input type="number" min="1" value={form.ordering.max_orders_per_day} onChange={set('ordering', 'max_orders_per_day')} /></label>
             <label className="field"><span>Express orders per day</span><input type="number" min="0" value={form.ordering.asap_daily_capacity} onChange={set('ordering', 'asap_daily_capacity')} /></label>
             <label className="check"><input type="checkbox" checked={form.ordering.asap_enabled} onChange={set('ordering', 'asap_enabled')} /> Express delivery enabled</label>
+            <label className="check"><input type="checkbox" checked={form.ordering.first_order_free_delivery !== false} onChange={set('ordering', 'first_order_free_delivery')} /> 🎉 Offer: free delivery on a customer's first order (once per mobile number) — also shows the scrolling offer strip on the shop</label>
           </div>
         </section>
 

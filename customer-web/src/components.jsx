@@ -287,6 +287,20 @@ export function ProductGrid({ products, empty }) {
 // ---------------------------------------------------------------------------
 // Header with Flowers | Fruits tabs, search, language, notifications, cart
 // ---------------------------------------------------------------------------
+/** Scrolling offer strip at the very top: free delivery on the first order (once per mobile number). */
+function OfferStrip() {
+  const { config, customer, t } = useApp();
+  if (!config?.offers?.first_order_free_delivery) return null;
+  if (customer && customer.first_order_free === false) return null; // already used by this mobile number
+  const items = [t('offer_1'), t('offer_2'), t('offer_3')];
+  const run = items.map((x, i) => <span key={i} className="offer-item">{x}</span>);
+  return (
+    <div className="offer-strip" role="note" aria-label={items.join('. ')}>
+      <div className="offer-track" aria-hidden="true">{run}{run}{run}{run}</div>
+    </div>
+  );
+}
+
 export function Header() {
   const { config, t, lang, setLang, cartCount, customer, fruitsEnabled } = useApp();
   const [q, setQ] = useState('');
@@ -302,6 +316,7 @@ export function Header() {
 
   return (
     <header className="site-header">
+      <OfferStrip />
       <div className="container header-row">
         <Link to="/" className="brand" aria-label="Home">
           <Logo size={36} />

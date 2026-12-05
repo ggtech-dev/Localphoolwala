@@ -146,7 +146,7 @@ export function OrderDetailPage() {
             <tfoot>
               <tr><td colSpan={3}>Item total</td><td className="num">{inr(order.subtotal)}</td><td /></tr>
               {Number(order.discount_total) > 0 && <tr><td colSpan={3}>Discount{order.source === 'price_request' ? ' (agreed price)' : ''}</td><td className="num">−{inr(order.discount_total)}</td><td /></tr>}
-              <tr><td colSpan={3}>{order.source === 'web' || !order.source ? 'Delivery' : 'Delivery & decoration'}</td><td className="num">{inr(order.delivery_fee)}</td><td /></tr>
+              <tr><td colSpan={3}>{order.source === 'web' || !order.source ? 'Delivery' : 'Delivery & decoration'}{order.first_order_offer ? ' — FREE, first order offer 🎉' : ''}</td><td className="num">{inr(order.delivery_fee)}</td><td /></tr>
               <tr><th colSpan={3}>Total</th><th className="num">{inr(order.total)}</th><td /></tr>
             </tfoot>
           </table></div>

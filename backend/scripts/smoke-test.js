@@ -62,7 +62,8 @@ async function main() {
 
   const quote = await call('POST', '/cart/quote', { items, date: today, pincode: '502103', delivery_type: 'slot' });
   ok(quote.data.subtotal === '999.00', `quote re-prices with options (₹${quote.data.subtotal})`, quote.data);
-  ok(quote.data.delivery_fee === '0.00', 'free delivery above threshold');
+  ok(Number(quote.data.total) === Number(quote.data.subtotal) + Number(quote.data.delivery_fee) && quote.data.area?.name,
+    `total = items + delivery for ${quote.data.area?.name} (₹${quote.data.subtotal} + ₹${quote.data.delivery_fee} = ₹${quote.data.total})`, quote.data);
 
   const bad = await call('GET', '/delivery/options?pincode=123456');
   ok(bad.data.area === null, 'unserviceable pincode rejected');
