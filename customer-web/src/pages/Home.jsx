@@ -47,10 +47,11 @@ export default function Home() {
         <section className="section section-first" id="purposes">
           <h2 className="section-title">{t('all_categories')}</h2>
           {cats.loading ? <Spinner /> : (
-            <div className="cat-list">
+            <div className="cat-grid">
               {(cats.data || []).map((c) => (
-                <Link key={c.id} to={c.slug === 'custom-bulk' ? '/event-planner' : `/flowers/${c.slug}`} className="cat-chip">
-                  <span className="cat-chip-icon" aria-hidden="true"><CatIcon c={c} size={22} /></span> {nameOf(c)}
+                <Link key={c.id} to={c.slug === 'custom-bulk' ? '/event-planner' : `/flowers/${c.slug}`} className="cat-tile">
+                  <span className="cat-tile-icon" aria-hidden="true"><CatIcon c={c} size={44} /></span>
+                  <span className="cat-tile-name">{nameOf(c)}</span>
                 </Link>
               ))}
             </div>

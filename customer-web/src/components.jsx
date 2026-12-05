@@ -812,3 +812,32 @@ export function GiftIcon({ size = 40 }) {
   if (failed) return <Icon name="gift" size={26} />;
   return <img className="cat-img" src="/uploads/categories/send-a-gift.webp" alt="" width={size} height={size} decoding="async" onError={() => setFailed(true)} />;
 }
+
+// "‹ Back" on every page except the home page. Goes to the previous page; if the customer opened this page
+// directly (shared link, notification), goes to the sensible parent page instead.
+const BACK_PARENT = [
+  [/^\/p\//, '/flowers'],
+  [/^\/flowers\/.+/, '/'],
+  [/^\/orders\/.+/, '/orders'],
+  [/^\/price-requests\//, '/orders'],
+  [/^\/pooja\//, '/event-planner'],
+  [/^\/checkout/, '/cart'],
+];
+export function BackBar() {
+  const { t } = useApp();
+  const location = useLocation();
+  const navigate = useNavigate();
+  if (location.pathname === '/') return null;
+  const goBack = () => {
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    else navigate((BACK_PARENT.find(([re]) => re.test(location.pathname)) || [null, '/'])[1], { replace: true });
+  };
+  return (
+    <div className="container back-bar">
+      <button type="button" className="back-btn" onClick={goBack} aria-label={t('back')}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+        <span>{t('back')}</span>
+      </button>
+    </div>
+  );
+}
