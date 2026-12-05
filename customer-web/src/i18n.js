@@ -19,7 +19,7 @@ export const STRINGS = {
     step2: 'Pick or customise',
     step3: 'Delivery & pay',
     featured: 'Popular right now',
-    all_categories: 'All flower categories',
+    all_categories: 'All Flower Categories',
     add_to_cart: 'Add to cart',
     buy_now: 'Buy now',
     sold_out: 'Sold out',
