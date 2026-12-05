@@ -108,10 +108,10 @@ export default function Home() {
         </Link>
 
         <section className="trust" aria-label="Why order with us">
-          <div><span className="trust-icon"><Icon name="leaf" /></span><strong>{t('trust_fresh')}</strong><small>{t('trust_fresh_sub')}</small></div>
-          <div><span className="trust-icon"><Icon name="clock" /></span><strong>{t('trust_time')}</strong><small>{t('trust_time_sub')}</small></div>
-          <div><span className="trust-icon"><Icon name="shield" /></span><strong>{t('trust_swap')}</strong><small>{t('trust_swap_sub')}</small></div>
-          <div><span className="trust-icon"><Icon name="wallet" /></span><strong>{t(upiOn ? 'trust_pay_upi' : 'trust_pay')}</strong><small>{t('trust_pay_sub')}</small></div>
+          <div className="t-fresh"><span className="trust-icon"><Icon name="leaf" /></span><strong>{t('trust_fresh')}</strong><small>{t('trust_fresh_sub')}</small></div>
+          <div className="t-time"><span className="trust-icon"><Icon name="clock" /></span><strong>{t('trust_time')}</strong><small>{t('trust_time_sub')}</small></div>
+          <div className="t-swap"><span className="trust-icon"><Icon name="shield" /></span><strong>{t('trust_swap')}</strong><small>{t('trust_swap_sub')}</small></div>
+          <div className="t-pay"><span className="trust-icon"><Icon name="wallet" /></span><strong>{t(upiOn ? 'trust_pay_upi' : 'trust_pay')}</strong><small>{t('trust_pay_sub')}</small></div>
         </section>
       </div>
     </div>

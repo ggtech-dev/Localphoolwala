@@ -960,3 +960,65 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--brand-700); text-decoration: underline; cursor: pointer; }
 .link-btn:disabled { opacity: .6; cursor: default; }
 .error-text { color: var(--danger); }
+
+/* ---------- Home: richer bottom sections ---------- */
+.how {
+  background: linear-gradient(120deg, #fff1dc 0%, #ffe6c2 45%, #fde7d3 100%);
+  border: 1px solid var(--brand-200); position: relative; overflow: hidden;
+}
+.how::after { /* soft marigold glow */
+  content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(234, 179, 8, 0.28), transparent 70%); pointer-events: none;
+}
+.how .h3 { color: var(--brand-800); font-size: 1.25rem; font-weight: 800; }
+.how .steps li { color: var(--ink); font-weight: 750; font-size: 0.88rem; }
+.how .step-num { width: 36px; height: 36px; font-size: 0.95rem; border: 0; color: #fff; box-shadow: 0 4px 10px -4px rgba(154, 52, 18, 0.5); }
+.how .steps li:nth-child(1) .step-num { background: var(--brand-700); box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.7); }
+.how .steps li:nth-child(2) .step-num { background: var(--gold-500); }
+.how .steps li:nth-child(3) .step-num { background: var(--green-600); }
+.how .steps li:not(:last-child)::after { top: 17px; height: 3px; background: repeating-linear-gradient(90deg, var(--brand-200) 0 8px, transparent 8px 14px); }
+
+.banner-event {
+  background: linear-gradient(110deg, #fde68a 0%, #fef3c7 55%, #fffbeb 100%); border-color: #fcd34d;
+}
+.banner-event .banner-text strong { font-size: 1.1rem; font-weight: 800; color: #713f12; }
+.banner-event .banner-text span { color: #854d0e; }
+.banner-event .banner-icon { background: #fff; color: var(--gold-700); box-shadow: var(--sh-1); }
+.banner-event .banner-cta { background: var(--brand-700); }
+.banner-fruits .banner-text strong { font-size: 1.1rem; font-weight: 800; color: var(--green-700); }
+
+.trust > div { border: 0; position: relative; overflow: hidden; padding: 18px 16px 16px; }
+.trust > div::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+.trust strong { font-size: 1rem; font-weight: 800; }
+.trust small { font-size: 0.84rem; font-weight: 500; }
+.trust-icon { color: #fff; width: 44px; height: 44px; }
+.trust .t-fresh { background: linear-gradient(160deg, #dcfce7, #f0fdf4); }
+.trust .t-fresh::before, .trust .t-fresh .trust-icon { background: var(--green-600); }
+.trust .t-fresh strong { color: var(--green-700); }
+.trust .t-time { background: linear-gradient(160deg, #ffedd5, #fff7ed); }
+.trust .t-time::before, .trust .t-time .trust-icon { background: var(--brand-600); }
+.trust .t-time strong { color: var(--brand-800); }
+.trust .t-swap { background: linear-gradient(160deg, #fce7f3, #fdf2f8); }
+.trust .t-swap::before, .trust .t-swap .trust-icon { background: #be185d; }
+.trust .t-swap strong { color: #9d174d; }
+.trust .t-pay { background: linear-gradient(160deg, #fef3c7, #fffbeb); }
+.trust .t-pay::before, .trust .t-pay .trust-icon { background: var(--gold-700); }
+.trust .t-pay strong { color: #713f12; }
+.trust small { color: var(--ink-2); }
+
+.site-footer {
+  background: linear-gradient(135deg, #7c2d12 0%, #9a3412 55%, #b45309 100%); border-top: 0; color: #ffedd5;
+  position: relative;
+}
+.site-footer::before { /* marigold garland edge */
+  content: ''; position: absolute; left: 0; right: 0; top: -6px; height: 12px;
+  opacity: 1;
+  background: radial-gradient(circle at 8px 6px, var(--gold-500) 5px, transparent 6px) 0 0 / 16px 12px repeat-x;
+}
+.site-footer .footer-brand strong { color: #fff; font-size: 1.2rem; font-weight: 800; }
+.site-footer .muted { color: #fed7aa !important; }
+.site-footer .footer-link { color: #fff; }
+.site-footer .footer-link:hover { color: var(--gold-100); }
+.site-footer .footer-link svg, .site-footer .footer-contact .muted svg { color: var(--gold-500); }
+.site-footer .btn-outline { background: #fff; color: var(--brand-800); border-color: #fff; }
+.site-footer .footer-brand > :first-child { background: #fff; border-radius: 12px; padding: 3px; box-shadow: 0 4px 12px -4px rgba(0,0,0,.35); flex: 0 0 auto; }
