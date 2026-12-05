@@ -1,0 +1,39 @@
+# LocalPoolwala — Handover Checklist
+
+## Delivered
+
+- [x] Customer shop (mobile-first, Telugu + English, installable as an app on Android / iPhone / Samsung / computer)
+- [x] Admin portal (orders with live alerts, products, prices, photos, stock by date, categories, festival collections, delivery areas & slots, event enquiries & quotations, reports, customers, settings, staff logins)
+- [x] API + PostgreSQL database; all price calculations as PostgreSQL functions
+- [x] Catalogue: **73 flower products** and **37 fruit products**, every one with a real photo and Telugu name; **12 flower categories** with picture icons
+- [x] Loose flowers sold by weight: 50 g … 5 kg, shown per 50 g
+- [x] Sign-in with mobile number + date of birth + password; forgot password with mobile + date of birth
+- [x] Order flow: Order placed → Order received → Order preparing → Out for delivery → Delivered, shown live to the customer
+- [x] Floating WhatsApp and call buttons (+91 86886 87412)
+- [x] Siddipet delivery areas: Siddipet Town, Gajwel, Dubbak, Husnabad
+- [x] Payment: Cash on delivery (UPI ready, switched off)
+- [x] Automated checks: 32 API checks; full browser test customer → admin → live tracking
+- [x] Documents: `docs/CLIENT_GUIDE.md` (owner), `docs/DEPLOYMENT.md` (hosting), this checklist
+
+## The client needs to provide / decide
+
+| # | Item | Where it goes |
+|---|---|---|
+| 1 | Domain name (e.g. `localpoolwala.in`) and hosting (VPS: 2 GB RAM, Ubuntu 24.04 is enough) | Deployment guide §3 |
+| 2 | Owner's email and a strong password for the admin portal | `create-admin` (Deployment §4) |
+| 3 | Support email shown in Settings (optional) | Admin → Settings → Store |
+| 4 | UPI ID and payee name, if UPI payments are wanted | Admin → Settings → Payment methods |
+| 5 | Check every price (sample prices were entered) | Admin → Products |
+| 6 | Check delivery areas, fees, minimum order and time slots | Admin → Delivery & slots |
+| 7 | Opening hours and orders per day | Admin → Settings |
+| 8 | Name and dates of the next festival collection (now *Sankranti Specials*, 4 Dec – 2 Feb) | Admin → Festival collections |
+
+## Go-live steps
+
+1. Server ready, database restored, photos copied, site on HTTPS (Deployment guide).
+2. Owner admin account created; test account `admin@flowers.local` deactivated.
+3. Owner checks prices, delivery areas, hours (items 5–7 above).
+4. Place one real test order from a phone → accept it in the admin portal → mark Delivered → cancel/clean up as needed.
+5. Install the shop app on the owner's phone and the admin portal on the shop computer.
+6. Turn on nightly backups (Deployment guide §7).
+7. Share the shop link and WhatsApp number with customers.

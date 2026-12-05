@@ -1,0 +1,154 @@
+# LocalPoolwala — Deployment Guide
+
+For the developer or hosting provider who puts the shop online. Tested setup: **Ubuntu 24.04**, **Node.js 22 LTS or newer**, **PostgreSQL 16 or newer**, **nginx**, **PM2**, Let's Encrypt HTTPS.
+
+## 1. What runs where
+
+```
+Browser ──HTTPS──> nginx ─┬─ localpoolwala.in        → customer-web/dist (static)  + /api, /uploads → API
+                          └─ admin.localpoolwala.in  → admin-web/dist (static)     + /api, /uploads → API
+                                      API (Node/Express, PM2, 127.0.0.1:5050) ──> PostgreSQL
+                                      backend/uploads/  (product photos, category icons — keep and back up)
+```
+
+- Both front-ends call relative URLs (`/api/...`, `/uploads/...`), so each domain proxies those paths to the same API.
+- All price calculations (weights, line totals, delivery fee, minimum order, quotations, refunds) are PostgreSQL functions — migrations `004_pricing_functions.sql` and `005_admin_money_functions.sql`.
+- The admin "new order" banner uses Server-Sent Events on `/api/admin/events` — nginx must not buffer it (see the config).
+
+## 2. Handover package
+
+| File | Contents |
+|---|---|
+| `LocalPoolwala_source.zip` | This repository (code, migrations, docs) |
+| `database/localpoolwala.sql` | Full database: products, prices, categories, festival collection, delivery areas and slots, settings, admin user. No customer or order data. |
+| `uploads.zip` | `backend/uploads/` — all product photos and category icons (not in git) |
+
+**Do not run `npm run seed` in production.** The live catalogue (photos, Telugu names, prices) comes from the database dump, not from the seed script.
+
+## 3. Server setup (once)
+
+```bash
+sudo apt update && sudo apt install -y nginx postgresql unzip
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt install -y nodejs
+sudo npm install -g pm2
+sudo ufw allow OpenSSH && sudo ufw allow "Nginx Full" && sudo ufw enable   # API port 5050 stays private
+```
+
+### Database
+
+```bash
+sudo -u postgres psql <<'SQL'
+CREATE ROLE flower_app LOGIN PASSWORD 'a-long-random-password';
+CREATE DATABASE flower_marketplace OWNER flower_app;
+SQL
+psql "postgresql://flower_app:a-long-random-password@localhost/flower_marketplace" -f database/localpoolwala.sql
+```
+
+The database must use `TimeZone = Asia/Kolkata` per session — the API sets this itself on every connection.
+
+### Code
+
+```bash
+sudo mkdir -p /srv/localpoolwala && sudo chown $USER /srv/localpoolwala
+cd /srv/localpoolwala && unzip ~/LocalPoolwala_source.zip
+unzip ~/uploads.zip -d backend/            # → backend/uploads/products, backend/uploads/categories
+npm run install:all
+npm run build                              # → customer-web/dist and admin-web/dist
+```
+
+### API environment — `backend/.env`
+
+```ini
+PORT=5050
+NODE_ENV=production
+CORS_ORIGINS=https://localpoolwala.in,https://admin.localpoolwala.in
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=flower_app
+DB_PASSWORD=a-long-random-password
+DB_NAME=flower_marketplace
+# Two different long random strings:  node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+CUSTOMER_JWT_SECRET=...
+ADMIN_JWT_SECRET=...
+```
+
+`CORS_ORIGINS` must list the exact shop and admin addresses (with `https://`), otherwise sign-in and orders are refused.
+
+```bash
+npm --prefix backend run migrate           # safe: applies only migrations the database does not have yet
+pm2 start deploy/ecosystem.config.cjs && pm2 save && pm2 startup
+curl -s http://127.0.0.1:5050/api/config | head -c 200   # should print the store settings
+```
+
+### nginx and HTTPS
+
+```bash
+sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/localpoolwala
+# edit server_name lines and the /srv/localpoolwala paths if different
+sudo ln -s /etc/nginx/sites-available/localpoolwala /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d localpoolwala.in -d www.localpoolwala.in -d admin.localpoolwala.in
+```
+
+HTTPS is required: the installable app (PWA) and the service worker only work over HTTPS.
+
+## 4. First login and hand-over to the owner
+
+The database contains one admin: **admin@flowers.local** with the developer's test password.
+Create the owner's own account, then deactivate or change the test one:
+
+```bash
+npm --prefix backend run create-admin -- owner@email.com "Owner Name" owner "Strong-Password-123"
+```
+
+Then sign in to the admin portal as the owner → Settings → **Admin users** → deactivate `admin@flowers.local`.
+
+## 5. Updating the site later
+
+```bash
+cd /srv/localpoolwala
+# copy in the new code (git pull or unzip), then:
+npm run install:all
+npm --prefix backend run migrate
+npm run build
+pm2 restart localpoolwala-api
+```
+
+When the shop's static files change, bump `VERSION` in `customer-web/public/sw.js` so installed apps drop old cached files.
+
+## 6. Adding photo sets later
+
+Photos for new products can be uploaded one by one in Admin → Products. For a whole folder of photos (file names as in `docs/flower_image_list.csv`):
+
+```bash
+npm --prefix backend run import:flowers -- <set> "/path/to/photos"   # sets: loose, garlands, festivals, bouquets, wedding, more
+npm --prefix backend run import:fruits  -- "/path/to/photos"
+npm --prefix backend run import:icons   -- "/path/to/category_icons"
+```
+
+The imports are safe to re-run and never overwrite prices or names the owner changed.
+
+## 7. Backups (set up on day one)
+
+```bash
+# /etc/cron.d/localpoolwala-backup — every night at 02:30
+30 2 * * * postgres pg_dump -Fc flower_marketplace > /var/backups/localpoolwala-$(date +\%F).dump
+45 2 * * * root tar czf /var/backups/localpoolwala-uploads-$(date +\%F).tgz -C /srv/localpoolwala/backend uploads
+0 3 * * * root find /var/backups -name 'localpoolwala-*' -mtime +14 -delete
+```
+
+Copy the backups off the server regularly (e.g. to Google Drive). Restore: `pg_restore -d flower_marketplace --clean <file>.dump`.
+
+## 8. Health checks
+
+| Check | Command |
+|---|---|
+| API running | `pm2 status` → `localpoolwala-api` online |
+| API answers | `curl -s https://localpoolwala.in/api/config` |
+| API logs | `pm2 logs localpoolwala-api` |
+| Automated API test (development DB only — creates and removes test data) | `npm run test:api` |
+
+## 9. Local development
+
+See the main `README.md` (`npm run install:all`, `npm run dev`, ports 5050 / 5180 / 5190).

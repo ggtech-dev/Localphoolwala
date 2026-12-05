@@ -12,6 +12,8 @@ The three apps are independent: each has its own `package.json`, `.env`, and `no
 
 ---
 
+> **Handover documents:** [Shop owner guide](docs/CLIENT_GUIDE.md) · [Deployment guide](docs/DEPLOYMENT.md) · [Handover checklist](docs/HANDOVER_CHECKLIST.md) · server configs in [deploy/](deploy/)
+
 ## 1. Requirements
 
 - Node.js 20 or newer (tested with 24)
