@@ -103,6 +103,8 @@ async function main() {
       const { rowCount } = await c.query('SELECT 1 FROM product_images WHERE product_id = $1 AND url = $2', [product.id, url]);
       if (!rowCount) {
         // New photo goes first (= main picture); existing pictures move one place back
+        // and the generated sample drawing is removed (a real photo replaces it)
+        await c.query("DELETE FROM product_images WHERE product_id = $1 AND url LIKE '/uploads/samples/%'", [product.id]);
         await c.query('UPDATE product_images SET sort_order = sort_order + 1 WHERE product_id = $1', [product.id]);
         await c.query('INSERT INTO product_images (product_id, url, alt, sort_order) VALUES ($1, $2, $3, 0)', [product.id, url, product.name]);
         summary.photos += 1;
