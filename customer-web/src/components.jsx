@@ -327,7 +327,7 @@ function OfferStrip() {
   const notice = (config?.store?.notice || '').trim();
   const offer = config?.offers?.first_order_free_delivery && !(customer && customer.first_order_free === false); // once per mobile number
   if (!notice && !offer) return null;
-  const items = [...(notice ? [notice] : []), ...(offer ? [t('offer_1'), t('offer_2')] : []), t('offer_3')];
+  const items = [...(notice ? [notice] : []), ...(offer ? [t('offer_1')] : []), t('offer_3')];
   const run = items.map((x, i) => <span key={i} className={`offer-item${notice && i === 0 ? ' offer-notice' : ''}`}>{x}</span>);
   return (
     <div className="offer-strip" role="note" aria-label={items.join('. ')}>
