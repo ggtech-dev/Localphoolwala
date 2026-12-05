@@ -12,6 +12,13 @@ There are two websites:
 > Your developer will give you the real web addresses and your first admin login.
 > **Change that password the first time you sign in** (Admin → Settings → Change password).
 
+### Put the Admin on your phone like an app (do this once)
+
+- **Android (Chrome):** open the Admin portal → menu ⋮ → **Install app** (or **Add to Home screen**).
+- **iPhone (Safari):** open the Admin portal → Share button □↑ → **Add to Home Screen**.
+
+It opens full-screen from the **Shop Admin** icon, with shortcuts to the Delivery queue and Price requests (long-press the icon on Android). It always shows live orders — without internet it says **"No internet — Try again"** instead of showing old orders.
+
 ---
 
 ## 1. Every day: handling orders
@@ -144,9 +151,9 @@ Category names, Telugu names, descriptions and the order of categories are chang
 
 ---
 
-## 7. Event and bulk orders — **Event enquiries**
+## 7. Big poojas, weddings and functions — **🪔 Price requests**
 
-Weddings, functions and large orders come in as enquiries. Open one and **Send quotation** (items, prices, delivery fee). When the customer accepts it in their account, confirm the delivery date, time and address, and it becomes a normal order.
+Customers send their list from the **Events** page or the **God's Seasonal Flowers** page and you agree a price with them (the old "Event enquiries" form has been replaced by this; old enquiries, if any, are still linked from the Dashboard).
 
 ### Pooja price requests (bargaining) — **🪔 Price requests**
 

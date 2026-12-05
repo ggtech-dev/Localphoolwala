@@ -49,13 +49,13 @@ export default function ReportsPage() {
         <>
           <p className="small muted">{fmtDate(d.from)}{d.from !== d.to ? ` – ${fmtDate(d.to)}` : ''} · {d.definitions.date_basis}. Completed = delivered. Cancelled and rejected orders are never included in sales.</p>
           <div className="stats">
-            <Stat label="Net sales (completed)" value={inr(s.net_sales)} sub="Totals incl. delivery − refunds" tone="good" />
+            <Stat label="Net sales (completed)" value={inr(s.net_sales)} sub="Delivered totals incl. delivery − refunds on them" tone="good" />
             <Stat label="Gross item sales" value={inr(s.gross_sales)} sub="Items in completed orders, before delivery" />
             <Stat label="Completed orders" value={s.completed_orders} sub={`Avg ${inr(s.avg_order_value)}`} />
             <Stat label="Delivery charges" value={inr(s.delivery_charges)} />
             <Stat label="Pending orders" value={s.pending_orders} sub={inr(s.pending_value)} />
             <Stat label="Cancelled / rejected" value={s.cancelled_orders} sub={`${inr(s.cancelled_value)} not counted`} tone="muted" />
-            <Stat label="Refunds paid" value={inr(s.refunds)} tone="muted" />
+            <Stat label="Refunds paid" value={inr(s.refunds)} sub="All money given back, incl. cancelled orders" tone="muted" />
             <Stat label="All orders placed" value={s.total_orders} />
           </div>
 

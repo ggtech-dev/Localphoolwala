@@ -389,3 +389,24 @@ a.pr-row:hover { border-color: var(--brand-2); box-shadow: 0 4px 14px rgba(0, 0,
   .pr-side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
   .pr-send .btn { flex: 1; }
 }
+
+/* Installed admin on iPhone / Android (full screen): keep clear of the notch and the home bar */
+.topbar { padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+@media (max-width: 960px) { .topbar { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); } }
+.sidebar { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.toast { bottom: calc(22px + env(safe-area-inset-bottom)); }
+.queue-ordno { display: block; font-size: 0.78rem; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+
+/* New-order banner on phones: compact, not sticky (it used to fill the whole first screen of every page) */
+.nob-more { display: none; }
+@media (max-width: 600px) {
+  .new-order-banner { position: static; padding: 10px 12px; gap: 8px; }
+  .nob-title { font-size: 0.98rem; }
+  .nob-list { min-width: 0; width: 100%; }
+  .nob-item { flex-wrap: nowrap; font-size: 0.82rem; gap: 8px; }
+  .nob-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nob-item .btn { padding: 4px 9px; font-size: 0.78rem; }
+  .nob-item:nth-child(n+3) { display: none; }
+  .nob-more { display: inline-flex; }
+  .nob-sound { display: none; }
+}

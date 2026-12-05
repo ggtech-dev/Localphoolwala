@@ -113,7 +113,7 @@ function AdminUsers({ me }) {
       <div className="row-between"><h2>Admin users</h2><button className="btn btn-sm btn-primary" onClick={() => setAdd({ email: '', name: '', role: 'staff', password: '' })}>+ Add admin</button></div>
       <p className="small muted"><strong>Owner</strong>: everything. <strong>Manager</strong>: products, delivery, enquiries, reports. <strong>Staff</strong>: orders and stock only.</p>
       {list.data && (
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead><tr><th>Name</th><th>Role</th><th>Last sign-in</th><th>Active</th><th /></tr></thead>
           <tbody>
             {list.data.map((u) => (
@@ -133,7 +133,7 @@ function AdminUsers({ me }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
       {add && (
         <Modal title="Add admin" onClose={() => setAdd(null)}>
@@ -207,7 +207,7 @@ export function CustomersPage() {
               <h3>Addresses</h3>
               <ul className="plain small">{detail.data.addresses.map((a) => <li key={a.id}>{a.label}: {a.line1}, {a.city} {a.pincode}</li>)}</ul>
               <h3>Orders</h3>
-              <table className="table"><tbody>{detail.data.orders.map((o) => <tr key={o.id}><td><Link to={`/orders/${o.id}`} onClick={() => setOpen(null)}>{o.order_number}</Link></td><td>{STATUS_TEXT[o.status]}</td><td>{fmtDate(o.delivery_date)}</td><td className="num">{inr(o.total)}</td></tr>)}</tbody></table>
+              <div className="table-wrap"><table className="table"><tbody>{detail.data.orders.map((o) => <tr key={o.id}><td><Link to={`/orders/${o.id}`} onClick={() => setOpen(null)}>{o.order_number}</Link></td><td>{STATUS_TEXT[o.status]}</td><td>{fmtDate(o.delivery_date)}</td><td className="num">{inr(o.total)}</td></tr>)}</tbody></table></div>
             </>
           )}
         </Modal>

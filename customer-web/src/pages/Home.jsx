@@ -9,7 +9,7 @@ import { inr, unitName } from '../format.js';
 const HOME_ROWS = ['loose-flowers', 'garlands', 'pooja-leaves', 'daily-pooja', 'bouquets', 'god-seasonal-flowers'];
 
 export default function Home() {
-  const { t, nameOf, fruitsEnabled, config } = useApp();
+  const { t, nameOf, fruitsEnabled, config, lang } = useApp();
   const cats = useFetch('/categories?department=flowers');
   // Payment text follows Admin → Settings (UPI on/off)
   const upiOn = (config?.payment_methods || []).some((m) => m.code === 'upi');
@@ -27,16 +27,16 @@ export default function Home() {
         <div className="container hero-inner">
           <div className="hero-copy">
             <span className="hero-kicker"><Icon name="sparkle" size={16} /> {t('hero_kicker')}</span>
-            <h1>{config?.store?.tagline || 'Fresh flowers for every occasion'}</h1>
-            <p className="hero-sub">Vidi poolu, dandalu, pooja sets and bouquets — delivered fresh across Siddipet. Choose what you need flowers for and we will show the right items and delivery times.</p>
+            <h1>{lang === 'te' ? t('hero_title') : (config?.store?.tagline || t('hero_title'))}</h1>
+            <p className="hero-sub">{t('hero_sub')}</p>
             <div className="hero-ctas">
               <a href="#purposes" className="btn btn-light btn-lg">{t('hero_cta')} <Icon name="arrow" size={18} /></a>
               {fruitsEnabled && <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>}
             </div>
             <ul className="hero-points">
-              <li><Icon name="chat" size={16} /> Order online or on WhatsApp</li>
-              <li><Icon name="clock" size={16} /> 45-min delivery in Siddipet Town</li>
-              <li><Icon name="wallet" size={16} /> {upiOn ? 'Cash on delivery or UPI' : 'Cash on delivery'}</li>
+              <li><Icon name="chat" size={16} /> {t('hero_pt_chat')}</li>
+              <li><Icon name="clock" size={16} /> {t('hero_pt_time')}</li>
+              <li><Icon name="wallet" size={16} /> {t(upiOn ? 'hero_pt_cash_upi' : 'hero_pt_cash')}</li>
             </ul>
           </div>
           {heroImages.length >= 4 ? <HeroShowcase items={heroImages} /> : <HeroBloom />}

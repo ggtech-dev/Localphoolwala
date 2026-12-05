@@ -119,7 +119,7 @@ export function OrderDetailPage() {
       <div className="two-col">
         <section className="card pad">
           <h2>Items</h2>
-          <table className="table">
+          <div className="table-wrap"><table className="table">
             <thead><tr><th>Item</th><th>Qty</th><th className="num">Price</th><th className="num">Total</th><th /></tr></thead>
             <tbody>
               {order.items.map((i) => {
@@ -145,10 +145,11 @@ export function OrderDetailPage() {
             </tbody>
             <tfoot>
               <tr><td colSpan={3}>Item total</td><td className="num">{inr(order.subtotal)}</td><td /></tr>
-              <tr><td colSpan={3}>Delivery</td><td className="num">{inr(order.delivery_fee)}</td><td /></tr>
+              {Number(order.discount_total) > 0 && <tr><td colSpan={3}>Discount{order.source === 'price_request' ? ' (agreed price)' : ''}</td><td className="num">−{inr(order.discount_total)}</td><td /></tr>}
+              <tr><td colSpan={3}>{order.source === 'web' || !order.source ? 'Delivery' : 'Delivery & decoration'}</td><td className="num">{inr(order.delivery_fee)}</td><td /></tr>
               <tr><th colSpan={3}>Total</th><th className="num">{inr(order.total)}</th><td /></tr>
             </tfoot>
-          </table>
+          </table></div>
           <p className="small">If unavailable: <strong>{order.substitution_preference === 'similar' ? 'similar substitute allowed' : 'ask customer first'}</strong></p>
           {order.customer_note && <div className="alert alert-info"><strong>Customer note:</strong> {order.customer_note}</div>}
         </section>

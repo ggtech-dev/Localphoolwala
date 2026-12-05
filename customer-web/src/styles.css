@@ -607,7 +607,8 @@ select:focus { outline: none; border-color: var(--brand-500); box-shadow: var(--
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 .install-icon { flex: 0 0 44px; border-radius: 11px; }
 .install-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
-.install-text strong { font-size: 0.9rem; }
+.install-text strong { font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.install-banner > .btn { flex: 0 0 auto; white-space: nowrap; }
 .install-text span { font-size: 0.76rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .install-close { flex: 0 0 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; }
 .install-close:hover { background: var(--fill); color: var(--ink); }

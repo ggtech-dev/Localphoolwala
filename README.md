@@ -82,7 +82,7 @@ Other commands:
 
 | Object | Used for |
 |---|---|
-| `fn_next_order_number()` | Order numbers like `PP261204-1001` |
+| `fn_next_order_number()` | Order numbers like `LP261204-1001` (orders before launch kept PP…) |
 | `fn_product_remaining(product, date)` | Stock left for a date |
 | `fn_reserve_stock(product, date, qty)` | Locks and reserves stock while placing an order |
 | `CALL sp_release_order_stock(order)` | Returns stock when an order is cancelled or rejected |

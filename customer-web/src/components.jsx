@@ -341,7 +341,7 @@ export function Header() {
             </NavLink>
           )}
           <NavLink to="/event-planner" className={({ isActive }) => `dept-tab dept-tab-events ${isActive ? 'active' : ''}`}>
-            <Icon name="calendar" size={18} /> <span className="hide-mobile">Events &amp; bulk</span><span className="show-mobile">Events</span>
+            <Icon name="calendar" size={18} /> <span className="hide-mobile">{t('events_tab_long')}</span><span className="show-mobile">{t('events_tab')}</span>
           </NavLink>
         </nav>
       </div>

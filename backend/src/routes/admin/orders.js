@@ -189,9 +189,14 @@ router.post('/orders/:id/payments', guard, async (req, res) => {
         await c.query(`UPDATE orders SET payment_status = 'refunded' WHERE id = $1`, [id]);
         await addHistory(c, id, 'refunded', `₹${b.amount} refunded via ${b.method}`, 'admin', req.admin.id);
         await notifyCustomer(c, o.customer_id, id, `${o.order_number}: Refunded`, `₹${b.amount} has been refunded.`);
-      } else if (o.payment_status !== 'refund_pending') {
-        await c.query(`UPDATE orders SET payment_status = 'refund_pending' WHERE id = $1`, [id]);
+      } else if (['cancelled', 'rejected'].includes(o.status)) {
+        // Cancelled order: part of the money went back, the rest is still owed to the customer
+        if (o.payment_status !== 'refund_pending') await c.query(`UPDATE orders SET payment_status = 'refund_pending' WHERE id = $1`, [id]);
         await addHistory(c, id, 'refund_pending', `Partial refund ₹${b.amount}`, 'admin', req.admin.id);
+      } else {
+        // Live or delivered order (e.g. ₹50 back for damaged flowers): nothing more is owed — the payment status stays as it is
+        await addHistory(c, id, 'partial_refund', `₹${b.amount} refunded via ${b.method}${b.note ? ` — ${b.note}` : ''}`, 'admin', req.admin.id);
+        await notifyCustomer(c, o.customer_id, id, `${o.order_number}: ₹${b.amount} refunded`, b.note || `₹${b.amount} has been refunded.`);
       }
     }
   });

@@ -24,6 +24,8 @@ server {
     location = /sw.js { add_header Cache-Control "no-cache"; try_files $uri =404; }
     location = /manifest.webmanifest { add_header Cache-Control "no-cache"; try_files $uri =404; }
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+    # The page itself is always re-checked, so phones pick up a new version right after an update
+    location = /index.html { add_header Cache-Control "no-cache"; }
 
     location / { try_files $uri /index.html; }   # single-page app
 }
@@ -53,6 +55,10 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
     }
     location /uploads/ { proxy_pass http://localphoolwala_api; proxy_set_header Host $host; }
+    # Installable admin: service worker and manifest must never be cached long
+    location = /sw.js { add_header Cache-Control "no-cache"; try_files $uri =404; }
+    location = /manifest.webmanifest { add_header Cache-Control "no-cache"; try_files $uri =404; }
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+    location = /index.html { add_header Cache-Control "no-cache"; }
     location / { try_files $uri /index.html; }
 }

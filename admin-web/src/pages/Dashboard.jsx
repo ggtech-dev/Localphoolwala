@@ -4,7 +4,7 @@ import { useAlerts, useLoad, Loading, ErrorMsg, useAdmin } from '../core.jsx';
 import { inr, fmtTime, fmtDate } from '../format.js';
 
 export default function Dashboard() {
-  const { version, enableBrowserNotifications } = useAlerts();
+  const { version, enableBrowserNotifications, priceTurn } = useAlerts();
   const { can } = useAdmin();
   const d = useLoad('/dashboard');
   useEffect(() => { if (version) d.reload(); }, [version]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -53,6 +53,7 @@ export default function Dashboard() {
               </tbody>
             </table>
           ) : <p className="muted">No new orders waiting. 🌼</p>}
+          {priceTurn > 0 && <p><Link to="/price-requests">🪔 {priceTurn} pooja price request{priceTurn > 1 ? 's' : ''} waiting for your price →</Link></p>}
           {d.data.open_enquiries > 0 && can('manager') && <p><Link to="/enquiries">📋 {d.data.open_enquiries} event enquiries need a reply →</Link></p>}
         </section>
 

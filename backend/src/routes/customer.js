@@ -232,7 +232,7 @@ router.post('/orders', requireCustomer, async (req, res) => {
 router.get('/me/orders', requireCustomer, async (req, res) => {
   const { rows } = await query(
     `SELECT o.id, o.order_number, o.status, o.delivery_type, o.delivery_date, o.slot_label, o.total, o.payment_status,
-            o.created_at, o.has_fruits,
+            o.created_at, o.has_fruits, o.source,
             (SELECT json_agg(json_build_object('name', product_name, 'quantity', quantity, 'unit', unit) ORDER BY id)
                FROM order_items WHERE order_id = o.id) AS items,
             EXISTS (SELECT 1 FROM order_gifts g WHERE g.order_id = o.id) AS is_gift

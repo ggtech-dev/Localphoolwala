@@ -105,6 +105,7 @@ export function QueuePage() {
                 <span className="queue-num">{i + 1}</span>
                 <div className="queue-when">
                   <strong>{o.delivery_type === 'asap' ? '⚡ Express — as soon as possible' : o.slot_label}</strong>
+                  <span className="queue-ordno">{o.order_number}</span>
                   {isLate(o) && <span className="queue-late">Late</span>}
                 </div>
                 <span className={`status status-${o.status}`}>{STATUS_TEXT[o.status]}</span>

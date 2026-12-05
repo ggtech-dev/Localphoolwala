@@ -3,7 +3,7 @@
 ## Delivered
 
 - [x] Customer shop (mobile-first, Telugu + English, installable as an app on Android / iPhone / Samsung / computer)
-- [x] Admin portal (orders with live alerts, products, prices, photos, stock by date, categories, festival collections, delivery areas & slots, event enquiries & quotations, reports, customers, settings, staff logins)
+- [x] Admin portal (orders with live alerts, products, prices, photos, stock by date, categories, festival collections, delivery areas & slots, pooja price requests, reports, customers, settings, staff logins)
 - [x] API + PostgreSQL database; all price calculations as PostgreSQL functions
 - [x] Catalogue: **75 flower products** and **37 fruit products**, every one with a real photo and Telugu name; **13 flower categories** with picture icons
 - [x] Loose flowers sold by weight: 50 g … 5 kg, shown per 50 g
@@ -13,9 +13,12 @@
 - [x] Customer can share exact GPS location at checkout; admin order page has **Navigate** (Google Maps directions), **Open map** and **Send to delivery person** (WhatsApp)
 - [x] **Delivery queue** for the owner who also delivers: all open orders soonest-first on the phone, one-tap next step, Call / Navigate / WhatsApp, multi-stop route, "Delivered + cash received" in one tap
 - [x] **Home banners** (scrolling advertisements, English + Telugu, own photos, dates) — first one: Lord Ayyappa Season Flowers; new category **God's Seasonal Flowers** (15 products, Lotus Garland and Mixed Flower Garland added)
+- [x] **Pooja price requests with bargaining** (God's Seasonal Flowers + Events): ready-made lists (Ayyappa Padi Pooja, Satyanarayana Vratham, Gruhapravesam), customer's own written list, shop price → up to 2 counter-offers (min 70 %) → FINAL price → accept places the order; pooja delivery from tomorrow onwards
+- [x] Admin installable on the owner's phone (Android / iPhone), always live
 - [x] Siddipet delivery areas: Siddipet Town, Gajwel, Dubbak, Husnabad
 - [x] Payment: Cash on delivery (UPI ready, switched off)
 - [x] Automated checks: 32 API checks; full browser test customer → admin → live tracking
+- [x] **Pre-launch test (5 Dec 2026):** 20 test customers, 50 orders covering all 98 orderable products in all 13 categories + fruits, every price recalculated independently, full day handled in the admin (cancel, reject, refund, substitutes, delivery with cash), end-of-day report checked to the rupee; tap-through orders on iPhone, Android, Samsung and Mac; every page on 7 devices; installable app checks. All test data removed before handover.
 - [x] Documents: `docs/CLIENT_GUIDE.md` (owner), `docs/DEPLOYMENT.md` (hosting), this checklist
 
 ## The client needs to provide / decide

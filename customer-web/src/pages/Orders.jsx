@@ -18,7 +18,7 @@ export function OrdersPage() {
     <div className="container page">
       <h1>{t('orders')}</h1>
       <PriceRequestList />
-      {orders.loading ? <Spinner /> : orders.error ? <ErrorBox message={orders.error} onRetry={orders.reload} /> : !orders.data?.length ? (
+      {orders.error ? <ErrorBox message={orders.error} onRetry={orders.reload} /> : (orders.loading || !orders.data) ? <Spinner /> : !orders.data.length ? (
         <Empty icon="📦" title="No orders yet"><Link to="/" className="btn btn-primary">Start shopping</Link></Empty>
       ) : (
         <div className="stack">
@@ -34,7 +34,7 @@ export function OrdersPage() {
                   {o.is_gift ? '🎁 Gift · ' : ''}Delivery {fmtDate(o.delivery_date)} · {o.slot_label} · <strong>{inr(o.total)}</strong>
                 </p>
               </Link>
-              <button className="btn btn-outline btn-sm reorder-btn" onClick={() => reorder(o.id)} disabled={busy === o.id}>🔁 {t('reorder')}</button>
+              {(o.source === 'web' || !o.source) && <button className="btn btn-outline btn-sm reorder-btn" onClick={() => reorder(o.id)} disabled={busy === o.id}>🔁 {t('reorder')}</button>}
             </div>
           ))}
         </div>
@@ -198,7 +198,8 @@ export function OrderDetailPage() {
           ))}
         </ul>
         <div className="sum-row"><span>Item total</span><span>{inr(order.subtotal)}</span></div>
-        <div className="sum-row"><span>Delivery</span><span>{Number(order.delivery_fee) ? inr(order.delivery_fee) : 'Free'}</span></div>
+        {Number(order.discount_total) > 0 && <div className="sum-row ok-text"><span>{order.source === 'price_request' ? 'Discount (agreed price)' : 'Discount'}</span><span>−{inr(order.discount_total)}</span></div>}
+        <div className="sum-row"><span>{order.source === 'web' || !order.source ? 'Delivery' : 'Delivery & decoration'}</span><span>{Number(order.delivery_fee) ? inr(order.delivery_fee) : 'Free'}</span></div>
         <div className="sum-row sum-total"><span>Total</span><strong>{inr(order.total)}</strong></div>
         <p className="small">Payment: <strong>{order.payment_method === 'cod' ? 'Cash on delivery' : 'UPI'}</strong> · <span className={`pay pay-${order.payment_status}`}>{PAYMENT_TEXT[order.payment_status]}</span></p>
 
@@ -222,7 +223,7 @@ export function OrderDetailPage() {
           {store?.support_phone && <a className="btn btn-outline btn-sm" href={`tel:${store.support_phone.replace(/\s/g, '')}`}>📞 Call</a>}
           {store?.support_whatsapp && <a className="btn btn-outline btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/${store.support_whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, about order ${order.order_number}`)}`}>💬 WhatsApp</a>}
           {order.status === 'placed' && <button className="btn btn-ghost btn-sm danger" onClick={cancel} disabled={busy}>Cancel order</button>}
-          <button className="btn btn-primary btn-sm" onClick={() => reorder(order.id)} disabled={reorderBusy === order.id}>🔁 {t('reorder')}</button>
+          {(order.source === 'web' || !order.source) && <button className="btn btn-primary btn-sm" onClick={() => reorder(order.id)} disabled={reorderBusy === order.id}>🔁 {t('reorder')}</button>}
         </div>
       </section>
     </div>

@@ -105,9 +105,11 @@ export function AccountPage() {
         </section>
       </div>
 
+      {/* Older event enquiries (before pooja price requests) — only shown to customers who have one */}
+      {enquiries.data?.length > 0 && (
       <section className="card pad">
         <div className="row-between"><h2 className="h3">Event & bulk requests</h2><Link to="/event-planner" className="link">New request →</Link></div>
-        {enquiries.loading ? <Spinner /> : enquiries.error ? <ErrorBox message={enquiries.error} /> : !enquiries.data?.length ? <p className="muted">No requests yet.</p> : (
+        {(
           <div className="stack">
             {enquiries.data.map((e) => {
               const latest = e.quotations?.[0];
@@ -141,6 +143,7 @@ export function AccountPage() {
           </div>
         )}
       </section>
+      )}
     </div>
   );
 }

@@ -97,7 +97,7 @@ router.get('/reports', guard, async (req, res) => {
     definitions: {
       completed: 'Orders marked Delivered',
       gross_sales: 'Value of items in completed orders (before delivery charges)',
-      net_sales: 'Completed order totals including delivery, minus refunds',
+      net_sales: 'Completed order totals including delivery, minus refunds given on those orders',
       pending: 'Placed, accepted, preparing or out for delivery',
       date_basis: 'Order placed date in IST',
     },

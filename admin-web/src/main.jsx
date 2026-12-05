@@ -33,7 +33,6 @@ const NAV = [
   ['/collections', '🪔', 'Festival collections', 'manager'],
   ['/banners', '🎉', 'Home banners', 'manager'],
   ['/delivery', '🚚', 'Delivery & slots', 'manager'],
-  ['/enquiries', '📋', 'Event enquiries', 'manager'],
   ['/reports', '📈', 'Reports', 'manager'],
   ['/customers', '👥', 'Customers', 'manager'],
   ['/settings', '⚙️', 'Settings', 'staff'],
@@ -89,8 +88,9 @@ function AlertBanner() {
         ))}
       </div>
       <div className="row-gap">
+        {pending.length > 2 && <button className="btn btn-sm btn-light nob-more" onClick={() => navigate('/queue')}>See all {pending.length} →</button>}
         {pending.length > 1 && <button className="btn btn-sm btn-light" onClick={() => acknowledge(null)}>Acknowledge all</button>}
-        <button className="btn btn-sm btn-light" onClick={toggleSound}>{soundOn ? '🔔 Sound on' : '🔕 Sound off'}</button>
+        <button className="btn btn-sm btn-light nob-sound" onClick={toggleSound}>{soundOn ? '🔔 Sound on' : '🔕 Sound off'}</button>
       </div>
     </div>
   );
@@ -166,6 +166,11 @@ function App() {
   if (!ready) return <Loading />;
   if (!admin) return <Login />;
   return <AlertProvider><Layout /></AlertProvider>;
+}
+
+// Installable admin: register the (no-cache) service worker in the built app only
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
 createRoot(document.getElementById('root')).render(

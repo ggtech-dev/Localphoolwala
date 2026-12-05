@@ -25,6 +25,7 @@ export const STATUS_LABELS = {
   rejected: 'Rejected by store',
   refund_pending: 'Refund Pending',
   refunded: 'Refunded',
+  partial_refund: 'Part refund given',
   payment_received: 'Payment received',
   payment_submitted: 'Payment reference submitted',
   substitution_proposed: 'Substitute suggested',

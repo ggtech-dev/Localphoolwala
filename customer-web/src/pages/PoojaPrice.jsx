@@ -453,8 +453,8 @@ export function PriceRequestPage() {
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (authReady && !customer) return <Navigate to={`/login?next=/price-requests/${id}`} replace />;
-  if (req.loading && !req.data) return <div className="container page"><Spinner /></div>;
   if (req.error) return <div className="container page"><ErrorBox message={req.error} onRetry={req.reload} /></div>;
+  if (!req.data) return <div className="container page"><Spinner /></div>;
   const r = req.data;
   const lastShop = [...r.offers].reverse().find((o) => o.side === 'shop');
   const [tone, label] = STATUS[r.status];
