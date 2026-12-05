@@ -33,7 +33,6 @@ export default function CheckoutPage() {
 
   const areas = useFetch('/delivery/areas');
   const addresses = useFetch(customer ? '/me/addresses' : null, [customer?.id]);
-  const dates = useFetch('/delivery/dates');
 
   useEffect(() => {
     if (config && !date) setDate(config.today);
@@ -64,7 +63,20 @@ export default function CheckoutPage() {
 
   const { quote, error: quoteError } = useCartQuote({ date, pincode: address.pincode, delivery_type: delivery?.type });
   const leadHours = quote?.max_lead_hours || 0;
+  // Which days can still be delivered for this pincode + cart (notice hours, full slots, closed days)
+  const dates = useFetch(pincodeOk ? '/delivery/dates?pincode=' + address.pincode + '&lead_hours=' + leadHours : '/delivery/dates');
   const options = useFetch(pincodeOk && date ? `/delivery/options?pincode=${address.pincode}&date=${date}&lead_hours=${leadHours}` : null);
+
+  // The chosen day cannot work (e.g. today, with an item that needs 24 hours' notice): jump to the first day that can
+  const [movedFrom, setMovedFrom] = useState(null);
+  useEffect(() => {
+    const list = dates.data;
+    if (!list || !date) return;
+    const cur = list.find((d) => d.date === date);
+    if (cur?.available !== false) return;
+    const first = list.find((d) => d.available);
+    if (first && first.date !== date) { setMovedFrom(date); setDate(first.date); setDelivery(null); }
+  }, [dates.data, date]);
 
   // Drop a selected time that is no longer bookable
   useEffect(() => {
@@ -280,15 +292,24 @@ export default function CheckoutPage() {
             <h2 className="h3"><span className="num-badge">3</span> Delivery date &amp; time</h2>
             <div className="date-chips" role="radiogroup" aria-label="Delivery date">
               {days.map((d) => (
-                <button key={d.date} role="radio" aria-checked={date === d.date} className={`chip ${date === d.date ? 'chip-on' : ''}`} disabled={d.closed} title={d.reason || ''}
-                  onClick={() => { setDate(d.date); setDelivery(null); }}>
-                  {dayLabel(d.date, config.today)}{d.closed ? ' · closed' : ''}
+                <button key={d.date} role="radio" aria-checked={date === d.date} className={`chip ${date === d.date ? 'chip-on' : ''}`} disabled={d.closed || d.available === false} title={d.reason || (d.available === false ? 'No delivery times left on this day' : '')}
+                  onClick={() => { setDate(d.date); setDelivery(null); setMovedFrom(null); }}>
+                  {dayLabel(d.date, config.today)}{d.closed ? ' · closed' : d.available === false ? (leadHours > 0 && d.date < date ? ' · too soon' : ' · full') : ''}
                 </button>
               ))}
               <input type="date" className="date-input" min={config.today} max={dates.data?.at(-1)?.date} value={date || ''} onChange={(e) => { setDate(e.target.value); setDelivery(null); }} aria-label="Pick another date" />
             </div>
             {!pincodeOk ? <p className="muted">Enter your pincode above to see delivery times.</p> : options.loading ? <Spinner label="Checking times…" /> : options.error ? <ErrorBox message={options.error} /> : options.data?.area && (
               <>
+                {leadHours > 0 && (() => {
+                  const slow = (quote?.lines || []).filter((l) => Number(l.lead_time_hours) >= leadHours).map((l) => nameOf(l));
+                  return (
+                    <p className="notice-note">
+                      ⏰ <strong>{slow.length ? slow.join(', ') : 'Some items'}</strong> {slow.length > 1 ? 'need' : 'needs'} {leadHours} hours' notice to prepare
+                      {movedFrom ? <> — so the earliest delivery is <strong>{dayLabel(date, config.today)}</strong>.</> : '.'}
+                    </p>
+                  );
+                })()}
                 {options.data.reason && !options.data.slots.length && <div className="alert alert-warn">{options.data.reason}</div>}
                 <div className="slot-list" role="radiogroup" aria-label="Delivery time">
                   {date === config.today && (
@@ -308,7 +329,6 @@ export default function CheckoutPage() {
                     </button>
                   ))}
                 </div>
-                {leadHours > 0 && <p className="muted small">Some items need {leadHours} hours notice, so earlier times are unavailable.</p>}
               </>
             )}
           </section>

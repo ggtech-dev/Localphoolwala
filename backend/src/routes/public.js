@@ -204,7 +204,17 @@ router.get('/delivery/options', async (req, res) => {
 });
 
 /** Next N days with open/closed flag (for the date picker) */
-router.get('/delivery/dates', async (_req, res) => {
+// With ?pincode=&lead_hours= it also marks, for the next 14 days, whether any delivery time
+// is still bookable (`available`), so the checkout can skip days that cannot work
+// (e.g. an item that needs 24 hours' notice, or all slots full).
+router.get('/delivery/dates', async (req, res) => {
+  const q = parse(
+    z.object({
+      pincode: z.string().regex(/^\d{6}$/).optional(),
+      lead_hours: z.coerce.number().int().min(0).max(240).optional(),
+    }),
+    req.query,
+  );
   const settings = await getSettings();
   const today = todayIST();
   const days = Math.min(settings.ordering.max_days_ahead, 60);
@@ -214,6 +224,13 @@ router.get('/delivery/dates', async (_req, res) => {
   for (let i = 0; i <= days; i++) {
     const d = addDays(today, i);
     dates.push({ date: d, closed: closed.has(d), reason: closed.get(d) || null });
+  }
+  if (q.pincode && (await findAreaByPincode({ query }, q.pincode))) {
+    await Promise.all(dates.slice(0, 14).map(async (d) => {
+      if (d.closed) { d.available = false; return; }
+      const o = await getDeliveryOptions({ query }, { pincode: q.pincode, date: d.date, settings, leadTimeHours: q.lead_hours || 0 });
+      d.available = Boolean(o.asap?.available || o.slots.some((s) => s.available));
+    }));
   }
   res.json(dates);
 });

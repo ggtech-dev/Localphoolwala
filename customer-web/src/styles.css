@@ -1030,3 +1030,4 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .pin-chip strong { color: var(--brand-700); }
 .pin-chip:hover, .pin-chip.on { border-color: var(--brand-500); background: var(--brand-50); }
 .todo-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff7ed; border: 1px solid var(--brand-200); color: var(--brand-800); font-size: 0.88rem; }
+.notice-note { margin: 12px 0; padding: 9px 12px; border-radius: 10px; background: var(--gold-50); border: 1px solid #fde68a; color: #713f12; font-size: 0.9rem; }
