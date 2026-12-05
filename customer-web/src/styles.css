@@ -1227,3 +1227,4 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
   .scroller-btn.next { right: -18px; }
 }
 @media (min-width: 1200px) { .scroller-item { flex-basis: calc((100% - 4 * 14px) / 5); } }
+.badge-soon { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }

@@ -159,7 +159,7 @@ export function ProductImage({ src, alt, className = '' }) {
 
 export function AvailabilityBadge({ availability }) {
   if (!availability) return null;
-  if (!availability.available) return <span className="badge badge-muted">{availability.reason || 'Unavailable'}</span>;
+  if (!availability.available) return <span className={`badge ${availability.price_pending ? 'badge-soon' : 'badge-muted'}`}>{availability.reason || 'Unavailable'}</span>;
   if (availability.only_left) return <span className="badge badge-warn">Only {availability.only_left} left</span>;
   return null;
 }
@@ -185,7 +185,7 @@ export function ProductCard({ p }) {
   };
 
   return (
-    <Link to={`/p/${p.slug}`} className={`card product-card ${available ? '' : 'is-unavailable'}`}>
+    <Link to={`/p/${p.slug}`} className={`card product-card ${available || p.availability?.price_pending ? '' : 'is-unavailable'}`}>
       <div className="product-img-wrap">
         <ProductImage src={p.image_url} alt={p.name} className="product-img" />
         <div className="product-flags">
