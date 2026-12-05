@@ -1,12 +1,12 @@
-# LocalPoolwala — Deployment Guide
+# LocalPhoolwala — Deployment Guide
 
 For the developer or hosting provider who puts the shop online. Tested setup: **Ubuntu 24.04**, **Node.js 22 LTS or newer**, **PostgreSQL 16 or newer**, **nginx**, **PM2**, Let's Encrypt HTTPS.
 
 ## 1. What runs where
 
 ```
-Browser ──HTTPS──> nginx ─┬─ localpoolwala.in        → customer-web/dist (static)  + /api, /uploads → API
-                          └─ admin.localpoolwala.in  → admin-web/dist (static)     + /api, /uploads → API
+Browser ──HTTPS──> nginx ─┬─ localphoolwala.com        → customer-web/dist (static)  + /api, /uploads → API
+                          └─ admin.localphoolwala.com  → admin-web/dist (static)     + /api, /uploads → API
                                       API (Node/Express, PM2, 127.0.0.1:5050) ──> PostgreSQL
                                       backend/uploads/  (product photos, category icons — keep and back up)
 ```
@@ -20,8 +20,8 @@ Browser ──HTTPS──> nginx ─┬─ localpoolwala.in        → customer-
 
 | File | Contents |
 |---|---|
-| `LocalPoolwala_source.zip` | This repository (code, migrations, docs) |
-| `database/localpoolwala.sql` | Full database: products, prices, categories, festival collection, delivery areas and slots, settings. No admin logins, customers or orders — create the owner's login after restoring (§4). |
+| `LocalPhoolwala_source.zip` | This repository (code, migrations, docs) |
+| `database/localphoolwala.sql` | Full database: products, prices, categories, festival collection, delivery areas and slots, settings. No admin logins, customers or orders — create the owner's login after restoring (§4). |
 | `uploads.zip` | `backend/uploads/` — all product photos and category icons (not in git) |
 
 **Do not run `npm run seed` in production.** The live catalogue (photos, Telugu names, prices) comes from the database dump, not from the seed script.
@@ -42,7 +42,7 @@ sudo -u postgres psql <<'SQL'
 CREATE ROLE flower_app LOGIN PASSWORD 'a-long-random-password';
 CREATE DATABASE flower_marketplace OWNER flower_app;
 SQL
-psql "postgresql://flower_app:a-long-random-password@localhost/flower_marketplace" -f database/localpoolwala.sql
+psql "postgresql://flower_app:a-long-random-password@localhost/flower_marketplace" -f database/localphoolwala.sql
 ```
 
 The database must use `TimeZone = Asia/Kolkata` per session — the API sets this itself on every connection.
@@ -50,8 +50,8 @@ The database must use `TimeZone = Asia/Kolkata` per session — the API sets thi
 ### Code
 
 ```bash
-sudo mkdir -p /srv/localpoolwala && sudo chown $USER /srv/localpoolwala
-cd /srv/localpoolwala && unzip ~/LocalPoolwala_source.zip
+sudo mkdir -p /srv/localphoolwala && sudo chown $USER /srv/localphoolwala
+cd /srv/localphoolwala && unzip ~/LocalPhoolwala_source.zip
 unzip ~/uploads.zip -d backend/            # → backend/uploads/products, backend/uploads/categories
 npm run install:all
 npm run build                              # → customer-web/dist and admin-web/dist
@@ -62,7 +62,7 @@ npm run build                              # → customer-web/dist and admin-web
 ```ini
 PORT=5050
 NODE_ENV=production
-CORS_ORIGINS=https://localpoolwala.in,https://admin.localpoolwala.in
+CORS_ORIGINS=https://localphoolwala.com,https://admin.localphoolwala.com
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=flower_app
@@ -81,15 +81,30 @@ pm2 start deploy/ecosystem.config.cjs && pm2 save && pm2 startup
 curl -s http://127.0.0.1:5050/api/config | head -c 200   # should print the store settings
 ```
 
+### Domain (DNS) — localphoolwala.com
+
+The domain **localphoolwala.com** is registered (GoDaddy). In GoDaddy → My Products → localphoolwala.com → **DNS**, add these records pointing at the server's public IP address:
+
+| Type | Name | Value | TTL |
+|---|---|---|---|
+| A | `@` | server IP (e.g. `203.0.113.10`) | 1 hour |
+| A | `www` | same server IP | 1 hour |
+| A | `admin` | same server IP | 1 hour |
+
+Delete GoDaddy's default "Parked" A record for `@` first. Changes usually work within an hour (up to 48 h).
+Check with `nslookup localphoolwala.com` and `nslookup admin.localphoolwala.com` — both must show the server IP **before** running certbot below.
+
+The shop is then at **https://localphoolwala.com** and the admin portal at **https://admin.localphoolwala.com**.
+
 ### nginx and HTTPS
 
 ```bash
-sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/localpoolwala
-# edit server_name lines and the /srv/localpoolwala paths if different
-sudo ln -s /etc/nginx/sites-available/localpoolwala /etc/nginx/sites-enabled/
+sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/localphoolwala
+# edit server_name lines and the /srv/localphoolwala paths if different
+sudo ln -s /etc/nginx/sites-available/localphoolwala /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
 sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d localpoolwala.in -d www.localpoolwala.in -d admin.localpoolwala.in
+sudo certbot --nginx -d localphoolwala.com -d www.localphoolwala.com -d admin.localphoolwala.com
 ```
 
 HTTPS is required: the installable app (PWA) and the service worker only work over HTTPS.
@@ -108,12 +123,12 @@ Running the same command again with the same email resets that password, if it i
 ## 5. Updating the site later
 
 ```bash
-cd /srv/localpoolwala
+cd /srv/localphoolwala
 # copy in the new code (git pull or unzip), then:
 npm run install:all
 npm --prefix backend run migrate
 npm run build
-pm2 restart localpoolwala-api
+pm2 restart localphoolwala-api
 ```
 
 When the shop's static files change, bump `VERSION` in `customer-web/public/sw.js` so installed apps drop old cached files.
@@ -133,10 +148,10 @@ The imports are safe to re-run and never overwrite prices or names the owner cha
 ## 7. Backups (set up on day one)
 
 ```bash
-# /etc/cron.d/localpoolwala-backup — every night at 02:30
-30 2 * * * postgres pg_dump -Fc flower_marketplace > /var/backups/localpoolwala-$(date +\%F).dump
-45 2 * * * root tar czf /var/backups/localpoolwala-uploads-$(date +\%F).tgz -C /srv/localpoolwala/backend uploads
-0 3 * * * root find /var/backups -name 'localpoolwala-*' -mtime +14 -delete
+# /etc/cron.d/localphoolwala-backup — every night at 02:30
+30 2 * * * postgres pg_dump -Fc flower_marketplace > /var/backups/localphoolwala-$(date +\%F).dump
+45 2 * * * root tar czf /var/backups/localphoolwala-uploads-$(date +\%F).tgz -C /srv/localphoolwala/backend uploads
+0 3 * * * root find /var/backups -name 'localphoolwala-*' -mtime +14 -delete
 ```
 
 Copy the backups off the server regularly (e.g. to Google Drive). Restore: `pg_restore -d flower_marketplace --clean <file>.dump`.
@@ -145,9 +160,9 @@ Copy the backups off the server regularly (e.g. to Google Drive). Restore: `pg_r
 
 | Check | Command |
 |---|---|
-| API running | `pm2 status` → `localpoolwala-api` online |
-| API answers | `curl -s https://localpoolwala.in/api/config` |
-| API logs | `pm2 logs localpoolwala-api` |
+| API running | `pm2 status` → `localphoolwala-api` online |
+| API answers | `curl -s https://localphoolwala.com/api/config` |
+| API logs | `pm2 logs localphoolwala-api` |
 | Automated API test (development DB only — creates and removes test data) | `npm run test:api` |
 
 ## 9. Local development

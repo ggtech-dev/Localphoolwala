@@ -2,7 +2,7 @@
 module.exports = {
   apps: [
     {
-      name: 'localpoolwala-api',
+      name: 'localphoolwala-api',
       cwd: __dirname + '/../backend',
       script: 'src/index.js',
       instances: 1, // the "new order" live banner keeps listeners in memory: run one instance

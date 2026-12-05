@@ -1,4 +1,4 @@
-# LocalPoolwala — Handover Checklist
+# LocalPhoolwala — Handover Checklist
 
 ## Delivered
 
@@ -20,7 +20,7 @@
 
 | # | Item | Where it goes |
 |---|---|---|
-| 1 | Domain name (e.g. `localpoolwala.in`) and hosting (VPS: 2 GB RAM, Ubuntu 24.04 is enough) | Deployment guide §3 |
+| 1 | Hosting (VPS: 2 GB RAM, Ubuntu 24.04 is enough). Domain **localphoolwala.com is bought** — point it at the server (Deployment §3, DNS) | Deployment guide §3 |
 | 2 | Owner's email and a strong password for the admin portal | `create-admin` (Deployment §4) |
 | 3 | Support email shown in Settings (optional) | Admin → Settings → Store |
 | 4 | UPI ID and payee name, if UPI payments are wanted | Admin → Settings → Payment methods |

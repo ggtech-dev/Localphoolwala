@@ -2,7 +2,7 @@ import { query } from '../db.js';
 
 export const DEFAULT_SETTINGS = {
   store: {
-    name: 'LocalPoolwala',
+    name: 'LocalPhoolwala',
     tagline: 'Fresh flowers for every pooja, festival and celebration in Siddipet',
     support_phone: '+91 86886 87412',
     support_whatsapp: '+91 86886 87412',
@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS = {
       enabled: true,
       label: 'UPI (pay manually)',
       upi_id: 'yourshop@upi',
-      payee_name: 'LocalPoolwala',
+      payee_name: 'LocalPhoolwala',
       instructions: 'Pay the order total to this UPI ID and enter the UTR / reference number. We confirm payment manually.',
     },
   },

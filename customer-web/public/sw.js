@@ -1,11 +1,11 @@
-/* LocalPoolwala service worker — makes the shop installable and fast on slow networks.
+/* LocalPhoolwala service worker — makes the shop installable and fast on slow networks.
  * - Pages: network first, falls back to the cached app shell when offline.
  * - Built assets (/assets/*, hashed names) and icons: cache first.
  * - Product photos (/uploads/*): stale-while-revalidate, capped.
  * - API (/api/*): never cached — prices, stock and orders are always live.
  * Bump VERSION to drop old caches.
  */
-const VERSION = 'lpw-v8';
+const VERSION = 'lpw-v9';
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const IMAGES = `${VERSION}-images`;

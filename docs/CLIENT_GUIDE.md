@@ -1,4 +1,4 @@
-# LocalPoolwala — Shop Owner Guide
+# LocalPhoolwala — Shop Owner Guide
 
 This guide is for the shop owner and staff. It explains how to run the shop every day from the **Admin portal**. You do not need any technical knowledge.
 
@@ -6,8 +6,8 @@ There are two websites:
 
 | Website | Who uses it | What it is for |
 |---|---|---|
-| **Shop** (e.g. `https://localpoolwala.in`) | Customers | Browse flowers and fruits, place orders, track them |
-| **Admin portal** (e.g. `https://admin.localpoolwala.in`) | You and your staff | Receive orders, change prices, photos, stock, festivals, delivery, settings |
+| **Shop** `https://localphoolwala.com` | Customers | Browse flowers and fruits, place orders, track them |
+| **Admin portal** `https://admin.localphoolwala.com` | You and your staff | Receive orders, change prices, photos, stock, festivals, delivery, settings |
 
 > Your developer will give you the real web addresses and your first admin login.
 > **Change that password the first time you sign in** (Admin → Settings → Change password).
