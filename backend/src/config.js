@@ -23,6 +23,8 @@ export const config = {
   customerJwtSecret: required('CUSTOMER_JWT_SECRET'),
   adminJwtSecret: required('ADMIN_JWT_SECRET'),
   timezone: 'Asia/Kolkata',
+  // Folder with the built web apps (shop/ and admin/). Set in the Docker image; empty in development.
+  webDist: process.env.WEB_DIST || '',
 };
 
 if (config.customerJwtSecret === config.adminJwtSecret) {

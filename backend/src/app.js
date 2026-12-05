@@ -5,6 +5,7 @@ import multer from 'multer';
 import { config } from './config.js';
 import { UPLOAD_ROOT } from './lib/uploads.js';
 import { HttpError } from './lib/errors.js';
+import { serveWebApps } from './web.js';
 import publicRoutes from './routes/public.js';
 import customerRoutes from './routes/customer.js';
 import priceRequestRoutes from './routes/priceRequests.js';
@@ -59,6 +60,9 @@ export function createApp() {
   }
 
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'API route not found')));
+
+  // ---- Docker / production: the shop and the admin pages from this same container ----
+  if (config.webDist) serveWebApps(app, config.webDist);
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, _next) => {

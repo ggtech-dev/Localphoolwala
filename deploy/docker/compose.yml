@@ -1,0 +1,31 @@
+# LocalPhoolwala on the shared Docker server (next to other apps).
+# It only JOINS the server's existing networks — it does not create or change nginx, postgres or other apps:
+#   proxy → nginx reaches this container as  localphoolwala-app:5050
+#   db    → this container reaches the shared database as  postgres:5432
+#
+#   cd /opt/localphoolwala/app/deploy/docker
+#   docker compose build && docker compose up -d
+name: localphoolwala
+
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: localphoolwala:latest
+    container_name: localphoolwala-app
+    restart: unless-stopped
+    env_file: .env                      # copy env.example → .env and fill it in (never committed)
+    volumes:
+      - /opt/localphoolwala/uploads:/app/backend/uploads   # product photos (kept across rebuilds)
+    networks: [proxy, db]
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  proxy:
+    external: true
+  db:
+    external: true

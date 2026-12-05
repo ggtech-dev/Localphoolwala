@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+backend/uploads
+.git
+.vscode
+.idea
+*.log
+docs
+deploy
