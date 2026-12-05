@@ -1022,3 +1022,11 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 .site-footer .footer-link svg, .site-footer .footer-contact .muted svg { color: var(--gold-500); }
 .site-footer .btn-outline { background: #fff; color: var(--brand-800); border-color: #fff; }
 .site-footer .footer-brand > :first-child { background: #fff; border-radius: 12px; padding: 3px; box-shadow: 0 4px 12px -4px rgba(0,0,0,.35); flex: 0 0 auto; }
+
+/* Checkout: pincode help */
+.field input.invalid { border-color: var(--danger); background: #fef2f2; }
+.pin-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -4px; }
+.pin-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 0.82rem; color: var(--ink-2); cursor: pointer; }
+.pin-chip strong { color: var(--brand-700); }
+.pin-chip:hover, .pin-chip.on { border-color: var(--brand-500); background: var(--brand-50); }
+.todo-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: #fff7ed; border: 1px solid var(--brand-200); color: var(--brand-800); font-size: 0.88rem; }

@@ -31,6 +31,7 @@ export default function CheckoutPage() {
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState(null);
 
+  const areas = useFetch('/delivery/areas');
   const addresses = useFetch(customer ? '/me/addresses' : null, [customer?.id]);
   const dates = useFetch('/delivery/dates');
 
@@ -117,7 +118,8 @@ export default function CheckoutPage() {
   if (!customer) missing.push('sign in');
   if (isGift && (!gift.recipient_name || !/^[6-9]\d{9}$/.test(gift.recipient_phone))) missing.push("recipient's name and mobile");
   if (!isGift && (!address.contact_name || !/^[6-9]\d{9}$/.test(String(address.contact_phone).replace(/^\+?91/, '')))) missing.push('contact name and mobile');
-  if (!address.line1 || !pincodeOk) missing.push('delivery address');
+  if (!address.line1) missing.push('house no. and street');
+  if (!pincodeOk) missing.push(address.pincode ? 'a 6-digit pincode' : 'pincode');
   if (options.data && !options.data.area) missing.push('a serviceable pincode');
   if (!delivery) missing.push('delivery time');
   if (!payment) missing.push('payment method');
@@ -229,7 +231,20 @@ export default function CheckoutPage() {
                 <label className="field"><span>Apartment / floor</span><input value={address.line2 || ''} onChange={setA('line2')} /></label>
                 <label className="field"><span>Landmark</span><input value={address.landmark || ''} onChange={setA('landmark')} placeholder="Near temple, opp. bus stop…" /></label>
                 <label className="field"><span>City *</span><input value={address.city} onChange={setA('city')} /></label>
-                <label className="field"><span>Pincode *</span><input inputMode="numeric" maxLength={6} value={address.pincode} onChange={(e) => setAddress((a) => ({ ...a, pincode: e.target.value.replace(/\D/g, '') }))} autoComplete="postal-code" /></label>
+                <label className="field"><span>Pincode *</span><input inputMode="numeric" maxLength={6} value={address.pincode} onChange={(e) => setAddress((a) => ({ ...a, pincode: e.target.value.replace(/\D/g, '') }))} autoComplete="postal-code" aria-invalid={!!address.pincode && !pincodeOk} className={address.pincode && !pincodeOk ? 'invalid' : ''} />
+                  {address.pincode && !pincodeOk && <small className="error-text">Pincode must be 6 digits ({address.pincode.length} typed)</small>}
+                </label>
+                {areas.data?.length > 0 && (
+                  <div className="pin-chips span-2">
+                    <span className="small muted">We deliver to — tap your area:</span>
+                    {areas.data.flatMap((ar) => ar.pincodes.map((pc) => (
+                      <button type="button" key={ar.id + pc} className={`pin-chip ${address.pincode === pc ? 'on' : ''}`}
+                        onClick={() => setAddress((a) => ({ ...a, pincode: pc, city: a.city || ar.city }))}>
+                        {ar.name} <strong>{pc}</strong>
+                      </button>
+                    )))}
+                  </div>
+                )}
                 {customer && !isGift && <label className="check span-2"><input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} /> Save this address for next time</label>}
               </div>
             )}
@@ -355,7 +370,7 @@ export default function CheckoutPage() {
           <button className="btn btn-primary btn-block btn-lg" disabled={placing || missing.length > 0} onClick={place}>
             {placing ? 'Placing order…' : `${t('place_order')} · ${inr(quote?.total ?? quote?.subtotal)}`}
           </button>
-          {missing.length > 0 && <p className="muted small">To continue: {missing.join(', ')}.</p>}
+          {missing.length > 0 && <p className="todo-note">⚠ Still needed: <strong>{missing.join(", ")}</strong></p>}
           <p className="muted small">Times shown in IST. You can cancel free of charge until the shop accepts your order.</p>
         </aside>
       </div>
