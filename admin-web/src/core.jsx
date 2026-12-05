@@ -62,6 +62,7 @@ function beep(ctx) {
 export function AlertProvider({ children }) {
   const { admin } = useAdmin();
   const [pending, setPending] = useState([]); // unacknowledged new orders
+  const [priceTurn, setPriceTurn] = useState(0); // pooja price requests waiting for the shop
   const [connected, setConnected] = useState(false);
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('pp_sound') !== 'off');
   const [version, setVersion] = useState(0); // bump to refresh open lists
@@ -71,6 +72,7 @@ export function AlertProvider({ children }) {
 
   const refreshPending = useCallback(() => {
     api('/orders?unacknowledged=1').then((r) => setPending(r.orders)).catch(() => {});
+    api('/price-requests/count').then((r) => setPriceTurn(r.turn)).catch(() => {});
   }, []);
 
   const unlockAudio = useCallback(() => {
@@ -113,6 +115,18 @@ export function AlertProvider({ children }) {
             new Notification(`New order ${o.order_number}`, { body: `₹${o.total} · ${o.slot_label || ''}` });
           }
         });
+        // A new pooja list or a customer's counter-offer: ring once and refresh
+        es.addEventListener('price.updated', (e) => {
+          const d = JSON.parse(e.data || '{}');
+          refreshPending();
+          setVersion((v) => v + 1);
+          if (d.turn === 'shop') {
+            if (soundRef.current && audioRef.current) beep(audioRef.current);
+            if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+              new Notification(d.kind === 'counter' ? 'Customer offered a price' : 'New pooja price request', { body: 'Open Price requests' });
+            }
+          }
+        });
         for (const ev of ['order.updated', 'order.acknowledged', 'enquiry.created', 'enquiry.updated']) {
           es.addEventListener(ev, () => { refreshPending(); setVersion((v) => v + 1); });
         }
@@ -147,7 +161,7 @@ export function AlertProvider({ children }) {
   const enableBrowserNotifications = () => 'Notification' in window && Notification.requestPermission();
 
   return (
-    <AlertContext.Provider value={{ pending, connected, soundOn, toggleSound, acknowledge, version, enableBrowserNotifications, refreshPending }}>
+    <AlertContext.Provider value={{ pending, priceTurn, connected, soundOn, toggleSound, acknowledge, version, enableBrowserNotifications, refreshPending }}>
       {children}
     </AlertContext.Provider>
   );

@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useApp } from '../store.jsx';
 import { useFetch, Spinner, ErrorBox, Empty, ProductImage, useReorder } from '../components.jsx';
 import { inr, fmtDate, fmtDateTime, qtyText, STATUS_TEXT, PAYMENT_TEXT } from '../format.js';
+import { PriceRequestList } from './PoojaPrice.jsx';
 
 const FLOW = ['placed', 'accepted', 'preparing', 'out_for_delivery', 'delivered'];
 
@@ -16,6 +17,7 @@ export function OrdersPage() {
   return (
     <div className="container page">
       <h1>{t('orders')}</h1>
+      <PriceRequestList />
       {orders.loading ? <Spinner /> : orders.error ? <ErrorBox message={orders.error} onRetry={orders.reload} /> : !orders.data?.length ? (
         <Empty icon="📦" title="No orders yet"><Link to="/" className="btn btn-primary">Start shopping</Link></Empty>
       ) : (

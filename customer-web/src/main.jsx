@@ -12,6 +12,7 @@ import CheckoutPage from './pages/Checkout.jsx';
 import { OrdersPage, OrderDetailPage } from './pages/Orders.jsx';
 import { AccountPage, LoginPage } from './pages/Account.jsx';
 import EventPlanner from './pages/EventPlanner.jsx';
+import { PoojaRequestPage, PriceRequestPage } from './pages/PoojaPrice.jsx';
 import './styles.css';
 
 registerServiceWorker();
@@ -56,6 +57,8 @@ function Shell() {
           <Route path="/account" element={<AccountPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/event-planner" element={<EventPlanner />} />
+          <Route path="/pooja/:slug" element={<PoojaRequestPage />} />
+          <Route path="/price-requests/:id" element={<PriceRequestPage />} />
           <Route path="*" element={<div className="container page"><Empty title="Page not found"><Link to="/" className="btn btn-primary">Go home</Link></Empty></div>} />
         </Routes>
       </main>

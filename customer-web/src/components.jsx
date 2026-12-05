@@ -22,7 +22,8 @@ export function useFetch(path, deps = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, ...deps]);
   useEffect(reload, [reload]);
-  return { ...state, reload };
+  const setData = useCallback((d) => setState((s) => ({ ...s, data: typeof d === 'function' ? d(s.data) : d })), []);
+  return { ...state, reload, setData };
 }
 
 // ---------------------------------------------------------------------------

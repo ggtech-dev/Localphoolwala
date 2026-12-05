@@ -17,6 +17,7 @@
     "check": "node scripts/smoke-test.js",
     "import:fruits": "node scripts/import-fruit-photos.js",
     "import:flowers": "node scripts/import-flower-photos.js",
+    "seed:pooja": "node scripts/seed-pooja-lists.js",
     "import:icons": "node scripts/import-category-icons.js"
   },
   "dependencies": {

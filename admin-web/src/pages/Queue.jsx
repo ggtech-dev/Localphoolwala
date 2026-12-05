@@ -112,7 +112,7 @@ export function QueuePage() {
 
               <div className="queue-body">
                 <div className="queue-who">
-                  <strong>{a.contact_name}</strong>{o.gift ? <span className="queue-gift"> 🎁 gift</span> : null}
+                  <strong>{a.contact_name}</strong>{o.gift ? <span className="queue-gift"> 🎁 gift</span> : null}{o.source === 'price_request' ? <span className="queue-gift"> 🪔 pooja (agreed price)</span> : null}
                   <div className="queue-addr">
                     {a.line1}{a.line2 ? `, ${a.line2}` : ''}
                     {a.landmark ? <><br />📍 {a.landmark}</> : null}

@@ -148,6 +148,20 @@ Category names, Telugu names, descriptions and the order of categories are chang
 
 Weddings, functions and large orders come in as enquiries. Open one and **Send quotation** (items, prices, delivery fee). When the customer accepts it in their account, confirm the delivery date, time and address, and it becomes a normal order.
 
+### Pooja price requests (bargaining) — **🪔 Price requests**
+
+Only for big poojas and events: the **God's Seasonal Flowers** page and the **Events** page. Normal shopping keeps fixed prices.
+
+1. The customer picks a ready-made list (Ayyappa Padi Pooja, Satyanarayana Vratham, Gruhapravesam) or makes their own. They can change amounts, tap flowers and fruits to add them, or **write their own list** line by line.
+2. Pooja orders are delivered **from tomorrow onwards**, never the same day, and need the list's notice hours (24 h by default).
+3. You get a sound and a number on **🪔 Price requests**. Open it: every line already has your shop price; put a price on the customer's written lines, add a delivery or decoration charge, and type **Your price** (lower than the total = a discount).
+4. **📨 Send** a price, or **🔒 Send as FINAL**. After a FINAL price the customer can only accept or cancel.
+5. The customer can offer a lower price **2 times**, and never below 70 % of your price. When they offer, you can **Accept ₹X** (the order is placed at once) or send a new, higher price. After their 2nd offer your next price is automatically FINAL.
+6. When either side accepts, the order is placed at the agreed price (cash on delivery) and shows in the **Delivery queue** with a 🪔 tag.
+7. A price is valid for 48 hours. Use **Decline** (with a reason) if you cannot do it.
+
+**Pooja lists** (button at the top of Price requests): add or change the ready-made lists, their items, amounts and notice hours, or untick **Show to customers** to hide one.
+
 ---
 
 ## 8. Settings

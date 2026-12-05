@@ -87,7 +87,7 @@ router.get('/queue', guard, async (_req, res) => {
   const { rows } = await query(
     `SELECT o.id, o.order_number, o.status, o.delivery_type, o.delivery_date, o.slot_label, o.window_start, o.window_end,
             o.total, o.payment_method, o.payment_status, o.address, o.customer_note, o.substitution_preference,
-            o.acknowledged_at, o.created_at,
+            o.acknowledged_at, o.created_at, o.source,
             c.name AS customer_name, c.phone AS customer_phone,
             (SELECT paid FROM fn_order_payments(o.id)) AS paid,
             (SELECT to_jsonb(g) FROM order_gifts g WHERE g.order_id = o.id) AS gift,

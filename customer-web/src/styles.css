@@ -68,7 +68,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
   font-family: var(--font); font-size: 15.5px; line-height: 1.55; color: var(--ink); background: var(--bg);
@@ -1093,3 +1093,100 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 }
 .promo-cta { white-space: nowrap; }
 @media (max-width: 420px) { .promo-cta { font-size: 0.82rem; padding: 8px 13px; } .promo-photos { width: 112px; } .promo-photos img:nth-child(1) { width: 100px; height: 100px; } }
+
+/* ---------- Pooja / event price requests (bargaining) ---------- */
+.center { text-align: center; }
+.btn-danger-ghost { background: transparent; color: var(--danger); border-color: transparent; }
+.btn-danger-ghost:hover:not(:disabled) { background: #fef2f2; }
+.pooja-cards { margin: 6px 0 18px; }
+.pooja-cards-sub { margin: -4px 0 12px; color: var(--ink-2); font-size: 0.9rem; }
+.pooja-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.pooja-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 12px; align-items: center;
+  padding: 14px 16px; border-radius: 16px; text-decoration: none !important; color: #fff;
+  background: linear-gradient(120deg, #1c0f06 0%, #3b1a08 55%, #7c2d12 100%); box-shadow: var(--sh-2);
+}
+.pooja-card:hover { color: #fff; box-shadow: var(--sh-3); }
+.pooja-card-custom { background: linear-gradient(120deg, #7c2d12 0%, #c2410c 60%, #f59e0b 100%); }
+.pooja-icon { grid-row: span 2; width: 52px; height: 52px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 1.7rem; }
+.pooja-text { display: flex; flex-direction: column; min-width: 0; }
+.pooja-text strong { font-size: 1.05rem; color: #fcd34d; }
+.pooja-card-custom .pooja-text strong { color: #fff; }
+.pooja-te { font-weight: 700; font-size: 0.88rem; }
+.pooja-text small { opacity: 0.85; font-size: 0.8rem; }
+.pooja-go { justify-self: start; background: #fbbf24; color: #3b1d06; font-weight: 800; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; }
+@media (min-width: 720px) { .pooja-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .pooja-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.bargain-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 14px; }
+.bargain-steps li { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; color: var(--ink-2); background: var(--brand-25); border: 1px solid var(--brand-100); padding: 5px 10px 5px 5px; border-radius: 999px; }
+.bargain-steps b { width: 22px; height: 22px; border-radius: 50%; background: var(--brand-700); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+.pooja-page .card, .talk-page .card { margin-bottom: 14px; }
+.pooja-list { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 8px; }
+.pooja-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; }
+.pooja-list li.off { opacity: 0.5; }
+.pooja-thumb { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.pooja-name { display: flex; flex-direction: column; font-weight: 700; font-size: 0.92rem; min-width: 0; }
+.pooja-name small { font-weight: 500; color: var(--muted); font-size: 0.76rem; }
+.add-product { position: relative; margin-bottom: 14px; }
+.add-product input { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px dashed var(--brand-200); border-radius: 12px; font: inherit; background: var(--brand-25); }
+.add-results { list-style: none; margin: 6px 0 0; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--sh-2); display: grid; gap: 2px; }
+.add-results button { width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 8px; font: inherit; font-weight: 650; cursor: pointer; color: var(--ink); }
+.add-results button:hover { background: var(--brand-50); }
+.extras-title { margin: 10px 0 8px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.extra-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 8px; margin-bottom: 8px; }
+.extra-row input { min-height: 42px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; min-width: 0; }
+.note-field { margin-top: 12px; }
+.send-bar { margin: 8px 0 30px; }
+
+.talk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.talk-head h1 { margin: 0 0 4px; }
+.talk-status { flex: 0 0 auto; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.talk-status.you { background: #fef3c7; color: #92400e; }
+.talk-status.wait { background: #e0e7ff; color: #3730a3; }
+.talk-status.done { background: #dcfce7; color: #166534; }
+.talk-status.off { background: #f1f2f6; color: #667; }
+.talk-list ul { margin: 8px 0; padding-left: 18px; }
+.talk-list summary, .talk-lines summary { cursor: pointer; }
+.talk { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 16px; }
+.bubble { max-width: 82%; padding: 10px 14px; border-radius: 16px; background: #fff; border: 1px solid var(--line-2); box-shadow: var(--sh-1); display: flex; flex-direction: column; gap: 2px; }
+.bubble > span { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+.bubble p { margin: 2px 0 0; font-size: 0.9rem; }
+.bubble.shop { align-self: flex-start; border-bottom-left-radius: 4px; }
+.bubble.customer { align-self: flex-end; background: var(--brand-50); border-color: var(--brand-100); border-bottom-right-radius: 4px; }
+.bubble.final { border: 2px solid #b45309; background: #fffbeb; }
+.bubble-amount { font-size: 1.3rem; }
+.final-tag { font-style: normal; font-weight: 800; color: #92400e; font-size: 0.82rem; }
+.lines-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+.lines-table td { padding: 5px 4px; border-bottom: 1px solid var(--line-2); }
+.lines-table .num { text-align: right; white-space: nowrap; }
+.lines-table tr.total td { font-weight: 800; border-bottom: 0; }
+.talk-actions { display: flex; flex-direction: column; gap: 10px; }
+.price-now { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; }
+.price-now > span { font-weight: 800; color: var(--ink-2); }
+.price-now strong { font-size: 2rem; color: var(--brand-800); }
+.counter-box { border: 1px solid var(--brand-100); background: var(--brand-25); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.wait-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: #eef2ff; color: #3730a3; }
+.done-box p { margin: 0 0 8px; }
+.cancel-link { align-self: center; }
+.price-req-list { margin-bottom: 22px; }
+.pr-row { display: block; padding: 12px 14px; color: var(--ink); text-decoration: none !important; }
+.how-bargain ol { padding-left: 20px; display: grid; gap: 6px; }
+
+/* Pooja page: tap-to-add flowers & fruits, and the customer's own written list */
+.pooja-shelf { margin: 4px 0 12px; border: 1px solid var(--line-2); border-radius: 14px; background: linear-gradient(180deg, #fff8ef, #fff); padding: 10px; }
+.shelf-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; padding: 4px 2px; text-align: left; }
+.shelf-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.shelf-tabs .chip { flex: 0 0 auto; }
+.shelf-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 420px; overflow-y: auto; }
+.shelf-tile { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px; border: 1px solid var(--line-2); border-radius: 12px; background: #fff; font: inherit; cursor: pointer; text-align: left; color: var(--ink); transition: border-color .15s, transform .15s; }
+.shelf-tile:hover:not(:disabled) { border-color: var(--brand-300, #f0a35e); transform: translateY(-1px); }
+.shelf-tile.added { cursor: default; background: #f3fbf4; border-color: #b8e2c0; }
+.shelf-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.shelf-tile .img-fallback { width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; }
+.shelf-name { font-size: 0.86rem; font-weight: 650; line-height: 1.25; flex: 1; }
+.shelf-add { align-self: flex-start; font-size: 0.8rem; font-weight: 750; color: var(--brand-700, #b4400a); background: var(--brand-50, #fff1e6); padding: 3px 9px; border-radius: 999px; }
+.shelf-add.on { color: #1f7a35; background: #dff3e3; }
+.write-list { width: 100%; min-height: 120px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; font: inherit; line-height: 1.5; resize: vertical; background: repeating-linear-gradient(#fff, #fff 23px, #f3e7da 24px); }
+@media (max-width: 560px) { .shelf-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); max-height: 380px; } .shelf-name { font-size: 0.8rem; } }

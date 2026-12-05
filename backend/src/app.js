@@ -7,6 +7,7 @@ import { UPLOAD_ROOT } from './lib/uploads.js';
 import { HttpError } from './lib/errors.js';
 import publicRoutes from './routes/public.js';
 import customerRoutes from './routes/customer.js';
+import priceRequestRoutes from './routes/priceRequests.js';
 import adminAuth from './routes/admin/auth.js';
 import adminOrders from './routes/admin/orders.js';
 import adminCatalog from './routes/admin/catalog.js';
@@ -15,6 +16,7 @@ import adminEnquiries from './routes/admin/enquiries.js';
 import adminReports from './routes/admin/reports.js';
 import adminSettings from './routes/admin/settings.js';
 import adminBanners from './routes/admin/banners.js';
+import adminPriceRequests from './routes/admin/priceRequests.js';
 
 export function createApp() {
   const app = express();
@@ -49,9 +51,10 @@ export function createApp() {
   // ---- Customer-facing API ----
   app.use('/api', publicRoutes);
   app.use('/api', customerRoutes);
+  app.use('/api', priceRequestRoutes);
 
   // ---- Admin API: every route below checks the admin token and role ----
-  for (const r of [adminAuth, adminOrders, adminCatalog, adminDelivery, adminEnquiries, adminReports, adminSettings, adminBanners]) {
+  for (const r of [adminAuth, adminOrders, adminCatalog, adminDelivery, adminEnquiries, adminReports, adminSettings, adminBanners, adminPriceRequests]) {
     app.use('/api/admin', r);
   }
 

@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import { OrdersPage, OrderDetailPage } from './pages/Orders.jsx';
 import { QueuePage } from './pages/Queue.jsx';
 import { BannersPage } from './pages/Banners.jsx';
+import { PriceRequestsPage, PriceRequestDetailPage, PoojaListsPage } from './pages/PriceRequests.jsx';
 import { ProductsPage, ProductEditPage } from './pages/Products.jsx';
 import { CategoriesPage, CollectionsPage } from './pages/Categories.jsx';
 import InventoryPage from './pages/Inventory.jsx';
@@ -25,6 +26,7 @@ const NAV = [
   ['/', '📊', 'Dashboard', 'staff'],
   ['/queue', '🛵', 'Delivery queue', 'staff'],
   ['/orders', '📦', 'Orders', 'staff'],
+  ['/price-requests', '🪔', 'Price requests', 'staff'],
   ['/inventory', '📅', 'Stock by date', 'staff'],
   ['/products', '🌸', 'Products', 'manager'],
   ['/categories', '🗂️', 'Categories', 'manager'],
@@ -97,7 +99,7 @@ function AlertBanner() {
 function Layout() {
   const { pathname } = useLocation();
   const { admin, logout, can, toast } = useAdmin();
-  const { connected, pending, soundOn, toggleSound } = useAlerts();
+  const { connected, pending, priceTurn, soundOn, toggleSound } = useAlerts();
   const [open, setOpen] = useState(false);
   return (
     <div className="shell">
@@ -108,6 +110,7 @@ function Layout() {
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}>
               <span aria-hidden="true">{icon}</span> {label}
               {(to === '/orders' || to === '/queue') && pending.length > 0 && <b className="nav-count">{pending.length}</b>}
+              {to === '/price-requests' && priceTurn > 0 && <b className="nav-count">{priceTurn}</b>}
             </NavLink>
           ))}
         </nav>
@@ -132,6 +135,8 @@ function Layout() {
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:id" element={<OrderDetailPage />} />
             <Route path="/inventory" element={<InventoryPage />} />
+            <Route path="/price-requests" element={<PriceRequestsPage />} />
+            <Route path="/price-requests/:id" element={<PriceRequestDetailPage />} />
             {can('manager') && <>
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/products/new" element={<ProductEditPage />} />
@@ -139,6 +144,7 @@ function Layout() {
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/collections" element={<CollectionsPage />} />
               <Route path="/banners" element={<BannersPage />} />
+              <Route path="/pooja-lists" element={<PoojaListsPage />} />
               <Route path="/delivery" element={<DeliveryPage />} />
               <Route path="/enquiries" element={<EnquiriesPage />} />
               <Route path="/enquiries/:id" element={<EnquiryDetailPage />} />

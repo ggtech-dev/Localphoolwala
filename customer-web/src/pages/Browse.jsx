@@ -4,6 +4,7 @@ import { useApp } from '../store.jsx';
 import { useFetch, ProductGrid, Spinner, ErrorBox, Empty, Steps, CatIcon } from '../components.jsx';
 import { Icon } from '../icons.jsx';
 import { addDays, dayLabel } from '../format.js';
+import { PoojaCards } from './PoojaPrice.jsx';
 
 const BUDGETS = [
   { label: 'Under ₹300', max: 299 },
@@ -127,6 +128,7 @@ export function CategoryPage() {
         {cat.data?.description && <p className="muted">{cat.data.description}</p>}
       </div>
       {gift && <div className="alert alert-info">🎁 Pick a bouquet — at checkout choose <strong>Send as a gift</strong> to add the recipient, a message card (English or Telugu) and hide the price.</div>}
+      <PoojaCards categorySlug={slug} heading="🪔 Big pooja? Get your price" />
       <Steps current={2} />
       {today && <Filters department="flowers" state={state} setState={setState} today={today} />}
       {tags.length > 1 && (
