@@ -1207,3 +1207,23 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
 @keyframes offer-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .offer-track { animation: none; } .offer-strip { text-align: center; } }
 .offer-note { margin: 4px 0 0; padding: 6px 10px; border-radius: 10px; background: #ecfdf3; color: var(--green-700); font-weight: 600; }
+
+/* ---------- Card rows: whole cards on computers, arrows to page through ---------- */
+.scroller-wrap { position: relative; }
+.scroller-btn { display: none; }
+.scroller .product-card:hover { transform: none; } /* lifting inside a scrolling row gets its top clipped */
+@media (min-width: 900px) {
+  .scroller { gap: 14px; scroll-padding-inline: 2px; }
+  .scroller-item { flex-basis: calc((100% - 3 * 14px) / 4); }
+  .scroller-btn {
+    display: flex; align-items: center; justify-content: center; position: absolute; top: calc(50% - 30px); z-index: 3;
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: #fff; color: var(--brand-800);
+    box-shadow: 0 6px 18px -6px rgba(60, 20, 10, .35); cursor: pointer; transition: transform .15s ease;
+  }
+  .scroller-btn:hover { transform: scale(1.08); }
+  .scroller-btn:focus-visible { outline: 3px solid var(--gold-500); outline-offset: 2px; }
+  .scroller-btn.prev { left: -18px; }
+  .scroller-btn.prev svg { transform: rotate(180deg); }
+  .scroller-btn.next { right: -18px; }
+}
+@media (min-width: 1200px) { .scroller-item { flex-basis: calc((100% - 4 * 14px) / 5); } }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { useFetch, Spinner, Steps, ProductCard, CatIcon } from '../components.jsx';
+import { useFetch, Spinner, Steps, ProductCard, CatIcon, Scroller } from '../components.jsx';
 import { Icon } from '../icons.jsx';
 import { inr, unitName } from '../format.js';
 
@@ -72,9 +72,9 @@ export default function Home() {
                 {c.description && <p className="muted">{c.description}</p>}
               </div>
             </div>
-            <div className="scroller">
+            <Scroller>
               {c.products.map((p) => <div className="scroller-item" key={p.id}><ProductCard p={p} /></div>)}
-            </div>
+            </Scroller>
           </section>
         ))}
 
@@ -132,9 +132,9 @@ function CategoryRow({ cat, slug }) {
         <Link to={`/flowers/${slug}`} className="link link-arrow">{t('see_all')} <Icon name="chevron" size={16} /></Link>
       </div>
       {list.loading ? <Spinner /> : (
-        <div className="scroller">
+        <Scroller>
           {products.map((p) => <div className="scroller-item" key={p.id}><ProductCard p={p} /></div>)}
-        </div>
+        </Scroller>
       )}
     </section>
   );

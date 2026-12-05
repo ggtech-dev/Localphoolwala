@@ -287,6 +287,38 @@ export function ProductGrid({ products, empty }) {
 // ---------------------------------------------------------------------------
 // Header with Flowers | Fruits tabs, search, language, notifications, cart
 // ---------------------------------------------------------------------------
+/** A row of cards that scrolls sideways. Computers: whole cards only, with ‹ › buttons that move one page.
+ *  Phones: swipe (the next card peeks in as a hint). */
+export function Scroller({ children }) {
+  const ref = useRef(null);
+  const [edge, setEdge] = useState({ start: true, end: true });
+  const update = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setEdge({ start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 });
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    return () => { el.removeEventListener('scroll', update); ro?.disconnect(); };
+  }, [update]);
+  const move = (dir) => {
+    const el = ref.current;
+    if (el) el.scrollBy({ left: dir * (el.clientWidth + 14), behavior: 'smooth' });
+  };
+  return (
+    <div className="scroller-wrap">
+      <div className="scroller" ref={ref}>{children}</div>
+      {!edge.start && <button type="button" className="scroller-btn prev" aria-label="Previous" onClick={() => move(-1)}><Icon name="chevron" size={22} /></button>}
+      {!edge.end && <button type="button" className="scroller-btn next" aria-label="More" onClick={() => move(1)}><Icon name="chevron" size={22} /></button>}
+    </div>
+  );
+}
+
 /** Scrolling offer strip at the very top: free delivery on the first order (once per mobile number). */
 function OfferStrip() {
   const { config, customer, t } = useApp();
