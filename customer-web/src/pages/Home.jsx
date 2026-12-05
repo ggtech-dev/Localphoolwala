@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { useFetch, ProductGrid, Spinner, Steps, ProductCard, useReorder, CatIcon } from '../components.jsx';
+import { useFetch, Spinner, Steps, ProductCard, useReorder, CatIcon } from '../components.jsx';
 import { Icon } from '../icons.jsx';
 import { inr, fmtDate, STATUS_TEXT, unitName } from '../format.js';
+
+// Main categories shown as product rows on the home page, in this order
+const HOME_ROWS = ['loose-flowers', 'garlands', 'pooja-leaves', 'daily-pooja', 'bouquets'];
 
 export default function Home() {
   const { t, nameOf, fruitsEnabled, customer, config } = useApp();
   const cats = useFetch('/categories?department=flowers');
   // Payment text follows Admin → Settings (UPI on/off)
   const upiOn = (config?.payment_methods || []).some((m) => m.code === 'upi');
-  const featured = useFetch('/products?department=flowers&featured=1&limit=8');
   const showcase = useFetch('/products?department=flowers&limit=30');
   const collections = useFetch('/collections');
   const fruitPeek = useFetch(fruitsEnabled ? '/products?department=fruits&limit=6' : null);
@@ -55,27 +57,11 @@ export default function Home() {
           )}
         </section>
 
-        <section className="how card pad">
-          <h2 className="h3">{t('how_it_works')}</h2>
-          <Steps current={1} />
-        </section>
-
         {customer && <ReorderStrip />}
 
-        {fruitsEnabled && (
-          <Link to="/fruits" className="banner banner-fruits">
-            <span className="banner-media" aria-hidden="true">
-              {fruitImages.length
-                ? fruitImages.map((p) => <img key={p.id} src={p.image_url} alt="" />)
-                : <span className="banner-icon"><Icon name="fruit" size={28} /></span>}
-            </span>
-            <span className="banner-text">
-              <strong>{t('fruits_now')}</strong>
-              <span>{t('fruits_now_sub')}</span>
-            </span>
-            <span className="banner-cta"><Icon name="arrow" size={20} /></span>
-          </Link>
-        )}
+        {/* Everyday flowers first: one row per main category (names, pictures, prices from Admin) */}
+        {HOME_ROWS.map((slug) => <CategoryRow key={slug} cat={(cats.data || []).find((c) => c.slug === slug)} slug={slug} />)}
+
 
         {(collections.data || []).filter((c) => c.products.length).map((c) => (
           <section className="section" key={c.id}>
@@ -92,12 +78,24 @@ export default function Home() {
           </section>
         ))}
 
-        <section className="section">
-          <div className="section-head">
-            <h2 className="section-title">{t('featured')}</h2>
-            <Link to="/flowers" className="link link-arrow">{t('see_all')} <Icon name="chevron" size={16} /></Link>
-          </div>
-          {featured.loading ? <Spinner /> : <ProductGrid products={featured.data?.products} />}
+        {fruitsEnabled && (
+          <Link to="/fruits" className="banner banner-fruits">
+            <span className="banner-media" aria-hidden="true">
+              {fruitImages.length
+                ? fruitImages.map((p) => <img key={p.id} src={p.image_url} alt="" />)
+                : <span className="banner-icon"><Icon name="fruit" size={28} /></span>}
+            </span>
+            <span className="banner-text">
+              <strong>{t('fruits_now')}</strong>
+              <span>{t('fruits_now_sub')}</span>
+            </span>
+            <span className="banner-cta"><Icon name="arrow" size={20} /></span>
+          </Link>
+        )}
+
+        <section className="how card pad">
+          <h2 className="h3">{t('how_it_works')}</h2>
+          <Steps current={1} />
         </section>
 
         <Link to="/event-planner" className="banner banner-event">
@@ -117,6 +115,28 @@ export default function Home() {
         </section>
       </div>
     </div>
+  );
+}
+
+function CategoryRow({ cat, slug }) {
+  const { t, nameOf } = useApp();
+  const list = useFetch(`/products?department=flowers&category=${slug}&limit=12`);
+  const products = list.data?.products || [];
+  if (!cat || (!list.loading && !products.length)) return null;
+  return (
+    <section className="section home-row">
+      <div className="section-head">
+        <h2 className="section-title">
+          <span className="row-icon" aria-hidden="true"><CatIcon c={cat} size={30} /></span> {nameOf(cat)}
+        </h2>
+        <Link to={`/flowers/${slug}`} className="link link-arrow">{t('see_all')} <Icon name="chevron" size={16} /></Link>
+      </div>
+      {list.loading ? <Spinner /> : (
+        <div className="scroller">
+          {products.map((p) => <div className="scroller-item" key={p.id}><ProductCard p={p} /></div>)}
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -941,3 +941,12 @@ body:has(.install-banner) .contact-fab { bottom: calc(var(--nav-h) + var(--safe-
   .purpose-icon.has-img .cat-img { width: 66px; height: 66px; }
   .purpose-tile { min-height: 150px; }
 }
+
+/* Home: one product row per main category */
+.home-row .section-title { gap: 10px; }
+.row-icon { display: inline-flex; width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center; background: #fff7ed; box-shadow: 0 0 0 2px var(--brand-100); flex: none; }
+.row-icon .cat-img { width: 30px; height: 30px; }
+/* Keep absolutely positioned bits of a card (e.g. the screen-reader "sold out" text) inside the card,
+   so a sideways product row never widens the page */
+.scroller, .product-card { position: relative; }
+.home-row .section-title::before { display: none; }
