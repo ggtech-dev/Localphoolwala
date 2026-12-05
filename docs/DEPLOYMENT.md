@@ -21,7 +21,7 @@ Browser ──HTTPS──> nginx ─┬─ localpoolwala.in        → customer-
 | File | Contents |
 |---|---|
 | `LocalPoolwala_source.zip` | This repository (code, migrations, docs) |
-| `database/localpoolwala.sql` | Full database: products, prices, categories, festival collection, delivery areas and slots, settings, admin user. No customer or order data. |
+| `database/localpoolwala.sql` | Full database: products, prices, categories, festival collection, delivery areas and slots, settings. No admin logins, customers or orders — create the owner's login after restoring (§4). |
 | `uploads.zip` | `backend/uploads/` — all product photos and category icons (not in git) |
 
 **Do not run `npm run seed` in production.** The live catalogue (photos, Telugu names, prices) comes from the database dump, not from the seed script.
@@ -96,14 +96,14 @@ HTTPS is required: the installable app (PWA) and the service worker only work ov
 
 ## 4. First login and hand-over to the owner
 
-The database contains one admin: **admin@flowers.local** with the developer's test password.
-Create the owner's own account, then deactivate or change the test one:
+The handover database has **no admin logins** (the developer's test account is not included). Create the owner's account on the server:
 
 ```bash
 npm --prefix backend run create-admin -- owner@email.com "Owner Name" owner "Strong-Password-123"
 ```
 
-Then sign in to the admin portal as the owner → Settings → **Admin users** → deactivate `admin@flowers.local`.
+The owner signs in to the admin portal with that email and password, changes the password (Settings → Change password) and adds staff logins under Settings → **Admin users**.
+Running the same command again with the same email resets that password, if it is ever forgotten.
 
 ## 5. Updating the site later
 

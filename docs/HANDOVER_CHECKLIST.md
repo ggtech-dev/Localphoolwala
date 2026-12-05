@@ -32,7 +32,7 @@
 ## Go-live steps
 
 1. Server ready, database restored, photos copied, site on HTTPS (Deployment guide).
-2. Owner admin account created; test account `admin@flowers.local` deactivated.
+2. Owner admin account created with `create-admin` (Deployment §4) — the database has no admin logins until then.
 3. Owner checks prices, delivery areas, hours (items 5–7 above).
 4. Place one real test order from a phone → accept it in the admin portal → mark Delivered → cancel/clean up as needed.
 5. Install the shop app on the owner's phone and the admin portal on the shop computer.
