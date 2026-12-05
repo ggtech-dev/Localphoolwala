@@ -79,6 +79,30 @@ router.get('/orders', guard, async (req, res) => {
   res.json({ page, total: rows[0]?.total_count || 0, orders: rows.map(({ total_count, ...r }) => r) });
 });
 
+/**
+ * Delivery queue: every open order (new → out for delivery), soonest due first,
+ * with items, address and money to collect — one screen for the person who prepares and delivers.
+ */
+router.get('/queue', guard, async (_req, res) => {
+  const { rows } = await query(
+    `SELECT o.id, o.order_number, o.status, o.delivery_type, o.delivery_date, o.slot_label, o.window_start, o.window_end,
+            o.total, o.payment_method, o.payment_status, o.address, o.customer_note, o.substitution_preference,
+            o.acknowledged_at, o.created_at,
+            c.name AS customer_name, c.phone AS customer_phone,
+            (SELECT paid FROM fn_order_payments(o.id)) AS paid,
+            (SELECT to_jsonb(g) FROM order_gifts g WHERE g.order_id = o.id) AS gift,
+            COALESCE((SELECT json_agg(json_build_object(
+                        'name', CASE WHEN oi.substitution->>'status' = 'approved' THEN oi.substitution->>'name' ELSE oi.product_name END, 'quantity', oi.quantity, 'unit', oi.unit,
+                        'options', oi.options) ORDER BY oi.id)
+                        FROM order_items oi WHERE oi.order_id = o.id), '[]') AS items
+       FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
+      WHERE o.status = ANY($1)
+      ORDER BY COALESCE(o.window_start, o.created_at), o.created_at`,
+    [OPEN_STATUSES],
+  );
+  res.json({ today: todayIST(), orders: rows });
+});
+
 router.get('/orders/:id', guard, async (req, res) => {
   const order = await loadOrder({ query }, Number(req.params.id));
   if (!order) throw notFound('Order not found');

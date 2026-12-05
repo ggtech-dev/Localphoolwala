@@ -1,11 +1,12 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Routes, Route, NavLink, Navigate, Link, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, NavLink, Navigate, Link, useNavigate, useLocation } from 'react-router-dom';
 import { api } from './api.js';
 import { AdminProvider, AlertProvider, useAdmin, useAlerts, Loading, ErrorBoundary } from './core.jsx';
 import { inr, fmtTime, fmtDate } from './format.js';
 import Dashboard from './pages/Dashboard.jsx';
 import { OrdersPage, OrderDetailPage } from './pages/Orders.jsx';
+import { QueuePage } from './pages/Queue.jsx';
 import { ProductsPage, ProductEditPage } from './pages/Products.jsx';
 import { CategoriesPage, CollectionsPage } from './pages/Categories.jsx';
 import InventoryPage from './pages/Inventory.jsx';
@@ -15,8 +16,13 @@ import ReportsPage from './pages/Reports.jsx';
 import { SettingsPage, CustomersPage } from './pages/Settings.jsx';
 import './styles.css';
 
+const SHOP_URL = window.location.hostname.startsWith('admin.')
+  ? `${window.location.protocol}//${window.location.hostname.slice(6)}`
+  : 'http://localhost:5180';
+
 const NAV = [
   ['/', '📊', 'Dashboard', 'staff'],
+  ['/queue', '🛵', 'Delivery queue', 'staff'],
   ['/orders', '📦', 'Orders', 'staff'],
   ['/inventory', '📅', 'Stock by date', 'staff'],
   ['/products', '🌸', 'Products', 'manager'],
@@ -87,6 +93,7 @@ function AlertBanner() {
 }
 
 function Layout() {
+  const { pathname } = useLocation();
   const { admin, logout, can, toast } = useAdmin();
   const { connected, pending, soundOn, toggleSound } = useAlerts();
   const [open, setOpen] = useState(false);
@@ -98,7 +105,7 @@ function Layout() {
           {NAV.filter(([, , , role]) => can(role)).map(([to, icon, label]) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setOpen(false)}>
               <span aria-hidden="true">{icon}</span> {label}
-              {to === '/orders' && pending.length > 0 && <b className="nav-count">{pending.length}</b>}
+              {(to === '/orders' || to === '/queue') && pending.length > 0 && <b className="nav-count">{pending.length}</b>}
             </NavLink>
           ))}
         </nav>
@@ -113,12 +120,13 @@ function Layout() {
           <button className="icon-btn menu-btn" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
           <span className={`live ${connected ? 'on' : ''}`} title={connected ? 'Live alerts connected' : 'Reconnecting…'}>{connected ? '● Live' : '○ Offline'}</span>
           <button className="btn btn-sm btn-ghost" onClick={toggleSound} title="New-order sound">{soundOn ? '🔔' : '🔕'}</button>
-          <a className="btn btn-sm btn-ghost" href="http://localhost:5180" target="_blank" rel="noreferrer">View shop ↗</a>
+          <a className="btn btn-sm btn-ghost" href={SHOP_URL} target="_blank" rel="noreferrer">View shop ↗</a>
         </header>
-        <AlertBanner />
+        {pathname !== "/queue" && <AlertBanner />}
         <div className="content">
           <Routes>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/queue" element={<QueuePage />} />
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:id" element={<OrderDetailPage />} />
             <Route path="/inventory" element={<InventoryPage />} />

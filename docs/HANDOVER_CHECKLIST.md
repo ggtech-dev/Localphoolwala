@@ -11,6 +11,7 @@
 - [x] Order flow: Order placed → Order received → Order preparing → Out for delivery → Delivered, shown live to the customer
 - [x] Floating WhatsApp and call buttons (+91 86886 87412)
 - [x] Customer can share exact GPS location at checkout; admin order page has **Navigate** (Google Maps directions), **Open map** and **Send to delivery person** (WhatsApp)
+- [x] **Delivery queue** for the owner who also delivers: all open orders soonest-first on the phone, one-tap next step, Call / Navigate / WhatsApp, multi-stop route, "Delivered + cash received" in one tap
 - [x] Siddipet delivery areas: Siddipet Town, Gajwel, Dubbak, Husnabad
 - [x] Payment: Cash on delivery (UPI ready, switched off)
 - [x] Automated checks: 32 API checks; full browser test customer → admin → live tracking

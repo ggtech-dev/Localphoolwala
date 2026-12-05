@@ -42,6 +42,29 @@ Call or WhatsApp the customer straight from the order page if something is not a
 
 ---
 
+### Delivery queue — when you prepare and deliver yourself
+
+Open **🛵 Delivery queue** (top of the menu) on your phone. It shows every open order in one list, **soonest delivery first**, grouped by day (Today, Tomorrow …). New orders appear by themselves with a sound.
+
+Each order card shows the delivery time, the customer's name, address and landmark (**GPS pin ✓** when they shared their location), the items and weights, any note or gift card message, and how much cash to collect.
+
+Work through the list with the one big button on each card:
+
+| Button | What happens |
+|---|---|
+| ✓ **Accept order** | Customer sees "Order Received" |
+| 🌸 **Start preparing** | Customer sees "Order Preparing" |
+| 🛵 **Out for delivery** | Customer sees "Out for Delivery" |
+| ✅ **Delivered + ₹X cash received** | Order is marked Delivered **and** the cash payment is recorded — one tap at the door |
+
+Also on every card: **📞 Call**, **🧭 Navigate** (Google Maps directions to the door), **💬 WhatsApp** and **Details** (to reject, cancel or substitute items).
+
+- The tabs at the top filter the list: **New**, **To prepare**, **On the way**.
+- **🗺️ Route for N on the way** opens Google Maps with all the orders you are carrying as stops, in queue order.
+- A card with a red **Late** label is past its delivery time.
+
+---
+
 ## 2. Prices, photos and product details — **Products**
 
 - **Quick price change:** in the product list, click the price.

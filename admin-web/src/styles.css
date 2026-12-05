@@ -265,3 +265,42 @@ button { cursor: pointer; }
 .map-links.pinned { border-color: #16a34a; background: #f0fdf4; }
 .map-links p { margin: 0 0 8px; }
 .map-links .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Delivery queue (one person prepares and delivers) ---------- */
+.queue-page { max-width: 860px; }
+.queue-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+.queue-tab { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); }
+.queue-tab b { display: inline-block; min-width: 22px; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: #f1f2f6; font-size: 0.8rem; }
+.queue-tab.on { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+.queue-tab.on b { background: rgba(255, 255, 255, 0.25); }
+.queue-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.queue-day { font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted, #667); margin-top: 6px; }
+.queue-card { background: #fff; border: 1px solid var(--line); border-left: 6px solid #9aa3b5; border-radius: 14px; padding: 14px 16px; box-shadow: 0 2px 8px -4px rgba(20, 20, 40, 0.15); }
+.queue-card.status-placed { border-left-color: #e0a100; background: #fffcf2; }
+.queue-card.status-accepted, .queue-card.status-preparing { border-left-color: var(--brand-2); }
+.queue-card.status-out_for_delivery { border-left-color: #1f8a4c; }
+.queue-card.late { box-shadow: 0 0 0 2px #e5484d inset, 0 2px 8px -4px rgba(20, 20, 40, 0.15); }
+.queue-top { display: flex; align-items: center; gap: 10px; }
+.queue-num { flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.queue-when { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 1.02rem; }
+.queue-late { background: #e5484d; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.queue-body { display: grid; grid-template-columns: 1fr; gap: 8px 20px; margin-top: 10px; }
+.queue-who > strong { font-size: 1.05rem; }
+.queue-addr { line-height: 1.45; margin-top: 2px; }
+.queue-pin { color: #1f8a4c; font-weight: 700; font-size: 0.85rem; }
+.queue-gift { color: var(--brand-2); font-weight: 700; font-size: 0.85rem; }
+.queue-items { margin: 0; padding: 8px 12px; background: #f7f8fb; border-radius: 10px; list-style: none; display: grid; gap: 3px; }
+.queue-note { margin: 8px 0 0; padding: 6px 10px; background: #fff8e1; border-radius: 8px; font-size: 0.9rem; }
+.queue-money { margin-top: 10px; font-size: 1rem; }
+.queue-collect { color: #8a5300; }
+.queue-collect strong { font-size: 1.15rem; }
+.queue-paid { color: #1f8a4c; font-weight: 700; }
+.queue-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.queue-actions .queue-next { margin-left: auto; font-size: 1rem; padding: 10px 18px; }
+.queue-empty { text-align: center; }
+.queue-empty-icon { font-size: 2.4rem; margin: 0; }
+@media (min-width: 720px) { .queue-body { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) {
+  .queue-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .queue-actions .queue-next { flex: 1 1 100%; margin-left: 0; order: -1; }
+}
