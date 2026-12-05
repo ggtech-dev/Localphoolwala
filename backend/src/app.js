@@ -14,6 +14,7 @@ import adminDelivery from './routes/admin/delivery.js';
 import adminEnquiries from './routes/admin/enquiries.js';
 import adminReports from './routes/admin/reports.js';
 import adminSettings from './routes/admin/settings.js';
+import adminBanners from './routes/admin/banners.js';
 
 export function createApp() {
   const app = express();
@@ -50,7 +51,7 @@ export function createApp() {
   app.use('/api', customerRoutes);
 
   // ---- Admin API: every route below checks the admin token and role ----
-  for (const r of [adminAuth, adminOrders, adminCatalog, adminDelivery, adminEnquiries, adminReports, adminSettings]) {
+  for (const r of [adminAuth, adminOrders, adminCatalog, adminDelivery, adminEnquiries, adminReports, adminSettings, adminBanners]) {
     app.use('/api/admin', r);
   }
 

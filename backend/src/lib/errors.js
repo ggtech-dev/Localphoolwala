@@ -21,7 +21,7 @@ export function parse(schema, data) {
       if (!fields[key]) fields[key] = issue.message;
     }
     const first = Object.entries(fields)[0];
-    throw badRequest(first ? `${first[0]}: ${first[1]}` : 'Invalid input', { fields });
+    throw badRequest(first ? (first[0] === '_' ? first[1] : `${first[0]}: ${first[1]}`) : 'Invalid input', { fields });
   }
   return result.data;
 }

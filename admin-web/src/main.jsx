@@ -7,6 +7,7 @@ import { inr, fmtTime, fmtDate } from './format.js';
 import Dashboard from './pages/Dashboard.jsx';
 import { OrdersPage, OrderDetailPage } from './pages/Orders.jsx';
 import { QueuePage } from './pages/Queue.jsx';
+import { BannersPage } from './pages/Banners.jsx';
 import { ProductsPage, ProductEditPage } from './pages/Products.jsx';
 import { CategoriesPage, CollectionsPage } from './pages/Categories.jsx';
 import InventoryPage from './pages/Inventory.jsx';
@@ -28,6 +29,7 @@ const NAV = [
   ['/products', '🌸', 'Products', 'manager'],
   ['/categories', '🗂️', 'Categories', 'manager'],
   ['/collections', '🪔', 'Festival collections', 'manager'],
+  ['/banners', '🎉', 'Home banners', 'manager'],
   ['/delivery', '🚚', 'Delivery & slots', 'manager'],
   ['/enquiries', '📋', 'Event enquiries', 'manager'],
   ['/reports', '📈', 'Reports', 'manager'],
@@ -136,6 +138,7 @@ function Layout() {
               <Route path="/products/:id" element={<ProductEditPage />} />
               <Route path="/categories" element={<CategoriesPage />} />
               <Route path="/collections" element={<CollectionsPage />} />
+              <Route path="/banners" element={<BannersPage />} />
               <Route path="/delivery" element={<DeliveryPage />} />
               <Route path="/enquiries" element={<EnquiriesPage />} />
               <Route path="/enquiries/:id" element={<EnquiryDetailPage />} />

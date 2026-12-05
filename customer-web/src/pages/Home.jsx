@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { useFetch, Spinner, Steps, ProductCard, useReorder, CatIcon } from '../components.jsx';
+import { useFetch, Spinner, Steps, ProductCard, CatIcon } from '../components.jsx';
 import { Icon } from '../icons.jsx';
-import { inr, fmtDate, STATUS_TEXT, unitName } from '../format.js';
+import { inr, unitName } from '../format.js';
 
 // Main categories shown as product rows on the home page, in this order
-const HOME_ROWS = ['loose-flowers', 'garlands', 'pooja-leaves', 'daily-pooja', 'bouquets'];
+const HOME_ROWS = ['loose-flowers', 'garlands', 'pooja-leaves', 'daily-pooja', 'bouquets', 'god-seasonal-flowers'];
 
 export default function Home() {
-  const { t, nameOf, fruitsEnabled, customer, config } = useApp();
+  const { t, nameOf, fruitsEnabled, config } = useApp();
   const cats = useFetch('/categories?department=flowers');
   // Payment text follows Admin → Settings (UPI on/off)
   const upiOn = (config?.payment_methods || []).some((m) => m.code === 'upi');
@@ -57,7 +57,7 @@ export default function Home() {
           )}
         </section>
 
-        {customer && <ReorderStrip />}
+        <PromoCarousel />
 
         {/* Everyday flowers first: one row per main category (names, pictures, prices from Admin) */}
         {HOME_ROWS.map((slug) => <CategoryRow key={slug} cat={(cats.data || []).find((c) => c.slug === slug)} slug={slug} />)}
@@ -140,27 +140,61 @@ function CategoryRow({ cat, slug }) {
   );
 }
 
-function ReorderStrip() {
-  const { t } = useApp();
-  const orders = useFetch('/me/orders');
-  const { reorder, busy } = useReorder();
-  const recent = (orders.data || []).filter((o) => !['cancelled', 'rejected'].includes(o.status)).slice(0, 3);
-  if (!recent.length) return null;
+/** Advertisement banners from Admin → Home banners: swipe on phones, changes by itself every 6 seconds. */
+function PromoCarousel() {
+  const { lang } = useApp();
+  const banners = useFetch('/home-banners');
+  const list = banners.data || [];
+  const track = useRef(null);
+  const [idx, setIdx] = useState(0);
+  const paused = useRef(false);
 
+  const go = (i) => {
+    const el = track.current;
+    if (!el || !list.length) return;
+    const n = (i + list.length) % list.length;
+    el.scrollTo({ left: n * el.clientWidth, behavior: 'smooth' });
+  };
+  // Follow the customer's swipe
+  const onScroll = () => {
+    const el = track.current;
+    if (el) setIdx(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+  };
+  useEffect(() => {
+    if (list.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => { if (!paused.current && !document.hidden) go(idx + 1); }, 6000);
+    return () => clearInterval(timer);
+  }, [list.length, idx]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!list.length) return null;
+  const te = lang === 'te';
   return (
-    <section className="section">
-      <h2 className="section-title"><Icon name="repeat" size={20} /> {t('reorder_title')}</h2>
-      <div className="reorder-list">
-        {recent.map((o) => (
-          <div key={o.id} className="card reorder-card">
-            <div>
-              <strong>{o.items?.slice(0, 2).map((i) => i.name).join(', ')}{o.items?.length > 2 ? ` +${o.items.length - 2}` : ''}</strong>
-              <p className="muted small">{fmtDate(o.created_at)} · {inr(o.total)} · {STATUS_TEXT[o.status]}</p>
+    <section className="promo" aria-roledescription="carousel" aria-label="Offers"
+      onMouseEnter={() => { paused.current = true; }} onMouseLeave={() => { paused.current = false; }}
+      onTouchStart={() => { paused.current = true; }} onTouchEnd={() => { setTimeout(() => { paused.current = false; }, 4000); }}>
+      <div className="promo-track" ref={track} onScroll={onScroll}>
+        {list.map((b, i) => (
+          <Link key={b.id} to={b.link_url} className={`promo-slide promo-${b.theme}`} aria-roledescription="slide" aria-label={`${i + 1} of ${list.length}: ${b.title}`}>
+            <div className="promo-text">
+              <span className="promo-eyebrow">🪔 {te ? 'సీజన్ ప్రత్యేకం' : 'Season special'}</span>
+              <h2 className="promo-title" lang={te && b.title_te ? 'te' : undefined}>{te && b.title_te ? b.title_te : b.title}</h2>
+              {!te && b.title_te && <p className="promo-title-te" lang="te">{b.title_te}</p>}
+              {(te ? b.subtitle_te || b.subtitle : b.subtitle) && <p className="promo-sub">{te ? b.subtitle_te || b.subtitle : b.subtitle}</p>}
+              <span className="promo-cta">{b.cta_label} <Icon name="arrow" size={18} /></span>
             </div>
-            <button className="btn btn-primary btn-sm" onClick={() => reorder(o.id)} disabled={busy === o.id}>{busy === o.id ? '…' : t('reorder')}</button>
-          </div>
+            {b.images.length > 0 && (
+              <div className={`promo-photos n${Math.min(b.images.length, 4)}`} aria-hidden="true">
+                {b.images.slice(0, 4).map((src, k) => <img key={src} src={src} alt="" loading={i === 0 && k === 0 ? 'eager' : 'lazy'} />)}
+              </div>
+            )}
+          </Link>
         ))}
       </div>
+      {list.length > 1 && (
+        <div className="promo-dots">
+          {list.map((b, i) => <button key={b.id} type="button" className={i === idx ? 'on' : ''} aria-label={`Show banner ${i + 1}`} onClick={() => go(i)} />)}
+        </div>
+      )}
     </section>
   );
 }

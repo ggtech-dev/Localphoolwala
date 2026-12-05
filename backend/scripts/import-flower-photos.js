@@ -9,6 +9,7 @@
 //   bouquets  → Poola jada, vehicle / tribute garlands, wreath, daily & temple pooja packs, bouquets
 //   wedding   → Wedding stage / car / house-warming decoration, pula muggu, more bouquets, flower basket
 //   more      → photos for the remaining sample products (docs/missing_photos.csv)
+//   ayyappa   → God's seasonal flowers: Ayyappa Mandala season garlands & loose flowers (+ category icon and home banner)
 // Add the next set to SETS below with the same shape.
 // SAFE TO RE-RUN: never overwrites prices or names an admin changed; each photo is linked once.
 import { pool } from '../src/db.js';
@@ -128,8 +129,34 @@ const MORE = {
   swagatha_dandalu: { slug: 'welcome-rose-garlands-10' },
 };
 
+// God's seasonal flowers — Lord Ayyappa Mandala season (folder has garlands/ and loose_flowers/ subfolders).
+// Most are products the shop already sells: the new photo goes into their gallery and they join the category.
+const GOD_SEASONAL = 'god-seasonal-flowers';
+const AYYAPPA = {
+  // garlands/
+  tulasi_mala: { slug: 'tulsi-mala', extra: true, cat: GOD_SEASONAL },
+  malle_poola_danda: { slug: 'jasmine-malle-string', extra: true, cat: GOD_SEASONAL },
+  chamanthi_danda: { slug: 'chamanthi-garland', extra: true, cat: GOD_SEASONAL },
+  banthi_poola_danda: { slug: 'marigold-garland', extra: true, cat: GOD_SEASONAL },
+  gulabi_danda: { slug: 'rose-garland-temple', extra: true, cat: GOD_SEASONAL },
+  pedda_banthi_danda: { slug: 'marigold-garland-big', extra: true, cat: GOD_SEASONAL },
+  tamara_poola_danda: { slug: 'lotus-garland', name: 'Lotus Garland', name_te: 'తామర పూల దండ', short: 'For Ayyappa Swamy, Lakshmi Devi and temple pooja', unit: 'garland', unit_label: 'approx. 3 ft', price: 350, stock: 5, lead: 12, cats: [GOD_SEASONAL, 'garlands', 'temple-offerings'], tags: ['pooja', 'festival'], colors: ['pink'] },
+  mishrama_poola_danda: { slug: 'mixed-flower-garland', name: 'Mixed Flower Garland', name_te: 'మిశ్రమ పూల దండ', short: 'Marigold, chamanthi, rose and jasmine', unit: 'garland', unit_label: 'approx. 3 ft', price: 180, stock: 15, cats: [GOD_SEASONAL, 'garlands', 'daily-pooja'], tags: ['pooja', 'festival'], colors: ['mixed'] },
+  // loose_flowers/
+  malle_poolu: { slug: 'loose-jasmine-buds', extra: true, cat: GOD_SEASONAL },
+  tamara_poolu: { slug: 'lotus-tamara', extra: true, cat: GOD_SEASONAL },
+  chamanthi_poolu: { slug: 'chrysanthemum-chamanthi-loose', extra: true, cat: GOD_SEASONAL },
+  ganneru_poolu: { slug: 'ganneru-oleander', extra: true, cat: GOD_SEASONAL },
+  banthi_poolu: { slug: 'marigold-banti-loose', extra: true, cat: GOD_SEASONAL },
+  mandara_poolu: { slug: 'mandara-hibiscus', extra: true, cat: GOD_SEASONAL },
+  gulabi_poolu: { slug: 'loose-desi-roses', extra: true, cat: GOD_SEASONAL },
+};
+
 // New "What do you need flowers for?" tiles a set brings with it (created once, never overwritten)
 const CATEGORIES = {
+  ayyappa: [
+    { slug: GOD_SEASONAL, name: "God's Seasonal Flowers", name_te: 'దేవుడి సీజన్ పూలు', icon: '🪔', sort_order: -1, description: 'Flowers and garlands for the deeksha seasons — Ayyappa Swamy Mandala pooja (November–January): tulasi mala, jasmine, marigold, lotus and temple garlands.' },
+  ],
   garlands: [
     { slug: 'garlands', name: 'Dandalu (Garlands)', name_te: 'దండలు', icon: '🌼', sort_order: -2, description: 'Malle dandalu, banthi and gulabi garlands, tulasi mala, poola jada and wedding garlands.' },
     { slug: 'pooja-leaves', name: 'Pooja Aakulu (Leaves)', name_te: 'పూజ ఆకులు', icon: '🌿', sort_order: -1, description: 'Tulasi, maredu, garika, mango, neem and banana leaves, and Vinayaka Chavithi patri.' },
@@ -143,7 +170,40 @@ const SETS = {
   bouquets: { items: BOUQUETS, folder: 'flowers-bouquets' },
   wedding: { items: WEDDING_DECOR, folder: 'flowers-wedding-decor' },
   more: { items: MORE, folder: 'flowers-more' },
+  ayyappa: { items: AYYAPPA, folder: 'flowers-ayyappa', subdirs: ['garlands', 'loose_flowers'] },
 };
+
+// Ayyappa set extras: category picture, and the home page advertisement banner for the Mandala season
+async function ayyappaExtras(srcDir) {
+  const path = (await import('node:path')).default;
+  const fs = (await import('node:fs/promises')).default;
+  const sharp = (await import('sharp')).default;
+  const { UPLOAD_ROOT } = await import('../src/lib/uploads.js');
+  const iconDir = path.join(UPLOAD_ROOT, 'categories');
+  await fs.mkdir(iconDir, { recursive: true });
+  await sharp(path.join(srcDir, 'garlands', 'tulasi_mala.png')).resize(192, 192, { fit: 'cover' }).webp({ quality: 82 }).toFile(path.join(iconDir, `${GOD_SEASONAL}.webp`));
+  await pool.query("UPDATE categories SET image_url = $2 WHERE slug = $1 AND (image_url IS NULL OR image_url = '')", [GOD_SEASONAL, `/uploads/categories/${GOD_SEASONAL}.webp`]);
+
+  const img = (slug) => `/uploads/products/flowers-ayyappa/${slug}.webp`;
+  const { rowCount } = await pool.query("SELECT 1 FROM home_banners WHERE link_url = $1", [`/flowers/${GOD_SEASONAL}`]);
+  if (!rowCount) {
+    // Mandala season: Vrischikam 1 (mid-November) to Makaravilakku (14 January)
+    await pool.query(
+      `INSERT INTO home_banners (title, title_te, subtitle, subtitle_te, cta_label, link_url, images, theme, starts_on, ends_on, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'night', '2026-11-15', '2027-01-20', 0)`,
+      [
+        'Lord Ayyappa Season Flowers',
+        'అయ్యప్ప స్వామి సీజన్ పూలు',
+        'Tulasi mala, jasmine, marigold & lotus garlands for Swamy pooja — fresh every morning',
+        'స్వామి పూజకు తులసి మాల, మల్లె, బంతి, తామర దండలు — ప్రతి ఉదయం తాజాగా',
+        'Order for Swamy pooja',
+        `/flowers/${GOD_SEASONAL}`,
+        JSON.stringify([img('marigold-garland-big'), img('tulsi-mala'), img('jasmine-malle-string'), img('lotus-tamara')]),
+      ],
+    );
+    console.log('Home banner added: Lord Ayyappa Season Flowers (15 Nov – 20 Jan)');
+  }
+}
 
 const [setName, srcDir] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 
@@ -157,7 +217,12 @@ async function main() {
       [c.slug, c.name, c.name_te, c.icon, c.sort_order, c.description || null],
     );
   }
-  const summary = await importPhotos({ srcDir, items: set.items, department: 'flowers', folder: set.folder });
+  let summary;
+  for (const dir of set.subdirs ? set.subdirs.map((d) => `${srcDir}/${d}`) : [srcDir]) {
+    const s = await importPhotos({ srcDir: dir, items: set.items, department: 'flowers', folder: set.folder });
+    summary = summary ? { matched: summary.matched + s.matched, created: summary.created + s.created, renamed: summary.renamed + s.renamed, photos: summary.photos + s.photos, skipped: [...summary.skipped, ...s.skipped] } : s;
+  }
+  if (setName === 'ayyappa') await ayyappaExtras(srcDir);
 
   // Existing sample products marked with `cat` also go into the set's tile
   for (const def of Object.values(set.items).filter((d) => d.cat)) {

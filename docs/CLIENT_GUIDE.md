@@ -99,12 +99,28 @@ Seasonal flowers (Tangedu, Gunugu, Pumpkin flowers for Bathukamma) are set to be
 
 ---
 
+### Home banners (advertisements) — **Home banners**
+
+The big scrolling banner near the top of the home page (now: **Lord Ayyappa Season Flowers**, shown 15 Nov – 20 Jan).
+
+1. Admin → **🎉 Home banners** → *Edit*, or *+ New banner* for the next season or offer.
+2. Type the title and a short line in **English and Telugu**, the button text, and choose which page the button opens (e.g. *Category: God's Seasonal Flowers*).
+3. Pick a **colour** — *Night & gold* suits Ayyappa / Shiva, *Green* suits Bathukamma / Ugadi, *Saffron* suits Dasara / Diwali.
+4. Set **Show from / Show until** — the banner appears and disappears by itself.
+5. Click **Save & add photos**, then **📷 Add photo** (up to 4; the first is the big round one).
+
+With two or more banners showing, they slide by themselves every few seconds and customers can swipe them. **Hide** takes a banner off without deleting it.
+
+**God's Seasonal Flowers** is a normal category (Admin → Categories / Products): tick it on any product to add it, untick to remove — for example Ayyappa now, Bhavani or Hanuman deeksha later.
+
+---
+
 ## 5. Home page order
 
 Customers first see:
 
 1. **All flower categories** (with pictures)
-2. Product rows for **Vidi Poolu, Dandalu, Pooja Aakulu, Daily Pooja, Bouquets**
+2. The **home banner** (advertisement), then product rows for **Vidi Poolu, Dandalu, Pooja Aakulu, Daily Pooja, Bouquets, God's Seasonal Flowers**
 3. The **festival collection** (from section 4)
 4. Fruits, how ordering works, event orders
 

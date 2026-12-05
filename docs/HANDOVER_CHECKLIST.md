@@ -5,13 +5,14 @@
 - [x] Customer shop (mobile-first, Telugu + English, installable as an app on Android / iPhone / Samsung / computer)
 - [x] Admin portal (orders with live alerts, products, prices, photos, stock by date, categories, festival collections, delivery areas & slots, event enquiries & quotations, reports, customers, settings, staff logins)
 - [x] API + PostgreSQL database; all price calculations as PostgreSQL functions
-- [x] Catalogue: **73 flower products** and **37 fruit products**, every one with a real photo and Telugu name; **12 flower categories** with picture icons
+- [x] Catalogue: **75 flower products** and **37 fruit products**, every one with a real photo and Telugu name; **13 flower categories** with picture icons
 - [x] Loose flowers sold by weight: 50 g … 5 kg, shown per 50 g
 - [x] Sign-in with mobile number + date of birth + password; forgot password with mobile + date of birth
 - [x] Order flow: Order placed → Order received → Order preparing → Out for delivery → Delivered, shown live to the customer
 - [x] Floating WhatsApp and call buttons (+91 86886 87412)
 - [x] Customer can share exact GPS location at checkout; admin order page has **Navigate** (Google Maps directions), **Open map** and **Send to delivery person** (WhatsApp)
 - [x] **Delivery queue** for the owner who also delivers: all open orders soonest-first on the phone, one-tap next step, Call / Navigate / WhatsApp, multi-stop route, "Delivered + cash received" in one tap
+- [x] **Home banners** (scrolling advertisements, English + Telugu, own photos, dates) — first one: Lord Ayyappa Season Flowers; new category **God's Seasonal Flowers** (15 products, Lotus Garland and Mixed Flower Garland added)
 - [x] Siddipet delivery areas: Siddipet Town, Gajwel, Dubbak, Husnabad
 - [x] Payment: Cash on delivery (UPI ready, switched off)
 - [x] Automated checks: 32 API checks; full browser test customer → admin → live tracking
