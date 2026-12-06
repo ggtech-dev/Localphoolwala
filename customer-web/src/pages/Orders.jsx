@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useApp } from '../store.jsx';
-import { useFetch, Spinner, ErrorBox, Empty, ProductImage, useReorder } from '../components.jsx';
+import { useFetch, Spinner, ErrorBox, Empty, ProductImage, useReorder, WaGlyph } from '../components.jsx';
 import { inr, fmtDate, fmtDateTime, qtyText, STATUS_TEXT, PAYMENT_TEXT } from '../format.js';
 import { PriceRequestList } from './PoojaPrice.jsx';
 
@@ -216,14 +216,23 @@ export function OrderDetailPage() {
 
       <section className="card pad row-between wrap">
         <div>
-          <strong>Need help with this order?</strong>
-          <p className="muted small">Quote order number {order.order_number}</p>
+          <strong>{t('help_title')}</strong>
+          <p className="muted small">{t('help_quote')} {order.order_number}</p>
         </div>
-        <div className="row-gap">
-          {store?.support_phone && <a className="btn btn-outline btn-sm" href={`tel:${store.support_phone.replace(/\s/g, '')}`}>📞 Call</a>}
-          {store?.support_whatsapp && <a className="btn btn-outline btn-sm" target="_blank" rel="noreferrer" href={`https://wa.me/${store.support_whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, about order ${order.order_number}`)}`}>💬 WhatsApp</a>}
-          {order.status === 'placed' && <button className="btn btn-ghost btn-sm danger" onClick={cancel} disabled={busy}>Cancel order</button>}
-          {(order.source === 'web' || !order.source) && <button className="btn btn-primary btn-sm" onClick={() => reorder(order.id)} disabled={reorderBusy === order.id}>🔁 {t('reorder')}</button>}
+        <div className="help-actions">
+          {store?.support_phone && (
+            <a className="act-btn act-call" href={`tel:${store.support_phone.replace(/\s/g, '')}`}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></svg>
+              {t('call')}
+            </a>
+          )}
+          {store?.support_whatsapp && (
+            <a className="act-btn act-wa" target="_blank" rel="noreferrer" href={`https://wa.me/${store.support_whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hi, about order ${order.order_number}`)}`}>
+              <WaGlyph size={19} /> WhatsApp
+            </a>
+          )}
+          {order.status === 'placed' && <button className="act-btn act-cancel" onClick={cancel} disabled={busy}>✕ {t('cancel_order')}</button>}
+          {(order.source === 'web' || !order.source) && <button className="act-btn act-reorder" onClick={() => reorder(order.id)} disabled={reorderBusy === order.id}>🔁 {t('reorder')}</button>}
         </div>
       </section>
     </div>

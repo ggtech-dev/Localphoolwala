@@ -1323,3 +1323,44 @@ h1 .bi-2, .section-title .bi-2 { font-family: inherit; font-size: 0.6em; font-we
 .back-btn:focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
 
 #main > .back-bar + .page { padding-top: 6px; }
+
+/* ---------- Footer: solid Call / WhatsApp buttons + 24/7 ---------- */
+.footer-contact { display: flex; flex-direction: column; gap: 12px; }
+.footer-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.site-footer .footer-btn {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 18px 8px 14px; border-radius: 14px;
+  text-decoration: none; font-weight: 800; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5); transition: transform .15s, filter .15s;
+}
+.site-footer .footer-btn:hover { filter: brightness(1.06); transform: translateY(-1px); text-decoration: none; }
+.site-footer .footer-btn:active { transform: scale(0.97); }
+.footer-btn > span { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.footer-btn small { font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+.footer-btn strong { font-size: 1rem; font-weight: 800; letter-spacing: 0.2px; white-space: nowrap; }
+.site-footer .footer-btn-call { background: #fbbf24; color: #431407; }
+.site-footer .footer-btn-call svg { color: #7c2d12; }
+.site-footer .footer-btn-wa { background: #25d366; color: #fff; }
+.site-footer .footer-btn-wa svg { color: #fff; }
+.footer-hours { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #fde68a; font-size: 0.92rem; }
+.site-footer .footer-hours svg { color: var(--gold-500); }
+@media (max-width: 440px) {
+  .footer-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .site-footer .footer-btn { padding: 8px 10px; gap: 8px; min-width: 0; }
+  .footer-btn strong { font-size: 0.86rem; }
+}
+
+/* ---------- Order page: solid help buttons ---------- */
+.help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.act-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 8px 16px; border-radius: 12px;
+  font: inherit; font-weight: 800; font-size: 0.95rem; text-decoration: none !important; cursor: pointer; border: 2px solid transparent;
+  box-shadow: 0 4px 12px -6px rgba(67, 20, 7, 0.45); transition: transform .15s, filter .15s;
+}
+.act-btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.act-btn:active { transform: scale(0.97); }
+.act-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+.act-call { background: #fbbf24; color: #431407 !important; }
+.act-wa { background: #25d366; color: #fff !important; }
+.act-cancel { background: #fff; color: #b91c1c !important; border-color: #fca5a5; box-shadow: none; }
+.act-cancel:hover { background: #fef2f2; }
+.act-reorder { background: var(--brand-700, #c2410c); color: #fff !important; }
+@media (max-width: 560px) { .help-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 10px; } .act-btn { padding: 8px 10px; } }

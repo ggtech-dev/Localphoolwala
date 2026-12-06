@@ -477,10 +477,22 @@ export function Footer() {
             <p className="muted small">{s?.tagline}</p>
           </div>
         </div>
-        <div className="footer-contact small">
-          {s?.support_phone && <a className="footer-link" href={`tel:${s.support_phone.replace(/\s/g, '')}`}><Icon name="phone" size={17} /> {s.support_phone}</a>}
-          {s?.support_whatsapp && <a className="footer-link" href={`https://wa.me/${s.support_whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><Icon name="chat" size={17} /> WhatsApp</a>}
-          <span className="muted"><Icon name="clock" size={17} /> Open {config?.hours?.open_time}–{config?.hours?.close_time} IST · Prices in INR</span>
+        <div className="footer-contact">
+          <div className="footer-actions">
+            {s?.support_phone && (
+              <a className="footer-btn footer-btn-call" href={`tel:${s.support_phone.replace(/\s/g, '')}`}>
+                <Icon name="phone" size={20} />
+                <span><small>{t('footer_call')}</small><strong>{s.support_phone}</strong></span>
+              </a>
+            )}
+            {s?.support_whatsapp && (
+              <a className="footer-btn footer-btn-wa" href={`https://wa.me/${s.support_whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">
+                <WaGlyph size={22} />
+                <span><small>{t('footer_chat')}</small><strong>WhatsApp</strong></span>
+              </a>
+            )}
+          </div>
+          <span className="footer-hours"><Icon name="clock" size={17} /> {t('open_247')}</span>
         </div>
         <div className="footer-app">
           <InstallButton className="btn btn-outline btn-sm" label={t('install_btn')} />
@@ -839,5 +851,14 @@ export function BackBar() {
         <span>{t('back')}</span>
       </button>
     </div>
+  );
+}
+
+/** WhatsApp logo (same as the floating button) */
+export function WaGlyph({ size = 22 }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden="true" fill="currentColor">
+      <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3Zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.7-5.7C5.1 10 10 5.3 16 5.3S26.9 10 26.9 15.8 22 26.4 16 26.4Zm6-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.9 8.9 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.6 4.9 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z" />
+    </svg>
   );
 }
