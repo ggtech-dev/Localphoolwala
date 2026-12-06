@@ -10,8 +10,8 @@ export default defineConfig(({ mode }) => {
     server: {
       port: Number(env.PORT || 5190),
       strictPort: true,
-      proxy: { '/api': api, '/uploads': api },
+      proxy: { '/api': api, '/uploads': api, '/media': api },
     },
-    preview: { port: Number(env.PORT || 5190), strictPort: true, proxy: { '/api': api, '/uploads': api } },
+    preview: { port: Number(env.PORT || 5190), strictPort: true, proxy: { '/api': api, '/uploads': api, '/media': api } },
   };
 });

@@ -1,4 +1,6 @@
 import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import helmet from 'helmet';
 import multer from 'multer';
@@ -37,6 +39,19 @@ export function createApp() {
   );
   app.use(express.json({ limit: '200kb' }));
 
+  // Pictures that ship with the code (e.g. deity pictures for festival banners) — same safety headers as uploads
+  app.use(
+    '/media',
+    express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'media'), {
+      maxAge: '7d',
+      fallthrough: false,
+      setHeaders(res) {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
+      },
+    }),
+  );
+
   // Uploaded images: served as static files that can never run scripts
   app.use(
     '/uploads',
@@ -71,7 +86,7 @@ export function createApp() {
       return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Image must be 5 MB or smaller' : err.message });
     }
     if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON body' });
-    if (err?.status === 404 && req.path.startsWith('/uploads')) return res.status(404).end();
+    if (err?.status === 404 && (req.path.startsWith('/uploads') || req.path.startsWith('/media'))) return res.status(404).end();
     const status = err.status || 500;
     if (status >= 500) console.error(`[error] ${req.method} ${req.originalUrl}`, err);
     res.status(status).json({

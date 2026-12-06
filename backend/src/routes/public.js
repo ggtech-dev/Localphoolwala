@@ -182,7 +182,7 @@ router.get('/filters', async (req, res) => {
 /** Home page advertisement banners showing today (Admin → Home banners) */
 router.get('/home-banners', async (_req, res) => {
   const { rows } = await query(
-    `SELECT id, title, title_te, subtitle, subtitle_te, cta_label, link_url, images, theme
+    `SELECT id, title, title_te, subtitle, subtitle_te, cta_label, link_url, images, theme, deity_image
        FROM home_banners
       WHERE is_active AND (starts_on IS NULL OR starts_on <= $1) AND (ends_on IS NULL OR ends_on >= $1)
       ORDER BY sort_order, id`,

@@ -63,10 +63,10 @@ router.patch('/banners/:id/active', guard, async (req, res) => {
 });
 
 router.delete('/banners/:id', guard, async (req, res) => {
-  const { rows } = await query('DELETE FROM home_banners WHERE id = $1 RETURNING images', [Number(req.params.id)]);
+  const { rows } = await query('DELETE FROM home_banners WHERE id = $1 RETURNING images, deity_image', [Number(req.params.id)]);
   if (!rows[0]) throw notFound('Banner not found');
-  // Remove only photos uploaded for banners (imported product photos stay)
-  for (const url of rows[0].images) if (url.startsWith('/uploads/banners/')) await deleteUpload(url);
+  // Remove only photos uploaded for banners (imported product photos and /media pictures stay)
+  for (const url of [...rows[0].images, rows[0].deity_image]) if (url?.startsWith('/uploads/banners/')) await deleteUpload(url);
   res.json({ ok: true });
 });
 
@@ -79,6 +79,26 @@ router.post('/banners/:id/images', guard, imageUpload.single('image'), async (re
   const url = await saveImage(req.file, 'banners');
   const { rows: [b] } = await query(`UPDATE home_banners SET images = images || to_jsonb($2::text) WHERE id = $1 RETURNING *`, [id, url]);
   res.status(201).json(b);
+});
+
+/** God picture (tall gold frame): upload a new one, replacing the old */
+router.post('/banners/:id/deity', guard, imageUpload.single('image'), async (req, res) => {
+  const id = Number(req.params.id);
+  const { rows } = await query('SELECT deity_image FROM home_banners WHERE id = $1', [id]);
+  if (!rows[0]) throw notFound('Banner not found');
+  const url = await saveImage(req.file, 'banners');
+  const { rows: [b] } = await query('UPDATE home_banners SET deity_image = $2 WHERE id = $1 RETURNING *', [id, url]);
+  if (rows[0].deity_image?.startsWith('/uploads/banners/')) await deleteUpload(rows[0].deity_image);
+  res.status(201).json(b);
+});
+
+router.delete('/banners/:id/deity', guard, async (req, res) => {
+  const id = Number(req.params.id);
+  const { rows } = await query('SELECT deity_image FROM home_banners WHERE id = $1', [id]);
+  if (!rows[0]) throw notFound('Banner not found');
+  const { rows: [b] } = await query('UPDATE home_banners SET deity_image = NULL WHERE id = $1 RETURNING *', [id]);
+  if (rows[0].deity_image?.startsWith('/uploads/banners/')) await deleteUpload(rows[0].deity_image);
+  res.json(b);
 });
 
 /** Remove a photo from the banner, or move it to the front (main photo) */

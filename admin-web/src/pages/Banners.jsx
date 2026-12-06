@@ -108,6 +108,21 @@ function BannerForm({ value, categories, onSaved, onClose }) {
     const r = await run(() => api(`/banners/${b.id}/images`, { method: 'POST', form }), 'Photo added');
     if (r) setB((s) => ({ ...s, images: r.images }));
   };
+  const deity = async (e) => {
+    const file = e?.target.files?.[0];
+    if (e) e.target.value = '';
+    if (e && !file) return;
+    let r;
+    if (file) {
+      const form = new FormData();
+      form.append('image', file);
+      r = await run(() => api(`/banners/${b.id}/deity`, { method: 'POST', form }), 'God picture added');
+    } else {
+      if (!window.confirm('Remove the god picture from this banner?')) return;
+      r = await run(() => api(`/banners/${b.id}/deity`, { method: 'DELETE' }), 'God picture removed');
+    }
+    if (r) setB((s) => ({ ...s, deity_image: r.deity_image }));
+  };
   const photo = async (url, action) => {
     const r = await run(() => api(`/banners/${b.id}/images/${action}`, { method: 'POST', body: { url } }), action === 'remove' ? 'Photo removed' : 'Main photo changed');
     if (r) setB((s) => ({ ...s, images: r.images }));
@@ -159,6 +174,21 @@ function BannerForm({ value, categories, onSaved, onClose }) {
         </>
       )}
 
+      <h3 style={{ marginTop: 18 }}>God picture <span className="muted small">(optional — shown in a tall gold frame; the flower photos become small circles beside it)</span></h3>
+      {!b.id ? <p className="muted small">Save the banner first, then add the picture.</p> : (
+        <div className="deity-edit">
+          {b.deity_image ? <img src={b.deity_image} alt="God picture" /> : <span className="muted small">No god picture — the banner shows the flower photos only.</span>}
+          <div className="row-gap">
+            <label className="btn btn-ghost">
+              🛕 {b.deity_image ? 'Change picture' : 'Add god picture'}
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={deity} disabled={busy} />
+            </label>
+            {b.deity_image && <button type="button" className="btn btn-danger-ghost" disabled={busy} onClick={() => deity(null)}>Remove</button>}
+          </div>
+          <p className="muted small">Tip: a picture with a plain or see-through background looks best. Use your own photo or one you have the right to use.</p>
+        </div>
+      )}
+
       <div className="modal-actions">
         <button className="btn btn-ghost" onClick={onClose}>Close</button>
         {!b.id && <button className="btn btn-ghost" disabled={busy || b.title.trim().length < 2} onClick={() => save(false)}>Save &amp; add photos</button>}
@@ -178,7 +208,9 @@ function BannerPreview({ b, large }) {
         {b.subtitle && <span className="bp-sub">{b.subtitle}</span>}
         <span className="bp-cta">{b.cta_label || 'Shop now'} →</span>
       </div>
-      <div className="bp-photos">{(b.images || []).slice(0, 4).map((u) => <img key={u} src={u} alt="" />)}</div>
+      {b.deity_image
+        ? <div className="bp-photos bp-has-deity"><img className="bp-deity" src={b.deity_image} alt="" />{(b.images || []).slice(0, 2).map((u) => <img key={u} src={u} alt="" />)}</div>
+        : <div className="bp-photos">{(b.images || []).slice(0, 4).map((u) => <img key={u} src={u} alt="" />)}</div>}
     </div>
   );
 }

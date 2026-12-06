@@ -175,7 +175,7 @@ function PromoCarousel() {
       onTouchStart={() => { paused.current = true; }} onTouchEnd={() => { setTimeout(() => { paused.current = false; }, 4000); }}>
       <div className="promo-track" ref={track} onScroll={onScroll}>
         {list.map((b, i) => (
-          <Link key={b.id} to={b.link_url} className={`promo-slide promo-${b.theme}`} aria-roledescription="slide" aria-label={`${i + 1} of ${list.length}: ${b.title}`}>
+          <Link key={b.id} to={b.link_url} className={`promo-slide promo-${b.theme}${b.deity_image ? ' has-deity' : ''}`} aria-roledescription="slide" aria-label={`${i + 1} of ${list.length}: ${b.title}`}>
             <div className="promo-text">
               <span className="promo-eyebrow">🪔 {te ? 'సీజన్ ప్రత్యేకం' : 'Season special'}</span>
               <h2 className="promo-title" lang={te && b.title_te ? 'te' : undefined}>{te && b.title_te ? b.title_te : b.title}</h2>
@@ -183,7 +183,16 @@ function PromoCarousel() {
               {(te ? b.subtitle_te || b.subtitle : b.subtitle) && <p className="promo-sub">{te ? b.subtitle_te || b.subtitle : b.subtitle}</p>}
               <span className="promo-cta">{b.cta_label} <Icon name="arrow" size={18} /></span>
             </div>
-            {b.images.length > 0 && (
+            {b.deity_image ? (
+              <div className="promo-deity-wrap" aria-hidden="true">
+                <div className="promo-deity"><img src={b.deity_image} alt="" loading={i === 0 ? 'eager' : 'lazy'} /></div>
+                {b.images.length > 0 && (
+                  <div className="promo-minis">
+                    {b.images.slice(0, 3).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
+                  </div>
+                )}
+              </div>
+            ) : b.images.length > 0 && (
               <div className={`promo-photos n${Math.min(b.images.length, 4)}`} aria-hidden="true">
                 {b.images.slice(0, 4).map((src, k) => <img key={src} src={src} alt="" loading={i === 0 && k === 0 ? 'eager' : 'lazy'} />)}
               </div>

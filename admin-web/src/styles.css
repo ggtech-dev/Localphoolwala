@@ -445,3 +445,11 @@ a.pr-row:hover { border-color: var(--brand-2); box-shadow: 0 4px 14px rgba(0, 0,
 .review-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 @media (max-width: 640px) { .review-right { text-align: left; } }
 .review-edit { display: grid; gap: 8px; }
+
+/* Banner god picture */
+.deity-edit { display: grid; gap: 10px; justify-items: start; }
+.deity-edit > img { height: 160px; width: auto; max-width: 100%; border-radius: 14px; border: 3px solid #fbbf24; background: radial-gradient(circle at 50% 32%, #fff7d6, #fde68a 22%, #f59e0b 52%, #9a3412 88%); }
+.bp-has-deity { align-items: center; gap: 6px; }
+.bp-has-deity img { margin-left: 0; }
+.bp-has-deity img.bp-deity { order: 0; width: auto; height: 96px; border-radius: 12px; border: 3px solid #fbbf24; object-fit: contain; background: radial-gradient(circle at 50% 32%, #fff7d6, #fde68a 22%, #f59e0b 52%, #9a3412 88%); }
+.bp-has-deity img:not(.bp-deity) { order: 1; width: 36px; height: 36px; border-width: 2px; }
