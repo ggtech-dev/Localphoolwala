@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { useFetch, ProductGrid, Spinner, ErrorBox, Empty, Steps, CatIcon } from '../components.jsx';
@@ -101,7 +101,7 @@ export function FlowersHome() {
 export function CategoryPage() {
   const { slug } = useParams();
   const [search] = useSearchParams();
-  const { config, nameOf } = useApp();
+  const { config, nameOf, t } = useApp();
   const today = config?.today;
   const cat = useFetch(`/categories/${slug}`);
   const [state, setState] = useState({ date: null, budget: null, color: null, tag: null, availableOnly: false, sort: 'popular' });
@@ -110,11 +110,21 @@ export function CategoryPage() {
   }, [today, state.date]);
   const path = useProductQuery({ category: slug }, state);
   const products = useFetch(state.date ? path : null);
-  const tags = useMemo(() => {
-    const all = new Set();
-    (products.data?.products || []).forEach((p) => p.occasion_tags.forEach((t) => all.add(t)));
-    return [...all].slice(0, 14);
-  }, [products.data]);
+  // Tags come from the list without a tag chosen, so every tag stays visible after one is tapped
+  const [tags, setTags] = useState([]);
+  useEffect(() => {
+    if (state.tag || !products.data) return;
+    const count = new Map();
+    products.data.products.forEach((p) => p.occasion_tags.forEach((t) => count.set(t, (count.get(t) || 0) + 1)));
+    setTags([...count.keys()].slice(0, 14));
+  }, [products.data, state.tag]);
+  // A new category starts again with every product shown
+  useEffect(() => {
+    setState((s) => ({ ...s, tag: null, color: null, budget: null }));
+    setTags([]);
+  }, [slug]);
+  const filtered = !!(state.tag || state.color || state.budget || state.availableOnly);
+  const showAll = () => setState((s) => ({ ...s, tag: null, color: null, budget: null, availableOnly: false }));
   const gift = search.get('gift') === '1';
 
   if (slug === 'custom-bulk') return <Navigate to="/event-planner" replace />;
@@ -133,15 +143,23 @@ export function CategoryPage() {
       {today && <Filters department="flowers" state={state} setState={setState} today={today} />}
       {tags.length > 1 && (
         <div className="filter-row tags-row" role="group" aria-label="Occasion">
+          <button className={`chip chip-sm chip-all ${!state.tag ? 'chip-on' : ''}`} aria-pressed={!state.tag} onClick={() => setState((s) => ({ ...s, tag: null }))}>
+            {t('all')}
+          </button>
           {tags.map((tg) => (
-            <button key={tg} className={`chip chip-sm ${state.tag === tg ? 'chip-on' : ''}`} onClick={() => setState((s) => ({ ...s, tag: s.tag === tg ? null : tg }))}>
+            <button key={tg} className={`chip chip-sm ${state.tag === tg ? 'chip-on' : ''}`} aria-pressed={state.tag === tg} onClick={() => setState((s) => ({ ...s, tag: s.tag === tg ? null : tg }))}>
               #{tg.replace(/-/g, ' ')}
             </button>
           ))}
         </div>
       )}
       {products.loading ? <Spinner /> : products.error ? <ErrorBox message={products.error} onRetry={products.reload} /> : (
-        <ProductGrid products={products.data?.products} empty={<Empty title="No matching flowers">Try another budget or date.</Empty>} />
+        <ProductGrid products={products.data?.products} empty={(
+          <Empty title="No matching flowers">
+            Try another budget or date.
+            {filtered && <div style={{ marginTop: 12 }}><button className="btn btn-primary" onClick={showAll}>{t('show_all_items')}</button></div>}
+          </Empty>
+        )} />
       )}
     </div>
   );
