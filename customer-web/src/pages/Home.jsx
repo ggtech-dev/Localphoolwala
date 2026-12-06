@@ -48,7 +48,7 @@ export default function Home() {
           <h2 className="section-title">{t('all_categories')}</h2>
           {cats.loading ? <Spinner /> : (
             <div className="cat-grid">
-              {(cats.data || []).map((c) => (
+              {(cats.data || []).filter((c) => c.show_on_home !== false).map((c) => (
                 <Link key={c.id} to={c.slug === 'custom-bulk' ? '/event-planner' : `/flowers/${c.slug}`} className="cat-tile">
                   <span className="cat-tile-icon" aria-hidden="true"><CatIcon c={c} size={44} /></span>
                   <span className="cat-tile-name">{nameOf(c)}</span>

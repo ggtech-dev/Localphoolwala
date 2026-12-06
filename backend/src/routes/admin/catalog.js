@@ -266,6 +266,7 @@ const categorySchema = z.object({
   icon: z.string().trim().max(8).optional().nullable(),
   is_purpose: z.boolean().default(false),
   is_visible: z.boolean().default(true),
+  show_on_home: z.boolean().default(true),
   sort_order: z.coerce.number().int().default(0),
 });
 
@@ -289,9 +290,9 @@ router.post('/categories', requireAdmin('manager'), async (req, res) => {
   const b = parse(categorySchema, req.body);
   const slug = await uniqueSlug({ query }, 'categories', b.slug || b.name);
   const { rows } = await query(
-    `INSERT INTO categories (department, slug, name, name_te, description, icon, is_purpose, is_visible, sort_order)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-    [b.department, slug, b.name, b.name_te || null, b.description || null, b.icon || null, b.is_purpose, b.is_visible, b.sort_order],
+    `INSERT INTO categories (department, slug, name, name_te, description, icon, is_purpose, is_visible, sort_order, show_on_home)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+    [b.department, slug, b.name, b.name_te || null, b.description || null, b.icon || null, b.is_purpose, b.is_visible, b.sort_order, b.show_on_home],
   );
   res.status(201).json(rows[0]);
 });
@@ -308,8 +309,8 @@ router.put('/categories/:id', requireAdmin('manager'), async (req, res) => {
   const slug = await uniqueSlug({ query }, 'categories', b.slug || b.name, id);
   const { rows } = await query(
     `UPDATE categories SET department = $2, slug = $3, name = $4, name_te = $5, description = $6, icon = $7,
-            is_purpose = $8, is_visible = $9, sort_order = $10 WHERE id = $1 RETURNING *`,
-    [id, b.department, slug, b.name, b.name_te || null, b.description || null, b.icon || null, b.is_purpose, b.is_visible, b.sort_order],
+            is_purpose = $8, is_visible = $9, sort_order = $10, show_on_home = $11 WHERE id = $1 RETURNING *`,
+    [id, b.department, slug, b.name, b.name_te || null, b.description || null, b.icon || null, b.is_purpose, b.is_visible, b.sort_order, b.show_on_home],
   );
   res.json(rows[0]);
 });

@@ -25,7 +25,7 @@ export function CategoriesPage() {
     <div>
       <div className="page-head">
         <h1>Categories</h1>
-        <button className="btn btn-primary" onClick={() => setEdit({ department, name: '', name_te: '', description: '', icon: '🌸', is_purpose: false, is_visible: true, sort_order: (list.data?.length || 0) + 1 })}>+ Add category</button>
+        <button className="btn btn-primary" onClick={() => setEdit({ department, name: '', name_te: '', description: '', icon: '🌸', is_purpose: false, is_visible: true, show_on_home: true, sort_order: (list.data?.length || 0) + 1 })}>+ Add category</button>
       </div>
       <DeptTabs value={department} onChange={setDepartment} />
       {department === 'fruits' && <p className="small muted">The Fruits tab shows all fruits in one list — categories are optional here.</p>}
@@ -40,7 +40,7 @@ export function CategoriesPage() {
                   <td><strong>{c.image_url ? <img src={c.image_url} alt="" width={28} height={28} style={{ verticalAlign: 'middle', objectFit: 'contain' }} /> : c.icon} {c.name}</strong> {c.name_te && <span className="muted">· {c.name_te}</span>}<div className="small muted">/{c.slug}</div></td>
                   <td>{c.product_count}</td>
                   <td>{c.is_purpose ? '✓ Home page' : '—'}</td>
-                  <td>{c.is_visible ? 'Yes' : 'Hidden'}</td>
+                  <td>{c.is_visible ? (c.show_on_home === false ? 'Yes · not on home grid' : 'Yes') : 'Hidden'}</td>
                   <td className="nowrap"><button className="btn btn-xs btn-ghost" onClick={() => setEdit(c)}>Edit</button> <button className="btn btn-xs btn-danger-ghost" onClick={() => remove(c)}>Delete</button></td>
                 </tr>
               ))}
@@ -67,6 +67,7 @@ function CategoryModal({ value, onClose, onSave, busy }) {
         <label className="field span-2"><span>Description</span><textarea rows={2} value={c.description || ''} onChange={set('description')} /></label>
         <label className="check span-2"><input type="checkbox" checked={c.is_purpose} onChange={set('is_purpose')} /> Show as a “What do you need flowers for?” tile on the home page</label>
         <label className="check span-2"><input type="checkbox" checked={c.is_visible} onChange={set('is_visible')} /> Visible to customers</label>
+        <label className="check span-2"><input type="checkbox" checked={c.show_on_home !== false} onChange={set('show_on_home')} /> Show as a tile in “All Flower Categories” on the home page (untick for a seasonal page opened from a banner)</label>
       </div>
       <div className="modal-actions"><button className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || c.name.trim().length < 2} onClick={() => onSave(c)}>Save</button></div>
     </Modal>

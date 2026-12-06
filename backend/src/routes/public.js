@@ -44,7 +44,7 @@ router.get('/config', async (_req, res) => {
 router.get('/categories', async (req, res) => {
   const department = req.query.department === 'fruits' ? 'fruits' : 'flowers';
   const { rows } = await query(
-    `SELECT c.id, c.slug, c.name, c.name_te, c.description, c.icon, c.image_url, c.is_purpose,
+    `SELECT c.id, c.slug, c.name, c.name_te, c.description, c.icon, c.image_url, c.is_purpose, c.show_on_home,
             (SELECT COUNT(*) FROM product_categories pc JOIN products p ON p.id = pc.product_id
               WHERE pc.category_id = c.id AND p.is_active AND p.deleted_at IS NULL)::int AS product_count
        FROM categories c JOIN departments d ON d.code = c.department

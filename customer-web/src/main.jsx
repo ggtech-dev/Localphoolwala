@@ -13,6 +13,14 @@ import { OrdersPage, OrderDetailPage } from './pages/Orders.jsx';
 import { AccountPage, LoginPage } from './pages/Account.jsx';
 import EventPlanner from './pages/EventPlanner.jsx';
 import { PoojaRequestPage, PriceRequestPage } from './pages/PoojaPrice.jsx';
+// Fonts stored with the shop (no Google link): Poppins for headings and buttons, Noto Sans Telugu for Telugu.
+// Only the Latin / Telugu letter sets are loaded, and a Telugu file downloads only when Telugu text is on screen.
+import '@fontsource/poppins/latin-500.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-700.css';
+import '@fontsource/noto-sans-telugu/telugu-400.css';
+import '@fontsource/noto-sans-telugu/telugu-600.css';
+import '@fontsource/noto-sans-telugu/telugu-700.css';
 import './styles.css';
 
 registerServiceWorker();
