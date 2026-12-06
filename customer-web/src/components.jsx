@@ -337,10 +337,16 @@ function OfferStrip() {
 }
 
 export function Header() {
-  const { config, t, lang, setLang, cartCount, customer, fruitsEnabled } = useApp();
+  const { config, t, lang, setLang, cartCount, customer, setCustomer, fruitsEnabled } = useApp();
   const [q, setQ] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
+  const lastMe = useRef(Date.now());
+  useEffect(() => {
+    if (!customer || Date.now() - lastMe.current < 60000) return;
+    lastMe.current = Date.now();
+    api('/me').then(setCustomer).catch(() => {});
+  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
   const onFruits = location.pathname.startsWith('/fruits');
   const onFlowers = location.pathname === '/' || location.pathname.startsWith('/flowers');
 
@@ -369,6 +375,11 @@ export function Header() {
             <Icon name="globe" size={17} /> <span>{t('language')}</span>
           </button>
           {customer && <NotificationBell />}
+          <Link to="/orders" className="icon-btn hide-mobile track-link" aria-label={`${t('track_order')}${customer?.active_orders ? `, ${customer.active_orders} on the way` : ''}`}>
+            <Icon name="package" />
+            <span className="hide-tablet icon-btn-label">{t('track_order')}</span>
+            {customer?.active_orders > 0 && <span className="count-badge track-badge">{customer.active_orders}</span>}
+          </Link>
           <Link to={customer ? '/account' : '/login'} className="icon-btn hide-mobile" aria-label={t('account')}>
             <Icon name="user" />
             <span className="hide-tablet icon-btn-label">{customer ? customer.name?.split(' ')[0] || t('account') : t('sign_in')}</span>
@@ -454,7 +465,7 @@ export function BottomNav() {
       {fruitsEnabled
         ? <NavLink to="/fruits"><Icon name="fruit" /><span>{t('fruits')}</span></NavLink>
         : <NavLink to="/flowers" end><Icon name="flower" /><span>{t('flowers')}</span></NavLink>}
-      <NavLink to="/orders"><Icon name="package" /><span>{t('orders')}</span></NavLink>
+      <NavLink to="/orders"><Icon name="package" /><span>{t('orders')}</span>{customer?.active_orders > 0 && <span className="count-badge track-badge">{customer.active_orders}</span>}</NavLink>
       <NavLink to="/cart" className="bn-cart">
         <Icon name="cart" /><span>{t('cart')}</span>
         {cartCount > 0 && <b className="count-badge">{cartCount}</b>}

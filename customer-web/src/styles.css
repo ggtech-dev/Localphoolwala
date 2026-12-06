@@ -1364,3 +1364,8 @@ h1 .bi-2, .section-title .bi-2 { font-family: inherit; font-size: 0.6em; font-we
 .act-cancel:hover { background: #fef2f2; }
 .act-reorder { background: var(--brand-700, #c2410c); color: #fff !important; }
 @media (max-width: 560px) { .help-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 10px; } .act-btn { padding: 8px 10px; } }
+
+/* header: Track order link with "on the way" count */
+.track-link { position: relative; }
+.track-badge { background: #16a34a; }
+.header-actions .track-link .track-badge { right: auto; left: 22px; top: 2px; }

@@ -145,7 +145,9 @@ router.post('/me/password', requireCustomer, loginLimiter, async (req, res) => {
 // Account
 // ---------------------------------------------------------------------------
 router.get('/me', requireCustomer, async (req, res) => {
-  const { rows } = await query('SELECT id, phone, name, email, preferred_language, fn_first_order_free(id) AS first_order_free FROM customers WHERE id = $1', [req.customer.id]);
+  const { rows } = await query(`SELECT id, phone, name, email, preferred_language, fn_first_order_free(id) AS first_order_free,
+            (SELECT count(*)::int FROM orders o WHERE o.customer_id = c.id AND o.status IN ('placed','accepted','preparing','out_for_delivery')) AS active_orders
+       FROM customers c WHERE id = $1`, [req.customer.id]);
   if (!rows[0]) throw new HttpError(401, 'Please sign in again');
   res.json(rows[0]);
 });
