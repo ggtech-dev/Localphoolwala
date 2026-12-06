@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAlerts, useLoad, Loading, ErrorMsg, useAction, Modal } from '../core.jsx';
 import { inr, fmtDate, fmtDateTime, qtyText, STATUS_TEXT, PAYMENT_TEXT } from '../format.js';
+import { Stars, REVIEW_TAGS } from './Reviews.jsx';
 
 const STATUS_OPTIONS = [['open', 'All open'], ['placed', 'New'], ['accepted', 'Order received'], ['preparing', 'Order preparing'], ['out_for_delivery', 'Out for delivery'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['rejected', 'Rejected'], ['', 'All']];
 const NEXT = { placed: 'accepted', accepted: 'preparing', preparing: 'out_for_delivery', out_for_delivery: 'delivered' };
@@ -155,6 +156,15 @@ export function OrderDetailPage() {
         </section>
 
         <section className="stack">
+          {order.review && (
+            <div className="card pad review-card">
+              <div className="row-between"><h2>Customer review</h2><Stars n={order.review.rating} big /></div>
+              {order.review.tags?.length > 0 && <div className="tag-cloud">{order.review.tags.map((t) => <span key={t} className="rv-tag">{REVIEW_TAGS[t] || t}</span>)}</div>}
+              {order.review.comment && <blockquote className="review-text">💬 {order.review.comment}</blockquote>}
+              {order.review.suggestion && <blockquote className="review-text review-suggest"><strong>💡 Suggestion:</strong> {order.review.suggestion}</blockquote>}
+              <Link to="/reviews" className="small">All reviews →</Link>
+            </div>
+          )}
           <div className="card pad">
             <h2>Delivery</h2>
             <p><strong>{order.delivery_type === 'asap' ? '⚡ Express' : fmtDate(order.delivery_date)}</strong> · {order.slot_label}</p>

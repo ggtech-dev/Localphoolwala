@@ -143,6 +143,7 @@ export function SettingsPage() {
               <label className="check"><input type="checkbox" checked={form.alerts.on_orders} onChange={set('alerts', 'on_orders')} /> 🌼 Every new order</label>
               <label className="check"><input type="checkbox" checked={form.alerts.on_price_requests} onChange={set('alerts', 'on_price_requests')} /> 🪔 Pooja / event price requests and bargains</label>
               <label className="check"><input type="checkbox" checked={form.alerts.on_enquiries} onChange={set('alerts', 'on_enquiries')} /> 🎉 Event enquiries</label>
+              <label className="check"><input type="checkbox" checked={form.alerts.on_reviews !== false} onChange={set('alerts', 'on_reviews')} /> ⭐ Customer reviews</label>
             </div>
             <div className="row-gap">
               <button type="button" className="btn btn-primary" disabled={busy || !(form.alerts.whatsapp_enabled || form.alerts.telegram_enabled)} onClick={testAlerts}>Save &amp; send test alert</button>

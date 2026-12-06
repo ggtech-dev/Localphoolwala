@@ -69,6 +69,7 @@ const settingsSchema = z.object({
     on_orders: z.boolean(),
     on_price_requests: z.boolean(),
     on_enquiries: z.boolean(),
+    on_reviews: z.boolean().optional().default(true),
   }).refine((a) => !a.whatsapp_enabled || (a.whatsapp_phone.replace(/\D/g, '').length >= 11 && a.whatsapp_apikey), 'WhatsApp alerts need the number with country code (+91…) and the CallMeBot API key')
     .refine((a) => !a.telegram_enabled || a.telegram_bot_token, 'Telegram alerts need the bot token')
     .optional(),

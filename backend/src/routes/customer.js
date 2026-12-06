@@ -8,7 +8,7 @@ import { requireCustomer, optionalCustomer, signCustomerToken } from '../middlew
 import { imageUpload, saveImage } from '../lib/uploads.js';
 import { todayIST } from '../lib/time.js';
 import { broadcastAdmin } from '../lib/events.js';
-import { alertEnquiry } from '../services/ownerAlerts.js';
+import { alertEnquiry, alertReview } from '../services/ownerAlerts.js';
 import {
   placeOrderSchema, placeOrder, loadOrder, changeOrderStatus, addHistory, addressSchema, cartItemSchema, priceCart, stripInternal,
 } from '../services/orders.js';
@@ -238,7 +238,8 @@ router.get('/me/orders', requireCustomer, async (req, res) => {
             o.created_at, o.has_fruits, o.source,
             (SELECT json_agg(json_build_object('name', product_name, 'quantity', quantity, 'unit', unit) ORDER BY id)
                FROM order_items WHERE order_id = o.id) AS items,
-            EXISTS (SELECT 1 FROM order_gifts g WHERE g.order_id = o.id) AS is_gift
+            EXISTS (SELECT 1 FROM order_gifts g WHERE g.order_id = o.id) AS is_gift,
+            (SELECT rating FROM order_reviews r WHERE r.order_id = o.id) AS review_rating
        FROM orders o WHERE o.customer_id = $1 ORDER BY o.created_at DESC LIMIT 100`,
     [req.customer.id],
   );
@@ -251,9 +252,18 @@ async function ownOrder(req) {
   return order;
 }
 
+const REVIEW_EDIT_DAYS = 7;
+
 function forCustomer(order) {
-  const { admin_note, acknowledged_by, acknowledged_at, ...rest } = order;
-  return { ...rest, history: rest.history.map(({ admin_name, ...h }) => h) };
+  const { admin_note, acknowledged_by, acknowledged_at, review, ...rest } = order;
+  const delivered = rest.status === 'delivered' && rest.history.find((h) => h.status === 'delivered');
+  const reviewOpen = !!delivered && (!review || Date.now() - new Date(review.created_at).getTime() < REVIEW_EDIT_DAYS * 864e5);
+  return {
+    ...rest,
+    history: rest.history.map(({ admin_name, ...h }) => h),
+    review: review ? { rating: review.rating, tags: review.tags, comment: review.comment, suggestion: review.suggestion, created_at: review.created_at, updated_at: review.updated_at } : null,
+    can_review: reviewOpen,
+  };
 }
 
 router.get('/me/orders/:id', requireCustomer, async (req, res) => {
@@ -296,6 +306,37 @@ router.post('/me/orders/:id/items/:itemId/substitution', requireCustomer, async 
     await addHistory(c, order.id, `substitution_${decision}`, `${item.product_name} → ${item.substitution.name}`, 'customer');
   });
   broadcastAdmin('order.updated', { id: order.id, order_number: order.order_number, substitution: decision });
+  res.json(forCustomer(await loadOrder({ query }, order.id)));
+});
+
+/** Rate a delivered order: stars, quick tags, comment and an optional suggestion. Can be changed for 7 days. */
+const REVIEW_TAGS = ['fresh', 'on_time', 'good_packing', 'polite', 'good_price', 'late', 'not_fresh', 'wrong_item', 'poor_packing', 'too_costly'];
+const reviewSchema = z.object({
+  rating: z.coerce.number().int().min(1, 'Choose 1 to 5 stars').max(5, 'Choose 1 to 5 stars'),
+  tags: z.array(z.enum(REVIEW_TAGS)).max(10).optional().default([]),
+  comment: z.string().trim().max(1000, 'Comment is too long (1000 letters max)').optional().default(''),
+  suggestion: z.string().trim().max(1000, 'Suggestion is too long (1000 letters max)').optional().default(''),
+});
+const reviewLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
+
+router.post('/me/orders/:id/review', requireCustomer, reviewLimiter, async (req, res) => {
+  const order = await ownOrder(req);
+  const b = parse(reviewSchema, req.body);
+  if (order.status !== 'delivered') throw conflict('You can rate the order after it is delivered');
+  if (order.review && Date.now() - new Date(order.review.created_at).getTime() >= REVIEW_EDIT_DAYS * 864e5) {
+    throw conflict('This review can no longer be changed');
+  }
+  const isNew = !order.review;
+  await query(
+    `INSERT INTO order_reviews (order_id, customer_id, rating, tags, comment, suggestion)
+     VALUES ($1, $2, $3, $4, NULLIF($5, ''), NULLIF($6, ''))
+     ON CONFLICT (order_id) DO UPDATE
+       SET rating = EXCLUDED.rating, tags = EXCLUDED.tags, comment = EXCLUDED.comment, suggestion = EXCLUDED.suggestion,
+           updated_at = now(), seen_at = NULL, seen_by = NULL`,
+    [order.id, req.customer.id, b.rating, [...new Set(b.tags)], b.comment, b.suggestion],
+  );
+  broadcastAdmin('review.created', { order_id: order.id, order_number: order.order_number, rating: b.rating, updated: !isNew });
+  alertReview(order.id);
   res.json(forCustomer(await loadOrder({ query }, order.id)));
 });
 

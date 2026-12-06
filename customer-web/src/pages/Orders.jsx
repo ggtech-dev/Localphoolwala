@@ -8,6 +8,89 @@ import { PriceRequestList } from './PoojaPrice.jsx';
 
 const FLOW = ['placed', 'accepted', 'preparing', 'out_for_delivery', 'delivered'];
 
+const GOOD_TAGS = ['fresh', 'on_time', 'good_packing', 'polite', 'good_price'];
+const BAD_TAGS = ['late', 'not_fresh', 'wrong_item', 'poor_packing', 'too_costly'];
+
+/** After delivery: stars, quick tags, comment and an optional suggestion. Can be changed for a few days. */
+function ReviewBox({ order, onSaved }) {
+  const { notify, t } = useApp();
+  const rv = order.review;
+  const [editing, setEditing] = useState(!rv);
+  const [rating, setRating] = useState(rv?.rating || 0);
+  const [tags, setTags] = useState(rv?.tags || []);
+  const [comment, setComment] = useState(rv?.comment || '');
+  const [suggestion, setSuggestion] = useState(rv?.suggestion || '');
+  const [busy, setBusy] = useState(false);
+  const [thanks, setThanks] = useState(false);
+  // "⭐ Rate" in My orders opens this page at the review box
+  useEffect(() => {
+    if (window.location.hash === '#review') setTimeout(() => document.getElementById('review')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }, []);
+
+  if (!rv && !order.can_review) return null;
+  const toggle = (tag) => setTags((cur) => (cur.includes(tag) ? cur.filter((x) => x !== tag) : [...cur, tag]));
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!rating) { notify(t('rv_need_stars'), 'error'); return; }
+    setBusy(true);
+    try {
+      const shown = rating >= 4 ? GOOD_TAGS : rating <= 2 ? BAD_TAGS : [...GOOD_TAGS, ...BAD_TAGS];
+      onSaved(await api(`/me/orders/${order.id}/review`, { method: 'POST', body: { rating, tags: tags.filter((x) => shown.includes(x)), comment, suggestion } }));
+      setEditing(false);
+      setThanks(true);
+    } catch (err) {
+      notify(err.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!editing && rv) {
+    return (
+      <section className="card pad review-box done">
+        <div className="row-between">
+          <strong>{thanks ? t('rv_thanks') : t('rv_yours')}</strong>
+          {order.can_review && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>✏️ {t('rv_edit')}</button>}
+        </div>
+        <div className="rv-stars-show" aria-label={`${rv.rating} / 5`}>{'★'.repeat(rv.rating)}<span className="off">{'★'.repeat(5 - rv.rating)}</span> <small>{t('rv_stars')[rv.rating]}</small></div>
+        {rv.tags?.length > 0 && <div className="rv-chips">{rv.tags.map((x) => <span key={x} className={`rv-chip on${BAD_TAGS.includes(x) ? ' bad' : ''}`}>{t(`rv_tag_${x}`)}</span>)}</div>}
+        {rv.comment && <p className="small rv-quote">“{rv.comment}”</p>}
+        {rv.suggestion && <p className="small rv-quote">💡 {rv.suggestion}</p>}
+      </section>
+    );
+  }
+
+  const chips = rating >= 4 ? GOOD_TAGS : rating <= 2 ? BAD_TAGS : [...GOOD_TAGS, ...BAD_TAGS];
+  return (
+    <form className="card pad review-box" onSubmit={submit}>
+      <h2 className="h3">⭐ {t('rv_title')}</h2>
+      <p className="muted small">{t('rv_sub')}</p>
+      <div className="rv-stars" role="radiogroup" aria-label={t('rv_title')}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={`${n} – ${t('rv_stars')[n]}`}
+            className={n <= rating ? 'on' : ''} onClick={() => setRating(n)}>★</button>
+        ))}
+      </div>
+      <p className={`rv-word${rating && rating <= 2 ? ' bad' : ''}`}>{rating ? t('rv_stars')[rating] : t('rv_tap')}</p>
+      {rating > 0 && (
+        <>
+          <p className="rv-label">{rating >= 4 ? t('rv_good') : rating <= 2 ? t('rv_bad') : `${t('rv_good')} / ${t('rv_bad')}`}</p>
+          <div className="rv-chips">
+            {chips.map((x) => (
+              <button key={x} type="button" className={`rv-chip${tags.includes(x) ? ' on' : ''}${BAD_TAGS.includes(x) ? ' bad' : ''}`} aria-pressed={tags.includes(x)} onClick={() => toggle(x)}>{t(`rv_tag_${x}`)}</button>
+            ))}
+          </div>
+          <label className="rv-label" htmlFor="rv-comment">{t('rv_comment')}</label>
+          <textarea id="rv-comment" rows={2} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} placeholder={t('rv_comment_ph')} />
+          <label className="rv-label" htmlFor="rv-suggest">💡 {t('rv_suggest')}</label>
+          <textarea id="rv-suggest" rows={2} maxLength={1000} value={suggestion} onChange={(e) => setSuggestion(e.target.value)} placeholder={t('rv_suggest_ph')} />
+          <button className="btn btn-primary btn-block" disabled={busy}>{rv ? t('rv_update') : t('rv_submit')}</button>
+        </>
+      )}
+    </form>
+  );
+}
+
 export function OrdersPage() {
   const { customer, authReady, t } = useApp();
   const orders = useFetch(customer ? '/me/orders' : null, [customer?.id]);
@@ -34,6 +117,9 @@ export function OrdersPage() {
                   {o.is_gift ? '🎁 Gift · ' : ''}Delivery {fmtDate(o.delivery_date)} · {o.slot_label} · <strong>{inr(o.total)}</strong>
                 </p>
               </Link>
+              {o.status === 'delivered' && (o.review_rating
+                ? <span className="rated-chip" aria-label={`${o.review_rating} / 5`}>{'★'.repeat(o.review_rating)}</span>
+                : <Link to={`/orders/${o.id}#review`} className="btn btn-sm rate-btn">⭐ {t('rv_rate')}</Link>)}
               {(o.source === 'web' || !o.source) && <button className="btn btn-outline btn-sm reorder-btn" onClick={() => reorder(o.id)} disabled={busy === o.id}>🔁 {t('reorder')}</button>}
             </div>
           ))}
@@ -118,6 +204,8 @@ export function OrderDetailPage() {
         </div>
         <span className={`status status-${order.status} status-lg`}>{STATUS_TEXT[order.status]}</span>
       </div>
+
+      <div id="review"><ReviewBox order={order} onSaved={setOrder} /></div>
 
       {pendingSubs.map((item) => (
         <div key={item.id} className="alert alert-warn">

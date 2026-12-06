@@ -454,7 +454,7 @@ export async function loadOrder(runner, orderId) {
   );
   const order = rows[0];
   if (!order) return null;
-  const [items, gift, history, payments] = await Promise.all([
+  const [items, gift, history, payments, review] = await Promise.all([
     runner.query(
       `SELECT oi.*, p.slug,
               (SELECT url FROM product_images pi WHERE pi.product_id = oi.product_id ORDER BY sort_order, id LIMIT 1) AS image_url
@@ -469,6 +469,7 @@ export async function loadOrder(runner, orderId) {
       [orderId],
     ),
     runner.query('SELECT * FROM payments WHERE order_id = $1 ORDER BY created_at', [orderId]),
+    runner.query('SELECT * FROM order_reviews WHERE order_id = $1', [orderId]),
   ]);
   return {
     ...order,
@@ -476,6 +477,7 @@ export async function loadOrder(runner, orderId) {
     gift: gift.rows[0] || null,
     history: history.rows.map((h) => ({ ...h, label: STATUS_LABELS[h.status] || h.status })),
     payments: payments.rows,
+    review: review.rows[0] || null,
   };
 }
 

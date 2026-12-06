@@ -129,3 +129,23 @@ export function alertEnquiry(id, name, occasion, phone) {
     return [`🎉 NEW EVENT ENQUIRY — ${occasion || 'event'}`, `👤 ${name} ${phone || ''}`.trim(), base ? `${base}/enquiries/${id}` : null].filter(Boolean).join('\n');
   });
 }
+
+/** A customer rated a delivered order (low ratings first in the message, so they stand out) */
+export function alertReview(orderId) {
+  fire('on_reviews', async () => {
+    const { rows: [r] } = await query(
+      `SELECT rv.id, rv.rating, rv.comment, rv.suggestion, o.order_number, c.name AS customer_name, c.phone
+         FROM order_reviews rv JOIN orders o ON o.id = rv.order_id LEFT JOIN customers c ON c.id = rv.customer_id
+        WHERE rv.order_id = $1`, [orderId]);
+    if (!r) return null;
+    const base = adminBase();
+    const cut = (s) => (s && s.length > 200 ? `${s.slice(0, 200)}…` : s);
+    return [
+      `${r.rating <= 2 ? '⚠️ LOW RATING' : '⭐ NEW REVIEW'} ${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} — order ${r.order_number}`,
+      `👤 ${r.customer_name || ''} ${r.phone || ''}`.trim(),
+      r.comment ? `💬 ${cut(r.comment)}` : null,
+      r.suggestion ? `💡 ${cut(r.suggestion)}` : null,
+      base ? `${base}/reviews` : null,
+    ].filter(Boolean).join('\n');
+  });
+}

@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS = {
   alerts: {
     whatsapp_enabled: false, whatsapp_phone: '+91 86886 87412', whatsapp_apikey: '', // owner's WhatsApp
     telegram_enabled: false, telegram_bot_token: '', telegram_chat_ids: '',
-    on_orders: true, on_price_requests: true, on_enquiries: true,
+    on_orders: true, on_price_requests: true, on_enquiries: true, on_reviews: true,
   },
   payments: {
     cod: { enabled: true, label: 'Cash on delivery' },

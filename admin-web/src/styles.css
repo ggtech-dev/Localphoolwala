@@ -414,3 +414,34 @@ a.pr-row:hover { border-color: var(--brand-2); box-shadow: 0 4px 14px rgba(0, 0,
 /* order alerts test results */
 .ok-text { color: #15803d; }
 .error-text { color: #b91c1c; }
+
+/* ---- Customer reviews ---- */
+.stars { color: #f0a500; letter-spacing: 1px; font-size: 1rem; white-space: nowrap; }
+.stars-big { font-size: 1.35rem; }
+.stars-off { color: #d9dce3; }
+.stars-low { color: #e8590c; }
+.stat-bad { border-left: 4px solid var(--danger); }
+.review-bars { gap: 3px; }
+.bar-row { display: grid; grid-template-columns: 30px 1fr 28px; align-items: center; gap: 8px; border: 0; background: none; padding: 1px 4px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-align: left; }
+.bar-row:hover, .bar-row.on { background: #fbeef4; }
+.bar { height: 8px; background: #eef0f4; border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: #f0a500; border-radius: 99px; }
+.bar > span.low { background: #e8590c; }
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.rv-tag { background: #e9f6ec; color: #22672f; border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; font-weight: 600; }
+.rv-tag.bad { background: #fdecea; color: #b02a2a; }
+.review-list { display: grid; gap: 12px; }
+.review-card { display: grid; gap: 8px; border-left: 4px solid #d9dce3; }
+.review-card.unseen { border-left-color: var(--brand-2); background: #fffafc; }
+.review-card.low { border-left-color: var(--danger); }
+.review-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.review-name { font-size: 1.05rem; }
+.review-right { text-align: right; }
+.review-items { margin: 0; }
+.review-text { margin: 0; padding: 10px 12px; background: #f7f8fb; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-suggest { background: #fff8e6; border-left: 3px solid #f0a500; }
+.review-note { margin: 0; background: #eef4ff; padding: 6px 10px; border-radius: 8px; }
+.review-card textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+.review-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 640px) { .review-right { text-align: left; } }
+.review-edit { display: grid; gap: 8px; }

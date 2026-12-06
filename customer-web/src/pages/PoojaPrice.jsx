@@ -9,6 +9,18 @@ import { useFetch, Spinner, ErrorBox, Empty, SignInForm, ProductImage } from '..
 import { inr, fmtDate, fmtDateTime, qtyText, dayLabel } from '../format.js';
 
 const EVENT_TYPES = ['Wedding', 'Engagement', 'Gruhapravesam', 'Naming ceremony (Barasala)', 'Temple pooja', 'Festival', 'Birthday / function', 'Other pooja or event'];
+// Each event: its icon and which item shelves to show first (wedding things for a wedding, not only pooja flowers)
+const EVENT_INFO = {
+  Wedding: ['💍', ['wedding', 'decor', 'garlands', 'bouquets', 'loose', 'fruits']],
+  Engagement: ['💐', ['wedding', 'bouquets', 'garlands', 'decor', 'loose', 'fruits']],
+  Gruhapravesam: ['🏠', ['functions', 'decor', 'loose', 'garlands', 'leaves', 'fruits']],
+  'Naming ceremony (Barasala)': ['👶', ['functions', 'decor', 'garlands', 'loose', 'fruits']],
+  'Temple pooja': ['🛕', ['temple', 'loose', 'garlands', 'leaves', 'fruits']],
+  Festival: ['🪔', ['festival', 'loose', 'garlands', 'leaves', 'decor', 'fruits']],
+  'Birthday / function': ['🎂', ['functions', 'bouquets', 'decor', 'garlands', 'fruits']],
+  'Other pooja or event': ['✏️', ['loose', 'garlands', 'temple', 'leaves', 'decor', 'fruits']],
+};
+const POOJA_SHELVES = ['loose', 'garlands', 'temple', 'leaves', 'fruits'];
 const EVENT_EXTRAS = ['Mandap decoration', 'Stage backdrop', 'Entrance toran', 'Car decoration', 'Bridal hair flowers (jada)', 'Welcome garlands', 'Fruit trays', 'Padi (steps) decoration'];
 // Words on the pooja / event price screens: [English, Telugu]. Chosen by the language button.
 const TX = {
@@ -114,6 +126,13 @@ const TX = {
   no_payment: ['No payment now. You only order if you accept the price.', 'ఇప్పుడు డబ్బు కట్టనవసరం లేదు. ధర ఒప్పుకుంటేనే ఆర్డర్ అవుతుంది.'],
   // shelf + search
   add_pooja: ['➕ Add pooja flowers & fruits', '➕ పూజ పూలు & పండ్లు జోడించండి'],
+  add_for: [(e) => `➕ Add flowers & decoration for the ${e}`, (e) => `➕ ${e} కోసం పూలు & డెకరేషన్ జోడించండి`],
+  pick_event: ['What is it for? Tap one', 'దేని కోసం? ఒకటి నొక్కండి'],
+  sh_wedding: ['💍 Wedding & occasions', '💍 పెళ్లి & సందర్భాలు'],
+  sh_functions: ['🎊 Functions', '🎊 శుభకార్యాలు'],
+  sh_decor: ['🏮 Decoration', '🏮 డెకరేషన్'],
+  sh_bouquets: ['💐 Bouquets', '💐 బొకేలు'],
+  sh_festival: ['🪔 Festival', '🪔 పండుగ'],
   hide: ['Hide ▲', 'దాచండి ▲'],
   show: ['Show ▼', 'చూపించండి ▼'],
   sh_loose: ['🌸 Loose flowers', '🌸 విడి పూలు'],
@@ -296,7 +315,10 @@ export function PoojaRequestPage() {
   const [lines, setLines] = useState(null); // [{product, quantity}]
   const [extras, setExtras] = useState([]);
   const [written, setWritten] = useState(''); // the customer's own list, one item per line
-  const [eventType, setEventType] = useState(EVENT_TYPES[0]);
+  const [eventType, setEventType] = useState(() => {
+    const want = new URLSearchParams(window.location.search).get('event');
+    return EVENT_TYPES.find((x) => x.toLowerCase() === String(want || '').toLowerCase()) || EVENT_TYPES[0];
+  });
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [date, setDate] = useState(null);
@@ -374,7 +396,7 @@ export function PoojaRequestPage() {
         {custom ? <Link to="/event-planner">{tx('events_bulk')}</Link> : <Link to="/flowers/god-seasonal-flowers">God's Seasonal Flowers</Link>} › <span>{custom ? tx('your_list') : nameOf(tpl)}</span>
       </nav>
       <div className="page-head">
-        <h1>{custom ? <Bi text={{ en: '📝 Your pooja / event list', te: '📝 మీ పూజ / వేడుక లిస్ట్' }} /> : `${tpl.icon} ${nameOf(tpl)}`}</h1>
+        <h1>{custom ? <Bi text={{ en: `${EVENT_INFO[eventType][0]} Your ${eventType === 'Other pooja or event' ? 'pooja / event' : eventType.toLowerCase()} list`, te: `${EVENT_INFO[eventType][0]} మీ ${eventType === 'Other pooja or event' ? 'పూజ / వేడుక' : EVENT_TE[eventType]} లిస్ట్` }} /> : `${tpl.icon} ${nameOf(tpl)}`}</h1>
         {custom
           ? <Bi as="p" className="muted" text={{ en: 'Add flowers, fruits and decoration. The shop sends a price — you can bargain before you order.', te: 'పూలు, పండ్లు, డెకరేషన్ జోడించండి. షాప్ ధర పంపుతుంది — ఆర్డర్ చేసే ముందు మీరు బేరం చేయవచ్చు.' }} />
           : <p className="muted">{tpl.description}</p>}
@@ -389,9 +411,17 @@ export function PoojaRequestPage() {
         <h2 className="h3"><span className="num-badge">1</span> {tx('your_list')}</h2>
         {custom && (
           <div className="form-grid">
-            <label className="field"><span>{tx('what_for')}</span>
-              <select value={eventType} onChange={(e) => setEventType(e.target.value)}>{EVENT_TYPES.map((x) => <option key={x} value={x}>{tx.te ? EVENT_TE[x] || x : x}</option>)}</select>
-            </label>
+            <div className="field event-pick-field">
+              <span id="event-pick-label">{tx('pick_event')}</span>
+              <div className="event-pick" role="radiogroup" aria-labelledby="event-pick-label">
+                {EVENT_TYPES.map((x) => (
+                  <button key={x} type="button" role="radio" aria-checked={eventType === x} className={`event-tile${eventType === x ? ' on' : ''}`} onClick={() => setEventType(x)}>
+                    <span className="event-tile-icon" aria-hidden="true">{EVENT_INFO[x][0]}</span>
+                    <span className="event-tile-name">{tx.te ? EVENT_TE[x] || x : x.replace('Gruhapravesam', 'Gruha­pravesam')}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
             {eventType === 'Other pooja or event' && <label className="field"><span>{tx('event_name')}</span><input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="e.g. Bhavani deeksha pooja" /></label>}
           </div>
         )}
@@ -405,7 +435,9 @@ export function PoojaRequestPage() {
             </li>
           ))}
         </ul>
-        <PoojaShelf inList={inList} onAdd={addLine} />
+        <PoojaShelf key={custom ? eventType : 'pooja'} inList={inList} onAdd={addLine}
+          shelves={custom ? EVENT_INFO[eventType][1] : POOJA_SHELVES}
+          heading={custom && !['Temple pooja', 'Other pooja or event'].includes(eventType) ? tx('add_for', tx.te ? EVENT_TE[eventType] : eventType.toLowerCase()) : tx('add_pooja')} />
         <AddProduct onAdd={addLine} />
 
         <h3 className="h4 extras-title">{tx('write_own')} <span className="muted small">{tx('write_hint')}</span></h3>
@@ -507,26 +539,32 @@ const SHELVES = [
   ['temple', 'sh_temple', 'category=temple-offerings'],
   ['leaves', 'sh_leaves', 'category=pooja-leaves'],
   ['fruits', 'sh_fruits', 'department=fruits'],
+  ['wedding', 'sh_wedding', 'category=weddings'],
+  ['functions', 'sh_functions', 'category=functions'],
+  ['decor', 'sh_decor', 'category=decorations'],
+  ['bouquets', 'sh_bouquets', 'category=bouquets'],
+  ['festival', 'sh_festival', 'category=festivals'],
 ];
 
 /** Tap-to-add tiles of the shop's pooja flowers, garlands, leaves and fruits */
-function PoojaShelf({ inList, onAdd }) {
+function PoojaShelf({ inList, onAdd, shelves = POOJA_SHELVES, heading }) {
   const { nameOf } = useApp();
   const tx = useTx();
-  const [shelf, setShelf] = useState('loose');
+  const [shelf, setShelf] = useState(shelves[0]);
   const [open, setOpen] = useState(true);
   const s = SHELVES.find(([k]) => k === shelf);
   const found = useFetch(open ? `/products?${s[2]}&limit=60` : null);
-  const items = (found.data?.products || []).filter((p) => !/basket|tray|bouquet/i.test(p.slug));
+  // Pooja shelves hide ready baskets / bouquets; event shelves (wedding, decoration, bouquets…) show everything
+  const items = (found.data?.products || []).filter((p) => !POOJA_SHELVES.includes(shelf) || !/basket|tray|bouquet/i.test(p.slug));
   return (
     <div className="pooja-shelf">
       <button type="button" className="shelf-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <strong>{tx('add_pooja')}</strong> <span className="muted small">{tx(open ? 'hide' : 'show')}</span>
+        <strong>{heading || tx('add_pooja')}</strong> <span className="muted small">{tx(open ? 'hide' : 'show')}</span>
       </button>
       {open && (
         <>
           <div className="shelf-tabs" role="tablist" aria-label="Pooja items">
-            {SHELVES.map(([k, label]) => (
+            {shelves.map((k) => SHELVES.find(([x]) => x === k)).filter(Boolean).map(([k, label]) => (
               <button key={k} type="button" role="tab" aria-selected={shelf === k} className={`chip chip-sm ${shelf === k ? 'chip-on' : ''}`} onClick={() => setShelf(k)}>{tx(label)}</button>
             ))}
           </div>

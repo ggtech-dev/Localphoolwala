@@ -15,6 +15,7 @@ import InventoryPage from './pages/Inventory.jsx';
 import DeliveryPage from './pages/Delivery.jsx';
 import { EnquiriesPage, EnquiryDetailPage } from './pages/Enquiries.jsx';
 import ReportsPage from './pages/Reports.jsx';
+import { ReviewsPage } from './pages/Reviews.jsx';
 import { SettingsPage, CustomersPage } from './pages/Settings.jsx';
 import './styles.css';
 
@@ -27,6 +28,7 @@ const NAV = [
   ['/queue', '🛵', 'Delivery queue', 'staff'],
   ['/orders', '📦', 'Orders', 'staff'],
   ['/price-requests', '🪔', 'Price requests', 'staff'],
+  ['/reviews', '⭐', 'Reviews', 'staff'],
   ['/inventory', '📅', 'Stock by date', 'staff'],
   ['/products', '🌸', 'Products', 'manager'],
   ['/categories', '🗂️', 'Categories', 'manager'],
@@ -99,7 +101,7 @@ function AlertBanner() {
 function Layout() {
   const { pathname } = useLocation();
   const { admin, logout, can, toast } = useAdmin();
-  const { connected, pending, priceTurn, soundOn, toggleSound } = useAlerts();
+  const { connected, pending, priceTurn, reviewsUnseen, soundOn, toggleSound } = useAlerts();
   const [open, setOpen] = useState(false);
   return (
     <div className="shell">
@@ -111,6 +113,7 @@ function Layout() {
               <span aria-hidden="true">{icon}</span> {label}
               {(to === '/orders' || to === '/queue') && pending.length > 0 && <b className="nav-count">{pending.length}</b>}
               {to === '/price-requests' && priceTurn > 0 && <b className="nav-count">{priceTurn}</b>}
+              {to === '/reviews' && reviewsUnseen > 0 && <b className="nav-count">{reviewsUnseen}</b>}
             </NavLink>
           ))}
         </nav>
@@ -137,6 +140,7 @@ function Layout() {
             <Route path="/inventory" element={<InventoryPage />} />
             <Route path="/price-requests" element={<PriceRequestsPage />} />
             <Route path="/price-requests/:id" element={<PriceRequestDetailPage />} />
+            <Route path="/reviews" element={<ReviewsPage />} />
             {can('manager') && <>
               <Route path="/products" element={<ProductsPage />} />
               <Route path="/products/new" element={<ProductEditPage />} />

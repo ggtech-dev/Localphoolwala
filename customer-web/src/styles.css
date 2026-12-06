@@ -1369,3 +1369,62 @@ h1 .bi-2, .section-title .bi-2 { font-family: inherit; font-size: 0.6em; font-we
 .track-link { position: relative; }
 .track-badge { background: #16a34a; }
 .header-actions .track-link .track-badge { right: auto; left: 22px; top: 2px; }
+
+/* ---- Review after delivery ---- */
+#review:empty { display: none; }
+#review { scroll-margin-top: 80px; }
+.review-box { margin-bottom: 14px; border: 2px solid var(--gold-500); background: linear-gradient(180deg, var(--gold-50), #fff 60%); }
+.review-box.done { border-width: 1px; border-color: var(--line); background: #fff; }
+.review-box h2 { margin-bottom: 2px; }
+.rv-stars { display: flex; gap: 6px; justify-content: center; margin: 10px 0 2px; }
+.rv-stars button { font-size: 2.6rem; line-height: 1; background: none; border: 0; padding: 2px 4px; color: #d6d3d1; cursor: pointer; transition: transform 0.1s, color 0.1s; }
+.rv-stars button.on { color: var(--gold-500); }
+.rv-stars button:active { transform: scale(1.2); }
+.rv-word { text-align: center; font-weight: 700; color: var(--gold-700); margin: 0 0 8px; min-height: 1.4em; }
+.rv-word.bad { color: var(--kumkum); }
+.rv-label { display: block; font-weight: 700; font-size: 0.92rem; margin: 12px 0 6px; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-chip { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 12px; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--ink); }
+.rv-chip.on { background: var(--green-50); border-color: var(--green-600); color: var(--green-700); }
+.rv-chip.bad.on { background: #fef2f2; border-color: var(--kumkum); color: var(--kumkum); }
+span.rv-chip { cursor: default; padding: 4px 10px; font-size: 0.82rem; }
+.review-box textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; resize: vertical; }
+.review-box .btn-block { margin-top: 14px; }
+.rv-stars-show { font-size: 1.5rem; color: var(--gold-500); margin: 6px 0; }
+.rv-stars-show .off { color: #d6d3d1; }
+.rv-stars-show small { font-size: 0.9rem; color: var(--ink); font-weight: 600; margin-left: 6px; }
+.rv-quote { margin: 8px 0 0; background: var(--surface, #fafaf9); padding: 8px 10px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rate-btn { background: var(--gold-500); color: #3b2a00; border: 0; font-weight: 700; white-space: nowrap; }
+.rated-chip { color: var(--gold-500); font-size: 0.95rem; white-space: nowrap; }
+.order-row { flex-wrap: wrap; }
+@media (max-width: 640px) { .order-row-main { flex-basis: 100%; } .order-row { row-gap: 10px; } }
+
+/* ---- Event picker on "Make a list" ---- */
+.event-pick-field { grid-column: 1 / -1; }
+.event-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.event-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 82px; padding: 8px 4px;
+  border: 2px solid var(--line); border-radius: 14px; background: #fff; cursor: pointer; font: inherit; color: var(--ink); text-align: center; transition: border-color 0.15s, background 0.15s, transform 0.1s; }
+.event-tile:hover { border-color: var(--brand-200); }
+.event-tile:active { transform: scale(0.97); }
+.event-tile.on { border-color: var(--brand-600); background: var(--brand-50); box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15); }
+.event-tile-icon { font-size: 1.6rem; line-height: 1; }
+.event-tile-name { font-size: 0.82rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.event-tile.on .event-tile-name { color: var(--brand-800); }
+@media (max-width: 420px) { .event-tile { min-height: 74px; } .event-tile-icon { font-size: 1.4rem; } .event-tile-name { font-size: 0.74rem; } }
+
+/* Banner text keeps its colour on mouse-over (the general link hover colour made it dark red on dark) */
+.promo-slide:hover, .promo-slide:focus-visible { color: #fff; }
+.promo-gold:hover, .promo-gold:focus-visible { color: #3b1d06; }
+
+/* Event tiles: two wider tiles per row on phones, so long names are not broken mid-word */
+@media (max-width: 560px) {
+  .event-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-tile { flex-direction: row; justify-content: flex-start; gap: 10px; min-height: 56px; padding: 8px 12px; text-align: left; }
+  .event-tile-icon { font-size: 1.5rem; }
+  .event-tile-name { font-size: 0.88rem; overflow-wrap: normal; }
+}
+@media (max-width: 560px) {
+  .event-tile { gap: 8px; padding: 8px 10px; }
+  .event-tile-icon { font-size: 1.3rem; flex: 0 0 auto; }
+  .event-tile-name { font-size: 0.84rem; min-width: 0; overflow-wrap: anywhere; }
+}

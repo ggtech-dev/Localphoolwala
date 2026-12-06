@@ -63,6 +63,7 @@ export function AlertProvider({ children }) {
   const { admin } = useAdmin();
   const [pending, setPending] = useState([]); // unacknowledged new orders
   const [priceTurn, setPriceTurn] = useState(0); // pooja price requests waiting for the shop
+  const [reviewsUnseen, setReviewsUnseen] = useState(0); // customer reviews not read yet
   const [connected, setConnected] = useState(false);
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('pp_sound') !== 'off');
   const [version, setVersion] = useState(0); // bump to refresh open lists
@@ -73,6 +74,7 @@ export function AlertProvider({ children }) {
   const refreshPending = useCallback(() => {
     api('/orders?unacknowledged=1').then((r) => setPending(r.orders)).catch(() => {});
     api('/price-requests/count').then((r) => setPriceTurn(r.turn)).catch(() => {});
+    api('/reviews/count').then((r) => setReviewsUnseen(r.unseen)).catch(() => {});
   }, []);
 
   const unlockAudio = useCallback(() => {
@@ -127,7 +129,7 @@ export function AlertProvider({ children }) {
             }
           }
         });
-        for (const ev of ['order.updated', 'order.acknowledged', 'enquiry.created', 'enquiry.updated']) {
+        for (const ev of ['order.updated', 'order.acknowledged', 'enquiry.created', 'enquiry.updated', 'review.created']) {
           es.addEventListener(ev, () => { refreshPending(); setVersion((v) => v + 1); });
         }
       } catch {
@@ -161,7 +163,7 @@ export function AlertProvider({ children }) {
   const enableBrowserNotifications = () => 'Notification' in window && Notification.requestPermission();
 
   return (
-    <AlertContext.Provider value={{ pending, priceTurn, connected, soundOn, toggleSound, acknowledge, version, enableBrowserNotifications, refreshPending }}>
+    <AlertContext.Provider value={{ pending, priceTurn, reviewsUnseen, connected, soundOn, toggleSound, acknowledge, version, enableBrowserNotifications, refreshPending }}>
       {children}
     </AlertContext.Provider>
   );
