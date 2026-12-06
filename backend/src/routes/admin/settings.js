@@ -58,6 +58,7 @@ const settingsSchema = z.object({
     asap_daily_capacity: z.coerce.number().int().min(0).max(10000),
     low_stock_alert: z.boolean().optional().default(true),
     first_order_free_delivery: z.boolean().optional().default(true),
+    queue_now_hours: z.coerce.number().int().min(1, 'Now list: at least 1 hour').max(48, 'Now list: at most 48 hours').optional().default(4),
   }).optional(),
   alerts: z.object({
     whatsapp_enabled: z.boolean(),

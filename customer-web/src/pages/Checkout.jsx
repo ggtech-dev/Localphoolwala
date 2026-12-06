@@ -313,7 +313,7 @@ export default function CheckoutPage() {
                 })()}
                 {options.data.reason && !options.data.slots.length && <div className="alert alert-warn">{options.data.reason}</div>}
                 <div className="slot-list" role="radiogroup" aria-label="Delivery time">
-                  {date === config.today && (
+                  {date === config.today && !options.data.asap.hidden && (
                     <button role="radio" aria-checked={delivery?.type === 'asap'} disabled={!options.data.asap.available}
                       className={`slot slot-asap ${delivery?.type === 'asap' ? 'on' : ''}`} onClick={() => setDelivery({ type: 'asap' })}>
                       <strong>⚡ As soon as possible</strong>

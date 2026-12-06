@@ -13,8 +13,9 @@ export const DEFAULT_SETTINGS = {
   ordering: {
     max_days_ahead: 30,
     max_orders_per_day: 200,
-    asap_enabled: true,
+    asap_enabled: false, // express delivery off while one person delivers (Admin → Settings to switch on)
     asap_daily_capacity: 40,
+    queue_now_hours: 4, // Delivery queue: orders due within this many hours are in "Now", the rest in "Later"
     low_stock_alert: true,
     first_order_free_delivery: true, // offer: free delivery on the first order, once per mobile number
   },

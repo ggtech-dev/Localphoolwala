@@ -5,6 +5,7 @@ import { parse, notFound, badRequest, conflict } from '../../lib/errors.js';
 import { requireAdmin } from '../../middleware/auth.js';
 import { broadcastAdmin } from '../../lib/events.js';
 import { todayIST } from '../../lib/time.js';
+import { getSettings } from '../../lib/settings.js';
 import { loadOrder, changeOrderStatus, addHistory, notifyCustomer, STATUS_LABELS, OPEN_STATUSES } from '../../services/orders.js';
 
 const router = Router();
@@ -80,7 +81,8 @@ router.get('/orders', guard, async (req, res) => {
 });
 
 /**
- * Delivery queue: every open order (new → out for delivery), soonest due first,
+ * Delivery queue: every open order (new → out for delivery), soonest due first — the page splits it into
+ * "Now" (due within queue_now_hours, in progress, late, or new and waiting to be accepted) and "Later",
  * with items, address and money to collect — one screen for the person who prepares and delivers.
  */
 router.get('/queue', guard, async (_req, res) => {
@@ -100,7 +102,9 @@ router.get('/queue', guard, async (_req, res) => {
       ORDER BY COALESCE(o.window_start, o.created_at), o.created_at`,
     [OPEN_STATUSES],
   );
-  res.json({ today: todayIST(), orders: rows });
+  const { ordering } = await getSettings();
+  // now: server time, so the Now / Later split does not depend on the phone's clock being right
+  res.json({ today: todayIST(), now: new Date().toISOString(), now_hours: Number(ordering.queue_now_hours) || 4, orders: rows });
 });
 
 router.get('/orders/:id', guard, async (req, res) => {

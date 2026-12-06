@@ -160,10 +160,12 @@ export function AlertProvider({ children }) {
     localStorage.setItem('pp_sound', next ? 'on' : 'off');
     if (next && audioRef.current) beep(audioRef.current);
   };
+  // One beep (if sound is on) — e.g. when a Later order moves into the Delivery queue's Now list
+  const ring = useCallback(() => { if (soundRef.current && audioRef.current) beep(audioRef.current); }, []);
   const enableBrowserNotifications = () => 'Notification' in window && Notification.requestPermission();
 
   return (
-    <AlertContext.Provider value={{ pending, priceTurn, reviewsUnseen, connected, soundOn, toggleSound, acknowledge, version, enableBrowserNotifications, refreshPending }}>
+    <AlertContext.Provider value={{ pending, priceTurn, reviewsUnseen, ring, connected, soundOn, toggleSound, acknowledge, version, enableBrowserNotifications, refreshPending }}>
       {children}
     </AlertContext.Provider>
   );

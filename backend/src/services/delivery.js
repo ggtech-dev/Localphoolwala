@@ -69,9 +69,11 @@ export async function getDeliveryOptions(runner = { query }, { pincode, date, se
   const earliest = new Date(now.getTime() + leadTimeHours * 3600 * 1000);
 
   // ---- As soon as possible (today only) ----
-  if (date !== today) {
+  if (!settings.ordering.asap_enabled) {
+    result.asap = { available: false, hidden: true, reason: 'Express delivery is switched off' };
+  } else if (date !== today) {
     result.asap = { available: false, reason: 'Express delivery is only for today' };
-  } else if (!settings.ordering.asap_enabled || !area.asap_enabled) {
+  } else if (!area.asap_enabled) {
     result.asap = { available: false, reason: 'Express delivery is not available in your area' };
   } else if (leadTimeHours > 0) {
     result.asap = { available: false, reason: `Some items need ${leadTimeHours} hours notice` };

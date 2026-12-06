@@ -453,3 +453,19 @@ a.pr-row:hover { border-color: var(--brand-2); box-shadow: 0 4px 14px rgba(0, 0,
 .bp-has-deity img { margin-left: 0; }
 .bp-has-deity img.bp-deity { order: 0; width: auto; height: 96px; border-radius: 12px; border: 3px solid #fbbf24; object-fit: contain; background: radial-gradient(circle at 50% 32%, #fff7d6, #fde68a 22%, #f59e0b 52%, #9a3412 88%); }
 .bp-has-deity img:not(.bp-deity) { order: 1; width: 36px; height: 36px; border-width: 2px; }
+
+/* ---- Delivery queue: Now / Later ---- */
+.queue-lists { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 12px; }
+.queue-list-tab { display: grid; gap: 2px; text-align: left; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; color: var(--ink); }
+.queue-list-tab b { display: inline-block; margin-left: 6px; min-width: 26px; padding: 0 8px; border-radius: 999px; background: #f1f2f6; font-size: 0.95rem; text-align: center; }
+.queue-list-tab small { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.queue-list-tab.on { border-color: var(--brand-2); background: #fdf2f7; }
+.queue-list-tab.on b { background: var(--brand-2); color: #fff; }
+.queue-section { font-size: 1rem; margin: 14px 0 8px; }
+.queue-daychip { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #e7f0ff; color: #1d4ed8; font-size: 0.78rem; font-weight: 800; vertical-align: 1px; }
+.later-day { margin-bottom: 18px; }
+.market-list { margin-bottom: 10px; border-left: 4px solid #f0a500; background: #fffdf5; }
+.market-list summary { cursor: pointer; font-weight: 800; }
+.market-table { margin-top: 10px; }
+.market-table td, .market-table th { padding: 6px 8px; }
+.qlt-title { display: flex; align-items: center; gap: 4px; } .qlt-title b { margin-left: 6px; }
