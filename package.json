@@ -1,0 +1,44 @@
+{
+  "name": "phoolwala-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LocalPhoolwala franchise marketplace: customer, shop, delivery partner, franchise admin and super admin apps on one API",
+  "workspaces": [
+    "shared",
+    "backend",
+    "apps/customer",
+    "apps/shop",
+    "apps/agent",
+    "apps/admin",
+    "apps/superadmin"
+  ],
+  "scripts": {
+    "db:migrate": "npm --workspace backend run migrate",
+    "db:catalog": "npm --workspace backend run seed:catalog",
+    "db:demo": "npm --workspace backend run seed:demo --",
+    "db:demo:reset": "npm --workspace backend run seed:demo -- --reset",
+    "dev": "concurrently -k -n api,customer,shop,agent,admin,super -c green,magenta,yellow,cyan,blue,red \"npm --workspace backend run dev\" \"npm --workspace apps/customer run dev\" \"npm --workspace apps/shop run dev\" \"npm --workspace apps/agent run dev\" \"npm --workspace apps/admin run dev\" \"npm --workspace apps/superadmin run dev\"",
+    "dev:api": "npm --workspace backend run dev",
+    "dev:customer": "npm --workspace apps/customer run dev",
+    "dev:shop": "npm --workspace apps/shop run dev",
+    "dev:agent": "npm --workspace apps/agent run dev",
+    "dev:admin": "npm --workspace apps/admin run dev",
+    "dev:super": "npm --workspace apps/superadmin run dev",
+    "build": "npm --workspace apps/customer run build && npm --workspace apps/shop run build && npm --workspace apps/agent run build && npm --workspace apps/admin run build && npm --workspace apps/superadmin run build",
+    "test:api": "npm --workspace backend run test:e2e",
+    "test:ui": "node tests/ui/run-ui-tests.mjs",
+    "test:smoke": "node tests/smoke/run-smoke.mjs",
+    "test:devices": "node tests/devices/run-devices.mjs",
+    "icons:apps": "node scripts/make-app-icons.mjs",
+    "db:verify": "npm --workspace backend run verify:reports",
+    "test:load": "npm --workspace backend run test:load",
+    "preview": "concurrently -k -n customer,shop,agent,admin,super \"npm --workspace apps/customer run preview\" \"npm --workspace apps/shop run preview\" \"npm --workspace apps/agent run preview\" \"npm --workspace apps/admin run preview\" \"npm --workspace apps/superadmin run preview\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "playwright-core": "^1.66.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

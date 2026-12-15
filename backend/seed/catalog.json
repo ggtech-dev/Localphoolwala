@@ -1,0 +1,2142 @@
+{
+  "exported_from": "LocalPhoolwala single-shop catalogue",
+  "categories": [
+    {
+      "slug": "karthika-shiva-pooja",
+      "name": "Karthika Masam – Shiva Pooja",
+      "name_te": "కార్తీక మాసం – శివ పూజ",
+      "description": "Bilva (maredu) leaves, lotus, jasmine, white chamanthi and garlands for Karthika Somavaram, Pournami and daily Shiva pooja. Banana leaves for Karthika deepam.",
+      "icon": "🔱",
+      "image_url": null,
+      "sort_order": 1,
+      "department": "flowers"
+    },
+    {
+      "slug": "loose-flowers",
+      "name": "Vidi Poolu (Loose Flowers)",
+      "name_te": "విడి పూలు",
+      "description": "Fresh loose flowers by weight, string or piece.",
+      "icon": "🌸",
+      "image_url": "/uploads/categories/loose-flowers.webp",
+      "sort_order": 2,
+      "department": "flowers"
+    },
+    {
+      "slug": "garlands",
+      "name": "Dandalu (Garlands)",
+      "name_te": "దండలు",
+      "description": "Malle dandalu, banthi and gulabi garlands, tulasi mala, poola jada and wedding garlands.",
+      "icon": "🌼",
+      "image_url": "/uploads/categories/garlands.webp",
+      "sort_order": 3,
+      "department": "flowers"
+    },
+    {
+      "slug": "pooja-leaves",
+      "name": "Pooja Aakulu (Leaves)",
+      "name_te": "పూజ ఆకులు",
+      "description": "Tulasi, maredu, garika, mango, neem and banana leaves, and Vinayaka Chavithi patri.",
+      "icon": "🌿",
+      "image_url": "/uploads/categories/pooja-leaves.webp",
+      "sort_order": 4,
+      "department": "flowers"
+    },
+    {
+      "slug": "god-seasonal-flowers",
+      "name": "God's Seasonal Flowers",
+      "name_te": "దేవుడి సీజన్ పూలు",
+      "description": "Flowers and garlands for the deeksha seasons — Ayyappa Swamy Mandala pooja (November–January): tulasi mala, jasmine, marigold, lotus and temple garlands.",
+      "icon": "🪔",
+      "image_url": "/uploads/categories/god-seasonal-flowers.webp",
+      "sort_order": 5,
+      "department": "flowers"
+    },
+    {
+      "slug": "daily-pooja",
+      "name": "Daily Pooja",
+      "name_te": "నిత్య పూజ",
+      "description": "Loose flowers, small garlands and ready pooja sets for every day.",
+      "icon": "🪔",
+      "image_url": "/uploads/categories/daily-pooja.webp",
+      "sort_order": 6,
+      "department": "flowers"
+    },
+    {
+      "slug": "bouquets",
+      "name": "Bouquets",
+      "name_te": "బొకేలు",
+      "description": "Birthday, anniversary, congratulations and just-because bouquets.",
+      "icon": "💐",
+      "image_url": "/uploads/categories/bouquets.webp",
+      "sort_order": 7,
+      "department": "flowers"
+    },
+    {
+      "slug": "weddings",
+      "name": "Weddings & Other Occasions",
+      "name_te": "పెళ్లి & ఇతర సందర్భాలు",
+      "description": "Varmala, bridal flowers and wedding decoration — plus congratulations, thank-you and condolence flowers.",
+      "icon": "💍",
+      "image_url": "/uploads/categories/weddings.webp",
+      "sort_order": 8,
+      "department": "flowers"
+    },
+    {
+      "slug": "functions",
+      "name": "Functions & Ceremonies",
+      "name_te": "శుభకార్యాలు",
+      "description": "Housewarming, naming ceremony, birthdays and family events.",
+      "icon": "🎉",
+      "image_url": "/uploads/categories/functions.webp",
+      "sort_order": 9,
+      "department": "flowers"
+    },
+    {
+      "slug": "festivals",
+      "name": "Telangana Festivals",
+      "name_te": "పండుగలు",
+      "description": "Bathukamma, Bonalu, Ugadi, Sankranti, Dasara, Diwali and more.",
+      "icon": "🌼",
+      "image_url": "/uploads/categories/festivals.webp",
+      "sort_order": 10,
+      "department": "flowers"
+    },
+    {
+      "slug": "decorations",
+      "name": "Home & Door Decorations",
+      "name_te": "అలంకరణ",
+      "description": "Torans, entrance garlands and flower strings.",
+      "icon": "🏵️",
+      "image_url": "/uploads/categories/decorations.webp",
+      "sort_order": 11,
+      "department": "flowers"
+    },
+    {
+      "slug": "temple-offerings",
+      "name": "Temple Offerings",
+      "name_te": "గుడి పూజ",
+      "description": "Garlands, baskets and larger flower sets for the temple.",
+      "icon": "🛕",
+      "image_url": "/uploads/categories/temple-offerings.webp",
+      "sort_order": 12,
+      "department": "flowers"
+    },
+    {
+      "slug": "daily-fruits",
+      "name": "Daily Fruits",
+      "name_te": "రోజువారీ పండ్లు",
+      "description": "Bananas, apples, pomegranate, guava and more — fresh every day.",
+      "icon": "🍌",
+      "image_url": "/uploads/categories/daily-fruits.webp",
+      "sort_order": 20,
+      "department": "fruits"
+    },
+    {
+      "slug": "seasonal-fruits",
+      "name": "Seasonal Fruits",
+      "name_te": "సీజన్ పండ్లు",
+      "description": "Mangoes, seetaphal, ice apple, litchi and other fruits of the season.",
+      "icon": "🥭",
+      "image_url": "/uploads/categories/seasonal-fruits.webp",
+      "sort_order": 21,
+      "department": "fruits"
+    },
+    {
+      "slug": "pooja-fruits",
+      "name": "Pooja Fruits",
+      "name_te": "పూజ పండ్లు",
+      "description": "Coconuts, bananas, maredu, velaga and ready pooja fruit packs.",
+      "icon": "🥥",
+      "image_url": "/uploads/categories/pooja-fruits.webp",
+      "sort_order": 22,
+      "department": "fruits"
+    },
+    {
+      "slug": "exotic-fruits",
+      "name": "Exotic Fruits",
+      "name_te": "విదేశీ పండ్లు",
+      "description": "Kiwi, avocado, strawberries, cherries, dates and more.",
+      "icon": "🥝",
+      "image_url": "/uploads/categories/exotic-fruits.webp",
+      "sort_order": 23,
+      "department": "fruits"
+    },
+    {
+      "slug": "fruit-baskets",
+      "name": "Gift Baskets & Trays",
+      "name_te": "పండ్ల బుట్టలు & ట్రేలు",
+      "description": "Fruit gift baskets and fresh-cut fruit trays for functions.",
+      "icon": "🧺",
+      "image_url": "/uploads/categories/fruit-baskets.webp",
+      "sort_order": 24,
+      "department": "fruits"
+    }
+  ],
+  "products": [
+    {
+      "slug": "bilva-leaves",
+      "name": "Bilva Leaves (Maredu)",
+      "name_te": "మారేడు దళాలు",
+      "description": "For Shiva pooja",
+      "sell_unit": "bunch",
+      "unit_label": "bunch",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/bilva-leaves.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "pooja-leaves",
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 1,
+      "department": "flowers"
+    },
+    {
+      "slug": "marigold-banti-loose",
+      "name": "Loose Marigold (orange)",
+      "name_te": "విడి బంతి పూలు",
+      "description": "Fresh orange & yellow marigolds for pooja and decoration",
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 20,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/marigold-banti-loose.webp",
+      "categories": [
+        "loose-flowers",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "festivals"
+      ],
+      "sort_order": 2,
+      "department": "flowers"
+    },
+    {
+      "slug": "jasmine-malle-string",
+      "name": "Jasmine String (Malle Danda)",
+      "name_te": "మల్లె పూల దండ",
+      "description": "Hand-strung fragrant jasmine for pooja or hair",
+      "sell_unit": "string",
+      "unit_label": "1 mura (approx. 1.2 m)",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "max_qty": 30,
+      "image_url": "/uploads/products/flowers-garlands/jasmine-malle-string.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "garlands",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "weddings"
+      ],
+      "sort_order": 3,
+      "department": "flowers"
+    },
+    {
+      "slug": "bridal-hair-flowers-jada",
+      "name": "Bridal Flower Jada",
+      "name_te": "పెళ్ళికూతురు పూల జడ",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "full-length jada",
+      "unit_grams": null,
+      "suggested_price": 1499,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/bridal-hair-flowers-jada.webp",
+      "categories": [
+        "garlands",
+        "weddings"
+      ],
+      "sort_order": 4,
+      "department": "flowers"
+    },
+    {
+      "slug": "chrysanthemum-chamanthi-loose",
+      "name": "Loose Chrysanthemum (white)",
+      "name_te": "విడి తెల్ల చామంతి పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 25,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/chrysanthemum-chamanthi-loose.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "festivals"
+      ],
+      "sort_order": 5,
+      "department": "flowers"
+    },
+    {
+      "slug": "ugadi-mango-leaf-toran",
+      "name": "Mango Leaf Toran",
+      "name_te": "మామిడి ఆకుల తోరణం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "approx. 5 ft",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-festivals/ugadi-mango-leaf-toran.webp",
+      "categories": [
+        "festivals",
+        "decorations"
+      ],
+      "sort_order": 6,
+      "department": "flowers"
+    },
+    {
+      "slug": "kids-flower-jada",
+      "name": "Kids Flower Jada",
+      "name_te": "పిల్లల పూల జడ",
+      "description": "For half-saree functions, festivals and school events",
+      "sell_unit": "set",
+      "unit_label": "short jada for girls",
+      "unit_grams": null,
+      "suggested_price": 499,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/kids-flower-jada.webp",
+      "categories": [
+        "garlands",
+        "functions"
+      ],
+      "sort_order": 7,
+      "department": "flowers"
+    },
+    {
+      "slug": "rose-petals-pack",
+      "name": "Rose Petals",
+      "name_te": "గులాబీ రేకులు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 30,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/rose-petals-pack.webp",
+      "categories": [
+        "loose-flowers",
+        "weddings",
+        "functions"
+      ],
+      "sort_order": 8,
+      "department": "flowers"
+    },
+    {
+      "slug": "tulsi-mala",
+      "name": "Tulasi Garland",
+      "name_te": "తులసి మాల",
+      "description": null,
+      "sell_unit": "garland",
+      "unit_label": "approx. 2 ft",
+      "unit_grams": null,
+      "suggested_price": 50,
+      "max_qty": 20,
+      "image_url": "/uploads/products/flowers-garlands/tulsi-mala.webp",
+      "categories": [
+        "garlands",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 9,
+      "department": "flowers"
+    },
+    {
+      "slug": "diwali-dasara-marigold-toran",
+      "name": "Marigold Door Toran",
+      "name_te": "బంతి పూల తోరణం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "approx. 5 ft",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-festivals/diwali-dasara-marigold-toran.webp",
+      "categories": [
+        "festivals",
+        "decorations"
+      ],
+      "sort_order": 10,
+      "department": "flowers"
+    },
+    {
+      "slug": "vehicle-pooja-garland",
+      "name": "Vehicle Pooja Garland",
+      "name_te": "వాహన పూజ దండ",
+      "description": "For a new bike or car, and Dasara Ayudha pooja",
+      "sell_unit": "garland",
+      "unit_label": "marigold & rose",
+      "unit_grams": null,
+      "suggested_price": 150,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/vehicle-pooja-garland.webp",
+      "categories": [
+        "garlands",
+        "weddings",
+        "festivals"
+      ],
+      "sort_order": 11,
+      "department": "flowers"
+    },
+    {
+      "slug": "lotus-tamara",
+      "name": "Lotus",
+      "name_te": "తామర పువ్వు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 flower",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-loose/lotus-tamara.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 12,
+      "department": "flowers"
+    },
+    {
+      "slug": "varmala-rose-jasmine",
+      "name": "Wedding Garlands (pair)",
+      "name_te": "పెళ్ళి దండలు",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "pair of garlands",
+      "unit_grams": null,
+      "suggested_price": 2999,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/varmala-rose-jasmine.webp",
+      "categories": [
+        "garlands",
+        "weddings"
+      ],
+      "sort_order": 13,
+      "department": "flowers"
+    },
+    {
+      "slug": "tangedu-poolu",
+      "name": "Tangedu Flowers",
+      "name_te": "తంగేడు పూలు",
+      "description": "The golden flower of Bathukamma",
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 20,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-festivals/tangedu-poolu.webp",
+      "categories": [
+        "loose-flowers",
+        "festivals"
+      ],
+      "sort_order": 14,
+      "department": "flowers"
+    },
+    {
+      "slug": "tribute-garland",
+      "name": "Tribute Garland",
+      "name_te": "శ్రద్ధాంజలి హారం",
+      "description": "White chrysanthemum and rose, for paying respects",
+      "sell_unit": "garland",
+      "unit_label": "approx. 3 ft",
+      "unit_grams": null,
+      "suggested_price": 399,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/tribute-garland.webp",
+      "categories": [
+        "garlands",
+        "weddings"
+      ],
+      "sort_order": 15,
+      "department": "flowers"
+    },
+    {
+      "slug": "anniversary-hearts-bouquet",
+      "name": "Red Rose Bouquet",
+      "name_te": "ఎర్ర గులాబీ బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "20 red roses",
+      "unit_grams": null,
+      "suggested_price": 899,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-wedding-decor/anniversary-hearts-bouquet.webp",
+      "categories": [
+        "bouquets"
+      ],
+      "sort_order": 16,
+      "department": "flowers"
+    },
+    {
+      "slug": "condolence-white-wreath",
+      "name": "Floral Wreath",
+      "name_te": "పుష్ప చక్రం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "approx. 2 ft wreath",
+      "unit_grams": null,
+      "suggested_price": 1299,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/condolence-white-wreath.webp",
+      "categories": [
+        "garlands",
+        "weddings"
+      ],
+      "sort_order": 17,
+      "department": "flowers"
+    },
+    {
+      "slug": "loose-marigold-yellow",
+      "name": "Loose Marigold (yellow)",
+      "name_te": "విడి పసుపు బంతి పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 20,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/loose-marigold-yellow.webp",
+      "categories": [
+        "loose-flowers",
+        "daily-pooja",
+        "festivals"
+      ],
+      "sort_order": 18,
+      "department": "flowers"
+    },
+    {
+      "slug": "malle-kanakambaram-string",
+      "name": "Jasmine & Kanakambaram String",
+      "name_te": "మల్లె కనకాంబరం దండ",
+      "description": "For hair and for Ammavaru",
+      "sell_unit": "string",
+      "unit_label": "1 mura (approx. 1.2 m)",
+      "unit_grams": null,
+      "suggested_price": 80,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/malle-kanakambaram-string.webp",
+      "categories": [
+        "garlands",
+        "daily-pooja",
+        "weddings"
+      ],
+      "sort_order": 19,
+      "department": "flowers"
+    },
+    {
+      "slug": "gunugu-poolu",
+      "name": "Gunugu Flowers",
+      "name_te": "గునుగు పూలు",
+      "description": "For the Bathukamma layers — natural or coloured",
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 20,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-festivals/gunugu-poolu.webp",
+      "categories": [
+        "loose-flowers",
+        "festivals"
+      ],
+      "sort_order": 20,
+      "department": "flowers"
+    },
+    {
+      "slug": "daily-pooja-set-small",
+      "name": "Daily Pooja Flower Pack",
+      "name_te": "రోజువారీ పూజ పూలు",
+      "description": "Everything for a simple daily pooja",
+      "sell_unit": "set",
+      "unit_label": "for a home altar",
+      "unit_grams": null,
+      "suggested_price": 99,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/daily-pooja-set-small.webp",
+      "categories": [
+        "daily-pooja"
+      ],
+      "sort_order": 21,
+      "department": "flowers"
+    },
+    {
+      "slug": "loose-desi-roses",
+      "name": "Loose Roses (desi / paneer)",
+      "name_te": "విడి గులాబీలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 30,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/loose-desi-roses.webp",
+      "categories": [
+        "loose-flowers",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 22,
+      "department": "flowers"
+    },
+    {
+      "slug": "marigold-garland",
+      "name": "Marigold Garland",
+      "name_te": "బంతి పూల దండ",
+      "description": null,
+      "sell_unit": "garland",
+      "unit_label": "approx. 3 ft",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/marigold-garland.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "garlands",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "festivals",
+        "temple-offerings"
+      ],
+      "sort_order": 23,
+      "department": "flowers"
+    },
+    {
+      "slug": "gummadi-poolu",
+      "name": "Pumpkin Flowers",
+      "name_te": "గుమ్మడి పూలు",
+      "description": "For Bathukamma and Gowramma",
+      "sell_unit": "pack",
+      "unit_label": "pack of 10",
+      "unit_grams": null,
+      "suggested_price": 50,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-festivals/gummadi-poolu.webp",
+      "categories": [
+        "festivals"
+      ],
+      "sort_order": 24,
+      "department": "flowers"
+    },
+    {
+      "slug": "temple-flower-basket",
+      "name": "Temple Archana Pack",
+      "name_te": "గుడి అర్చన పూలు",
+      "description": null,
+      "sell_unit": "basket",
+      "unit_label": "medium cane basket",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/temple-flower-basket.webp",
+      "categories": [
+        "temple-offerings"
+      ],
+      "sort_order": 25,
+      "department": "flowers"
+    },
+    {
+      "slug": "loose-chamanthi-yellow",
+      "name": "Loose Chrysanthemum (yellow)",
+      "name_te": "విడి పసుపు చామంతి పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 25,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/loose-chamanthi-yellow.webp",
+      "categories": [
+        "loose-flowers",
+        "daily-pooja",
+        "festivals"
+      ],
+      "sort_order": 26,
+      "department": "flowers"
+    },
+    {
+      "slug": "chamanthi-garland",
+      "name": "Chrysanthemum Garland",
+      "name_te": "చామంతి దండ",
+      "description": null,
+      "sell_unit": "garland",
+      "unit_label": "approx. 3 ft",
+      "unit_grams": null,
+      "suggested_price": 150,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/chamanthi-garland.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "garlands",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "functions"
+      ],
+      "sort_order": 27,
+      "department": "flowers"
+    },
+    {
+      "slug": "vinayaka-chavithi-patri",
+      "name": "Vinayaka Chavithi Patri (21 leaves)",
+      "name_te": "వినాయక చవితి పత్రి",
+      "description": "All 21 kinds of patri for Ganapati pooja",
+      "sell_unit": "set",
+      "unit_label": "set of 21 leaves",
+      "unit_grams": null,
+      "suggested_price": 149,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-festivals/vinayaka-chavithi-patri.webp",
+      "categories": [
+        "pooja-leaves",
+        "daily-pooja",
+        "festivals"
+      ],
+      "sort_order": 28,
+      "department": "flowers"
+    },
+    {
+      "slug": "lotus-garland",
+      "name": "Lotus Garland",
+      "name_te": "తామర పూల దండ",
+      "description": "For Ayyappa Swamy, Lakshmi Devi and temple pooja",
+      "sell_unit": "garland",
+      "unit_label": "approx. 3 ft",
+      "unit_grams": null,
+      "suggested_price": 350,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-ayyappa/lotus-garland.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "garlands",
+        "god-seasonal-flowers",
+        "temple-offerings"
+      ],
+      "sort_order": 29,
+      "department": "flowers"
+    },
+    {
+      "slug": "red-roses-bouquet",
+      "name": "Rose Bouquet",
+      "name_te": "గులాబీ బొకే",
+      "description": "Choose size, colour and wrapping",
+      "sell_unit": "bunch",
+      "unit_label": "12 stems, regular",
+      "unit_grams": null,
+      "suggested_price": 549,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/red-roses-bouquet.webp",
+      "categories": [
+        "bouquets"
+      ],
+      "sort_order": 30,
+      "department": "flowers"
+    },
+    {
+      "slug": "kanakambaralu",
+      "name": "Kanakambaram",
+      "name_te": "కనకాంబరాలు",
+      "description": "For hair, garlands and pooja",
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 40,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/kanakambaralu.webp",
+      "categories": [
+        "loose-flowers",
+        "daily-pooja",
+        "weddings"
+      ],
+      "sort_order": 31,
+      "department": "flowers"
+    },
+    {
+      "slug": "god-photo-garlands-5",
+      "name": "Small Garlands for God Photos",
+      "name_te": "దేవుడి పటాల దండలు",
+      "description": "Five small garlands for the pooja room photos",
+      "sell_unit": "set",
+      "unit_label": "set of 5",
+      "unit_grams": null,
+      "suggested_price": 100,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/god-photo-garlands-5.webp",
+      "categories": [
+        "garlands",
+        "daily-pooja"
+      ],
+      "sort_order": 32,
+      "department": "flowers"
+    },
+    {
+      "slug": "varalakshmi-vratham-set",
+      "name": "Varalakshmi Vratham Flower Set",
+      "name_te": "వరలక్ష్మీ వ్రతం పూల సెట్",
+      "description": "Lotus, roses, jasmine string and marigold for the vratham",
+      "sell_unit": "set",
+      "unit_label": "complete pooja set",
+      "unit_grams": null,
+      "suggested_price": 499,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-festivals/varalakshmi-vratham-set.webp",
+      "categories": [
+        "daily-pooja",
+        "festivals"
+      ],
+      "sort_order": 33,
+      "department": "flowers"
+    },
+    {
+      "slug": "mixed-flower-garland",
+      "name": "Mixed Flower Garland",
+      "name_te": "మిశ్రమ పూల దండ",
+      "description": "Marigold, chamanthi, rose and jasmine",
+      "sell_unit": "garland",
+      "unit_label": "approx. 3 ft",
+      "unit_grams": null,
+      "suggested_price": 180,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-ayyappa/mixed-flower-garland.webp",
+      "categories": [
+        "garlands",
+        "god-seasonal-flowers",
+        "daily-pooja"
+      ],
+      "sort_order": 34,
+      "department": "flowers"
+    },
+    {
+      "slug": "loose-jasmine-buds",
+      "name": "Loose Jasmine buds",
+      "name_te": "విడి మల్లె పూలు",
+      "description": "Fresh buds — they open by evening",
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 35,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/loose-jasmine-buds.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "weddings"
+      ],
+      "sort_order": 35,
+      "department": "flowers"
+    },
+    {
+      "slug": "tulasi-leaves",
+      "name": "Tulasi Leaves",
+      "name_te": "తులసి దళాలు",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "bunch",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/tulasi-leaves.webp",
+      "categories": [
+        "pooja-leaves",
+        "daily-pooja"
+      ],
+      "sort_order": 36,
+      "department": "flowers"
+    },
+    {
+      "slug": "flower-basket",
+      "name": "Flower Basket",
+      "name_te": "పూల బుట్ట",
+      "description": "Roses, marigold and chamanthi in a cane basket",
+      "sell_unit": "basket",
+      "unit_label": "medium cane basket",
+      "unit_grams": null,
+      "suggested_price": 699,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-wedding-decor/flower-basket.webp",
+      "categories": [
+        "bouquets",
+        "weddings",
+        "functions"
+      ],
+      "sort_order": 37,
+      "department": "flowers"
+    },
+    {
+      "slug": "mixed-flower-bouquet",
+      "name": "Mixed Flower Bouquet",
+      "name_te": "మిశ్రమ పూల బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "regular",
+      "unit_grams": null,
+      "suggested_price": 699,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/mixed-flower-bouquet.webp",
+      "categories": [
+        "bouquets",
+        "weddings"
+      ],
+      "sort_order": 38,
+      "department": "flowers"
+    },
+    {
+      "slug": "jaji-poolu",
+      "name": "Jaji Jasmine",
+      "name_te": "జాజి పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 35,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/jaji-poolu.webp",
+      "categories": [
+        "loose-flowers",
+        "daily-pooja",
+        "weddings"
+      ],
+      "sort_order": 39,
+      "department": "flowers"
+    },
+    {
+      "slug": "sannajaji-poolu",
+      "name": "Sannajaji Jasmine",
+      "name_te": "సన్నజాజి పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 35,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/sannajaji-poolu.webp",
+      "categories": [
+        "loose-flowers",
+        "daily-pooja",
+        "weddings"
+      ],
+      "sort_order": 40,
+      "department": "flowers"
+    },
+    {
+      "slug": "durva-grass",
+      "name": "Durva Grass (Garika)",
+      "name_te": "గరిక",
+      "description": "For Ganapati pooja",
+      "sell_unit": "bunch",
+      "unit_label": "bunch",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/durva-grass.webp",
+      "categories": [
+        "pooja-leaves",
+        "daily-pooja"
+      ],
+      "sort_order": 41,
+      "department": "flowers"
+    },
+    {
+      "slug": "sampangi-tuberose",
+      "name": "Tuberose",
+      "name_te": "సంపంగి పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 30,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/sampangi-tuberose.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "daily-pooja",
+        "weddings"
+      ],
+      "sort_order": 42,
+      "department": "flowers"
+    },
+    {
+      "slug": "mango-leaves",
+      "name": "Mango Leaves",
+      "name_te": "మామిడి ఆకులు",
+      "description": "For toranam, kalasham and festivals",
+      "sell_unit": "bunch",
+      "unit_label": "bunch of 25",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/mango-leaves.webp",
+      "categories": [
+        "pooja-leaves",
+        "festivals",
+        "decorations"
+      ],
+      "sort_order": 43,
+      "department": "flowers"
+    },
+    {
+      "slug": "mandara-hibiscus",
+      "name": "Hibiscus",
+      "name_te": "మందార పూలు",
+      "description": "Favourite of Ammavaru and Ganapati",
+      "sell_unit": "pack",
+      "unit_label": "pack of 11",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-loose/mandara-hibiscus.webp",
+      "categories": [
+        "loose-flowers",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 44,
+      "department": "flowers"
+    },
+    {
+      "slug": "neem-leaves",
+      "name": "Neem Leaves (Vepa)",
+      "name_te": "వేప ఆకులు",
+      "description": "For Ugadi and Bonalu",
+      "sell_unit": "bunch",
+      "unit_label": "bunch",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/neem-leaves.webp",
+      "categories": [
+        "pooja-leaves",
+        "festivals"
+      ],
+      "sort_order": 45,
+      "department": "flowers"
+    },
+    {
+      "slug": "lily-bouquet",
+      "name": "Lily Bouquet",
+      "name_te": "లిల్లీ బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "5 lily stems",
+      "unit_grams": null,
+      "suggested_price": 799,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/lily-bouquet.webp",
+      "categories": [
+        "bouquets",
+        "weddings"
+      ],
+      "sort_order": 46,
+      "department": "flowers"
+    },
+    {
+      "slug": "ganneru-oleander",
+      "name": "Oleander",
+      "name_te": "గన్నేరు పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 20,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/ganneru-oleander.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "god-seasonal-flowers",
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 47,
+      "department": "flowers"
+    },
+    {
+      "slug": "banana-leaves",
+      "name": "Banana Leaves",
+      "name_te": "అరటి ఆకులు",
+      "description": "For naivedyam and festival meals",
+      "sell_unit": "pack",
+      "unit_label": "pack of 10",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/banana-leaves.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "pooja-leaves",
+        "functions",
+        "festivals"
+      ],
+      "sort_order": 48,
+      "department": "flowers"
+    },
+    {
+      "slug": "orchid-bouquet",
+      "name": "Orchid Bouquet",
+      "name_te": "ఆర్కిడ్ బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "10 orchid stems",
+      "unit_grams": null,
+      "suggested_price": 999,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/orchid-bouquet.webp",
+      "categories": [
+        "bouquets",
+        "weddings"
+      ],
+      "sort_order": 49,
+      "department": "flowers"
+    },
+    {
+      "slug": "nandivardhanam-poolu",
+      "name": "Crape Jasmine",
+      "name_te": "నందివర్ధనం పూలు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 20,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/nandivardhanam-poolu.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "daily-pooja"
+      ],
+      "sort_order": 50,
+      "department": "flowers"
+    },
+    {
+      "slug": "bridal-bouquet",
+      "name": "Bridal Bouquet",
+      "name_te": "పెళ్లి బొకే",
+      "description": "Hand-tied roses for the bride",
+      "sell_unit": "bunch",
+      "unit_label": "hand-tied",
+      "unit_grams": null,
+      "suggested_price": 1299,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/bridal-bouquet.webp",
+      "categories": [
+        "bouquets",
+        "weddings"
+      ],
+      "sort_order": 51,
+      "department": "flowers"
+    },
+    {
+      "slug": "parijatham-poolu",
+      "name": "Night Jasmine",
+      "name_te": "పారిజాతం పూలు",
+      "description": "Collected fresh at dawn",
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 25,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/parijatham-poolu.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "loose-flowers",
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 52,
+      "department": "flowers"
+    },
+    {
+      "slug": "mixed-petals-rangoli",
+      "name": "Mixed Petals for Rangoli",
+      "name_te": "మిశ్రమ పూల రేకులు",
+      "description": "For pula muggu, welcome and decoration",
+      "sell_unit": "weight",
+      "unit_label": "50 g",
+      "unit_grams": 50,
+      "suggested_price": 25,
+      "max_qty": 100,
+      "image_url": "/uploads/products/flowers-loose/mixed-petals-rangoli.webp",
+      "categories": [
+        "loose-flowers",
+        "functions",
+        "decorations"
+      ],
+      "sort_order": 53,
+      "department": "flowers"
+    },
+    {
+      "slug": "daily-pooja-set-large",
+      "name": "Daily Pooja Set – Large",
+      "name_te": "నిత్య పూజ సెట్ – పెద్దది",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "for larger pooja rooms",
+      "unit_grams": null,
+      "suggested_price": 199,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/daily-pooja-set-large.webp",
+      "categories": [
+        "daily-pooja",
+        "temple-offerings"
+      ],
+      "sort_order": 54,
+      "department": "flowers"
+    },
+    {
+      "slug": "rose-garland-temple",
+      "name": "Rose Garland",
+      "name_te": "గులాబీ దండ",
+      "description": null,
+      "sell_unit": "garland",
+      "unit_label": "approx. 3 ft",
+      "unit_grams": null,
+      "suggested_price": 250,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-garlands/rose-garland-temple.webp",
+      "categories": [
+        "karthika-shiva-pooja",
+        "garlands",
+        "god-seasonal-flowers",
+        "functions",
+        "temple-offerings"
+      ],
+      "sort_order": 55,
+      "department": "flowers"
+    },
+    {
+      "slug": "marigold-garland-big",
+      "name": "Big Marigold Garland (Temple)",
+      "name_te": "పెద్ద బంతి దండ",
+      "description": null,
+      "sell_unit": "garland",
+      "unit_label": "approx. 5 ft, thick",
+      "unit_grams": null,
+      "suggested_price": 450,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/marigold-garland-big.webp",
+      "categories": [
+        "god-seasonal-flowers",
+        "festivals",
+        "decorations",
+        "temple-offerings"
+      ],
+      "sort_order": 56,
+      "department": "flowers"
+    },
+    {
+      "slug": "premium-orchid-lily-bouquet",
+      "name": "Premium Orchid & Lily Bouquet",
+      "name_te": "ఆర్కిడ్ & లిల్లీ బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "premium",
+      "unit_grams": null,
+      "suggested_price": 1499,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/premium-orchid-lily-bouquet.webp",
+      "categories": [
+        "bouquets"
+      ],
+      "sort_order": 57,
+      "department": "flowers"
+    },
+    {
+      "slug": "birthday-bright-bouquet",
+      "name": "Birthday Bright Bouquet",
+      "name_te": "పుట్టినరోజు బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "10 gerberas",
+      "unit_grams": null,
+      "suggested_price": 649,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/birthday-bright-bouquet.webp",
+      "categories": [
+        "bouquets",
+        "functions"
+      ],
+      "sort_order": 58,
+      "department": "flowers"
+    },
+    {
+      "slug": "get-well-sunshine-bouquet",
+      "name": "Get Well Soon Sunshine Bouquet",
+      "name_te": "త్వరగా కోలుకోండి బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "5 sunflowers + fillers",
+      "unit_grams": null,
+      "suggested_price": 749,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/get-well-sunshine-bouquet.webp",
+      "categories": [
+        "bouquets",
+        "weddings"
+      ],
+      "sort_order": 59,
+      "department": "flowers"
+    },
+    {
+      "slug": "thank-you-carnations",
+      "name": "Thank You Carnations",
+      "name_te": "ధన్యవాదాల బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "12 carnations",
+      "unit_grams": null,
+      "suggested_price": 499,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-bouquets/thank-you-carnations.webp",
+      "categories": [
+        "bouquets",
+        "weddings"
+      ],
+      "sort_order": 60,
+      "department": "flowers"
+    },
+    {
+      "slug": "congratulations-bouquet",
+      "name": "Congratulations Bouquet",
+      "name_te": "అభినందనల బొకే",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "large mixed",
+      "unit_grams": null,
+      "suggested_price": 799,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-wedding-decor/congratulations-bouquet.webp",
+      "categories": [
+        "bouquets",
+        "weddings"
+      ],
+      "sort_order": 61,
+      "department": "flowers"
+    },
+    {
+      "slug": "build-your-own-bouquet",
+      "name": "Build Your Own Bouquet",
+      "name_te": "మీకు నచ్చిన బొకే",
+      "description": "Pick the flower, colour, size and wrapping — price updates as you choose",
+      "sell_unit": "bunch",
+      "unit_label": "base bouquet",
+      "unit_grams": null,
+      "suggested_price": 399,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-wedding-decor/build-your-own-bouquet.webp",
+      "categories": [
+        "bouquets"
+      ],
+      "sort_order": 62,
+      "department": "flowers"
+    },
+    {
+      "slug": "housewarming-pooja-set",
+      "name": "Gruhapravesam Toran & Pooja Set",
+      "name_te": "గృహప్రవేశం సెట్",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "complete set",
+      "unit_grams": null,
+      "suggested_price": 899,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-wedding-decor/housewarming-pooja-set.webp",
+      "categories": [
+        "functions",
+        "decorations"
+      ],
+      "sort_order": 63,
+      "department": "flowers"
+    },
+    {
+      "slug": "welcome-rose-garlands-10",
+      "name": "Guest Welcome Garlands (10)",
+      "name_te": "స్వాగత దండలు (10)",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "10 small garlands",
+      "unit_grams": null,
+      "suggested_price": 1199,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/welcome-rose-garlands-10.webp",
+      "categories": [
+        "weddings",
+        "functions"
+      ],
+      "sort_order": 64,
+      "department": "flowers"
+    },
+    {
+      "slug": "bathukamma-flower-set",
+      "name": "Bathukamma Flower Set",
+      "name_te": "బతుకమ్మ పూల సెట్",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "for one medium Bathukamma",
+      "unit_grams": null,
+      "suggested_price": 599,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-festivals/bathukamma-flower-set.webp",
+      "categories": [
+        "festivals"
+      ],
+      "sort_order": 65,
+      "department": "flowers"
+    },
+    {
+      "slug": "bonalu-offering-set",
+      "name": "Bonalu Offering Flower Set",
+      "name_te": "బోనాలు పూల సెట్",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "one bonam",
+      "unit_grams": null,
+      "suggested_price": 449,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/bonalu-offering-set.webp",
+      "categories": [
+        "festivals",
+        "temple-offerings"
+      ],
+      "sort_order": 66,
+      "department": "flowers"
+    },
+    {
+      "slug": "sankranti-festive-pack",
+      "name": "Sankranti Festive Flower Pack",
+      "name_te": "సంక్రాంతి పూల ప్యాక్",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "for 3 days of pooja",
+      "unit_grams": null,
+      "suggested_price": 499,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/sankranti-festive-pack.webp",
+      "categories": [
+        "festivals"
+      ],
+      "sort_order": 67,
+      "department": "flowers"
+    },
+    {
+      "slug": "ganesh-chaturthi-pooja-flowers",
+      "name": "Ganesh Chaturthi Pooja Flowers",
+      "name_te": "వినాయక చవితి పూలు",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "with 21 patri leaves",
+      "unit_grams": null,
+      "suggested_price": 399,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/ganesh-chaturthi-pooja-flowers.webp",
+      "categories": [
+        "daily-pooja",
+        "festivals"
+      ],
+      "sort_order": 68,
+      "department": "flowers"
+    },
+    {
+      "slug": "entrance-marigold-strings",
+      "name": "Entrance Marigold Strings",
+      "name_te": "గుమ్మం బంతి దండలు",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "5 strings × 5 ft",
+      "unit_grams": null,
+      "suggested_price": 249,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/entrance-marigold-strings.webp",
+      "categories": [
+        "functions",
+        "decorations"
+      ],
+      "sort_order": 69,
+      "department": "flowers"
+    },
+    {
+      "slug": "jasmine-rose-door-toran",
+      "name": "Jasmine & Rose Door Toran",
+      "name_te": "మల్లె గులాబీ తోరణం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "approx. 4 ft",
+      "unit_grams": null,
+      "suggested_price": 599,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/jasmine-rose-door-toran.webp",
+      "categories": [
+        "weddings",
+        "decorations"
+      ],
+      "sort_order": 70,
+      "department": "flowers"
+    },
+    {
+      "slug": "flower-fruit-pooja-combo",
+      "name": "Flower & Fruit Pooja Combo",
+      "name_te": "పూలు & పండ్ల పూజ కాంబో",
+      "description": "Flowers + fruits for pooja in one box — save ₹31",
+      "sell_unit": "set",
+      "unit_label": "ready for pooja",
+      "unit_grams": null,
+      "suggested_price": 239,
+      "max_qty": 50,
+      "image_url": "/uploads/products/flowers-more/flower-fruit-pooja-combo.webp",
+      "categories": [
+        "daily-pooja"
+      ],
+      "sort_order": 71,
+      "department": "flowers"
+    },
+    {
+      "slug": "banganapalle-mango",
+      "name": "Banganapalle Mangoes",
+      "name_te": "బంగినపల్లి మామిడి",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 75,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/banganapalle-mango.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1000,
+      "department": "fruits"
+    },
+    {
+      "slug": "himayat-mango",
+      "name": "Himayat Mangoes",
+      "name_te": "హిమాయత్ మామిడి",
+      "description": "The Hyderabad favourite — sweet, fibre-less, aromatic",
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 140,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/himayat-mango.webp",
+      "categories": [
+        "seasonal-fruits",
+        "fruit-baskets"
+      ],
+      "sort_order": 1001,
+      "department": "fruits"
+    },
+    {
+      "slug": "totapuri-mango",
+      "name": "Totapuri Mangoes",
+      "name_te": "తోతాపురి మామిడి",
+      "description": "Tangy-sweet, good for eating raw and for pickles",
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 45,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/totapuri-mango.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1002,
+      "department": "fruits"
+    },
+    {
+      "slug": "yelakki-banana",
+      "name": "Yelakki Bananas",
+      "name_te": "ఏలకుల అరటిపండు",
+      "description": "Small, sweet bananas — ideal for pooja and naivedyam",
+      "sell_unit": "dozen",
+      "unit_label": "12 small bananas",
+      "unit_grams": null,
+      "suggested_price": 80,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/yelakki-banana.webp",
+      "categories": [
+        "daily-fruits",
+        "pooja-fruits"
+      ],
+      "sort_order": 1003,
+      "department": "fruits"
+    },
+    {
+      "slug": "red-banana",
+      "name": "Red Bananas",
+      "name_te": "ఎర్ర అరటిపండు",
+      "description": null,
+      "sell_unit": "dozen",
+      "unit_label": "12 pieces",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/red-banana.webp",
+      "categories": [
+        "daily-fruits",
+        "pooja-fruits"
+      ],
+      "sort_order": 1004,
+      "department": "fruits"
+    },
+    {
+      "slug": "ice-apple-munjalu",
+      "name": "Ice Apple (Thati Munjalu)",
+      "name_te": "తాటి ముంజలు",
+      "description": "Cooling summer palm fruit, delivered the same day it is cut",
+      "sell_unit": "dozen",
+      "unit_label": "12 pieces, peeled fresh",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/ice-apple-munjalu.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1005,
+      "department": "fruits"
+    },
+    {
+      "slug": "wood-apple-velaga",
+      "name": "Wood Apple (Velaga)",
+      "name_te": "వెలగ పండు",
+      "description": "Offered on Vinayaka Chavithi",
+      "sell_unit": "piece",
+      "unit_label": "1 fruit",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/wood-apple-velaga.webp",
+      "categories": [
+        "pooja-fruits"
+      ],
+      "sort_order": 1006,
+      "department": "fruits"
+    },
+    {
+      "slug": "bael-fruit-maredu",
+      "name": "Bael Fruit (Maredu)",
+      "name_te": "మారేడు పండు",
+      "description": "Sacred to Lord Shiva — for Shivaratri and Monday pooja",
+      "sell_unit": "piece",
+      "unit_label": "1 fruit",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/bael-fruit-maredu.webp",
+      "categories": [
+        "pooja-fruits"
+      ],
+      "sort_order": 1007,
+      "department": "fruits"
+    },
+    {
+      "slug": "ambarella-hog-plum",
+      "name": "Ambarella (Hog Plum)",
+      "name_te": "అంబరెల్లా",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 80,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/ambarella-hog-plum.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1008,
+      "department": "fruits"
+    },
+    {
+      "slug": "rose-apple",
+      "name": "Rose Apple",
+      "name_te": "రోజ్ ఆపిల్",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 100,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/rose-apple.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1009,
+      "department": "fruits"
+    },
+    {
+      "slug": "star-fruit",
+      "name": "Star Fruit",
+      "name_te": "స్టార్ ఫ్రూట్",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 80,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/star-fruit.webp",
+      "categories": [
+        "exotic-fruits"
+      ],
+      "sort_order": 1010,
+      "department": "fruits"
+    },
+    {
+      "slug": "phalsa-berries",
+      "name": "Phalsa Berries",
+      "name_te": "ఫాల్సా పండ్లు",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "250 g box",
+      "unit_grams": null,
+      "suggested_price": 80,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/phalsa-berries.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1011,
+      "department": "fruits"
+    },
+    {
+      "slug": "mulberry",
+      "name": "Mulberries",
+      "name_te": "తూటి పండు",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "200 g box",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/mulberry.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1012,
+      "department": "fruits"
+    },
+    {
+      "slug": "kokum",
+      "name": "Kokum",
+      "name_te": "కోకం",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "250 g box",
+      "unit_grams": null,
+      "suggested_price": 70,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/kokum.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1013,
+      "department": "fruits"
+    },
+    {
+      "slug": "longan",
+      "name": "Longan",
+      "name_te": "లాంగన్",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 175,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/longan.webp",
+      "categories": [
+        "exotic-fruits"
+      ],
+      "sort_order": 1014,
+      "department": "fruits"
+    },
+    {
+      "slug": "litchi",
+      "name": "Litchi",
+      "name_te": "లిచీ",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 160,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/litchi.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1015,
+      "department": "fruits"
+    },
+    {
+      "slug": "dates-khajur",
+      "name": "Dates (Khajur)",
+      "name_te": "ఖర్జూరం",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "500 g box",
+      "unit_grams": null,
+      "suggested_price": 249,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/dates-khajur.webp",
+      "categories": [
+        "daily-fruits",
+        "fruit-baskets"
+      ],
+      "sort_order": 1016,
+      "department": "fruits"
+    },
+    {
+      "slug": "fresh-fig",
+      "name": "Fresh Figs (Anjeer)",
+      "name_te": "అంజీర",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "250 g box (8–10 pcs)",
+      "unit_grams": null,
+      "suggested_price": 150,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/fresh-fig.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1017,
+      "department": "fruits"
+    },
+    {
+      "slug": "pear",
+      "name": "Pears",
+      "name_te": "బేరి పండు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg · approx. 2–3 pieces",
+      "unit_grams": 500,
+      "suggested_price": 100,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/pear.webp",
+      "categories": [
+        "daily-fruits"
+      ],
+      "sort_order": 1018,
+      "department": "fruits"
+    },
+    {
+      "slug": "peach",
+      "name": "Peaches",
+      "name_te": "పీచ్ పండు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg · approx. 3–4 pieces",
+      "unit_grams": 500,
+      "suggested_price": 140,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/peach.webp",
+      "categories": [
+        "exotic-fruits"
+      ],
+      "sort_order": 1019,
+      "department": "fruits"
+    },
+    {
+      "slug": "plum",
+      "name": "Plums (Aloo Bukhara)",
+      "name_te": "ఆల్‌బుకారా",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 130,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/plum.webp",
+      "categories": [
+        "exotic-fruits"
+      ],
+      "sort_order": 1020,
+      "department": "fruits"
+    },
+    {
+      "slug": "cherries",
+      "name": "Cherries",
+      "name_te": "చెర్రీ పండ్లు",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "250 g box",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/cherries.webp",
+      "categories": [
+        "exotic-fruits",
+        "fruit-baskets"
+      ],
+      "sort_order": 1021,
+      "department": "fruits"
+    },
+    {
+      "slug": "strawberries",
+      "name": "Strawberries",
+      "name_te": "స్ట్రాబెర్రీ",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "200 g box",
+      "unit_grams": null,
+      "suggested_price": 149,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/strawberries.webp",
+      "categories": [
+        "exotic-fruits",
+        "fruit-baskets"
+      ],
+      "sort_order": 1022,
+      "department": "fruits"
+    },
+    {
+      "slug": "kiwi",
+      "name": "Kiwi",
+      "name_te": "కివీ",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "3 pieces",
+      "unit_grams": null,
+      "suggested_price": 99,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/kiwi.webp",
+      "categories": [
+        "exotic-fruits"
+      ],
+      "sort_order": 1023,
+      "department": "fruits"
+    },
+    {
+      "slug": "avocado",
+      "name": "Avocado",
+      "name_te": "అవకాడో",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 fruit (approx. 200 g)",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/avocado.webp",
+      "categories": [
+        "exotic-fruits"
+      ],
+      "sort_order": 1024,
+      "department": "fruits"
+    },
+    {
+      "slug": "passion-fruit",
+      "name": "Passion Fruit",
+      "name_te": "పాషన్ ఫ్రూట్",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 150,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/passion-fruit.webp",
+      "categories": [
+        "exotic-fruits"
+      ],
+      "sort_order": 1025,
+      "department": "fruits"
+    },
+    {
+      "slug": "banana-robusta",
+      "name": "Bananas (Robusta)",
+      "name_te": "అరటిపండ్లు",
+      "description": null,
+      "sell_unit": "dozen",
+      "unit_label": "12 pieces",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/banana-robusta.webp",
+      "categories": [
+        "daily-fruits",
+        "pooja-fruits"
+      ],
+      "sort_order": 1026,
+      "department": "fruits"
+    },
+    {
+      "slug": "apple-shimla",
+      "name": "Apples (Shimla)",
+      "name_te": "ఆపిల్",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg · approx. 2–3 pieces",
+      "unit_grams": 500,
+      "suggested_price": 110,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/apple-shimla.webp",
+      "categories": [
+        "daily-fruits"
+      ],
+      "sort_order": 1027,
+      "department": "fruits"
+    },
+    {
+      "slug": "pomegranate",
+      "name": "Pomegranate",
+      "name_te": "దానిమ్మ",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg · approx. 1–2 pieces",
+      "unit_grams": 500,
+      "suggested_price": 90,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/pomegranate.webp",
+      "categories": [
+        "daily-fruits"
+      ],
+      "sort_order": 1028,
+      "department": "fruits"
+    },
+    {
+      "slug": "guava",
+      "name": "Guava (Jama)",
+      "name_te": "జామపండ్లు",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 40,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/guava.webp",
+      "categories": [
+        "daily-fruits",
+        "seasonal-fruits"
+      ],
+      "sort_order": 1029,
+      "department": "fruits"
+    },
+    {
+      "slug": "sapota-chikoo",
+      "name": "Sapota (Chikoo)",
+      "name_te": "సపోటా",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 45,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/sapota-chikoo.webp",
+      "categories": [
+        "daily-fruits"
+      ],
+      "sort_order": 1030,
+      "department": "fruits"
+    },
+    {
+      "slug": "custard-apple-seetaphal",
+      "name": "Custard Apple (Seetaphal)",
+      "name_te": "సీతాఫలం",
+      "description": null,
+      "sell_unit": "weight",
+      "unit_label": "½ kg",
+      "unit_grams": 500,
+      "suggested_price": 60,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/custard-apple-seetaphal.webp",
+      "categories": [
+        "seasonal-fruits"
+      ],
+      "sort_order": 1031,
+      "department": "fruits"
+    },
+    {
+      "slug": "tender-coconut-pooja",
+      "name": "Coconut (for pooja)",
+      "name_te": "కొబ్బరికాయ",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 coconut",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/tender-coconut-pooja.webp",
+      "categories": [
+        "pooja-fruits"
+      ],
+      "sort_order": 1032,
+      "department": "fruits"
+    },
+    {
+      "slug": "pooja-fruit-pack",
+      "name": "Pooja Fruit Pack (5 fruits)",
+      "name_te": "పూజ పండ్ల ప్యాక్",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "5 varieties",
+      "unit_grams": null,
+      "suggested_price": 249,
+      "max_qty": 20,
+      "image_url": "/uploads/products/fruits/pooja-fruit-pack.webp",
+      "categories": [
+        "pooja-fruits"
+      ],
+      "sort_order": 1033,
+      "department": "fruits"
+    },
+    {
+      "slug": "seasonal-fruit-gift-basket",
+      "name": "Seasonal Fruit Gift Basket",
+      "name_te": "పండ్ల బహుమతి బుట్ట",
+      "description": "Seasonal fruits arranged in a cane basket with cellophane wrap and card",
+      "sell_unit": "basket",
+      "unit_label": "approx. 4 kg",
+      "unit_grams": null,
+      "suggested_price": 1199,
+      "max_qty": 5,
+      "image_url": "/uploads/products/fruits/seasonal-fruit-gift-basket.webp",
+      "categories": [
+        "fruit-baskets"
+      ],
+      "sort_order": 1034,
+      "department": "fruits"
+    },
+    {
+      "slug": "fruit-flower-gift-basket",
+      "name": "Fruit & Flower Gift Basket",
+      "name_te": "పండ్లు & పూల బుట్ట",
+      "description": null,
+      "sell_unit": "basket",
+      "unit_label": "large",
+      "unit_grams": null,
+      "suggested_price": 1599,
+      "max_qty": 5,
+      "image_url": "/uploads/products/fruits/fruit-flower-gift-basket.webp",
+      "categories": [
+        "fruit-baskets"
+      ],
+      "sort_order": 1035,
+      "department": "fruits"
+    },
+    {
+      "slug": "function-fruit-tray",
+      "name": "Fruit Tray for Functions",
+      "name_te": "శుభకార్య పండ్ల ట్రే",
+      "description": "Cut fresh on the day — needs 24 hours notice.",
+      "sell_unit": "tray",
+      "unit_label": "serves 20",
+      "unit_grams": null,
+      "suggested_price": 1999,
+      "max_qty": 5,
+      "image_url": "/uploads/products/fruits/function-fruit-tray.webp",
+      "categories": [
+        "fruit-baskets"
+      ],
+      "sort_order": 1036,
+      "department": "fruits"
+    }
+  ]
+}

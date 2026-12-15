@@ -1,0 +1,192 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import { query, one } from '../db.js';
+import { requireAuth, requireApproved } from '../middleware/auth.js';
+import { notFound, badRequest } from '../lib/errors.js';
+import { parse, zText, zOptText, zLat, zLng, zPincode, dateRange, publicProfile } from '../lib/util.js';
+import { loadOrder, ORDER_LIST_SQL } from '../lib/orders.js';
+import { upload, saveUpload } from '../lib/uploads.js';
+
+import { mountShopSubs } from './subscriptions.js';
+
+export const shopRouter = Router();
+shopRouter.use(requireAuth('shop'));
+
+// ---------------------------------------------------------------------------
+// Profile (available while pending, so the owner can finish documents)
+// ---------------------------------------------------------------------------
+shopRouter.get('/me', async (req, res) => {
+  const f = await one('SELECT delivery_fee, delivery_fee_slabs, commission_pct, min_order_amount FROM franchises WHERE id = $1', [req.user.franchise_id]);
+  const { accepting } = await one('SELECT fn_shop_accepting($1) AS accepting', [req.user.id]);
+  res.json({ ...publicProfile(req.user), accepting, terms: f });
+});
+
+shopRouter.put('/me', async (req, res) => {
+  const b = parse(z.object({
+    shop_name: zText(100).min(3), owner_name: zText(80).min(2),
+    email: z.string().trim().email().optional().or(z.literal('')),
+    address_line: zText(200).min(5), landmark: zOptText(120), pincode: zPincode,
+    lat: zLat, lng: zLng,
+    opens_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/), closes_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/),
+    prep_minutes: z.coerce.number().int().min(1).max(240),
+    gstin: zOptText(20), trade_licence_no: zOptText(40),
+    bank_account_name: zOptText(80),
+    bank_account_no: z.string().trim().regex(/^\d{9,18}$/, 'account number must be 9–18 digits').optional().or(z.literal('')),
+    bank_ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'enter a valid IFSC code').optional().or(z.literal('')),
+    upi_id: zOptText(60),
+  }), req.body);
+  // An approved shop cannot move its pin outside its city's service area
+  const f = await one('SELECT fn_distance_km(center_lat, center_lng, $2, $3) AS d, service_radius_km FROM franchises WHERE id = $1', [req.user.franchise_id, b.lat, b.lng]);
+  if (Number(f.d) > Number(f.service_radius_km)) throw badRequest('This location is outside your city service area');
+  const row = await one(
+    `UPDATE shops SET shop_name=$2, owner_name=$3, email=$4, address_line=$5, landmark=$6, pincode=$7, lat=$8, lng=$9, opens_at=$10, closes_at=$11,
+            prep_minutes=$12, gstin=$13, trade_licence_no=$14, bank_account_name=$15, bank_account_no=$16, bank_ifsc=$17, upi_id=$18, updated_at=now()
+      WHERE id = $1 RETURNING *`,
+    [req.user.id, b.shop_name, b.owner_name, b.email || null, b.address_line, b.landmark, b.pincode, b.lat, b.lng, b.opens_at, b.closes_at,
+     b.prep_minutes, b.gstin, b.trade_licence_no, b.bank_account_name, b.bank_account_no || null, b.bank_ifsc || null, b.upi_id],
+  );
+  res.json(publicProfile(row));
+});
+
+/** Upload shop photo (public) or a document (private): kind = photo | licence | id_proof | bank_proof */
+shopRouter.post('/me/files/:kind', upload.single('file'), async (req, res) => {
+  const kind = req.params.kind;
+  if (!['photo', 'licence', 'id_proof', 'bank_proof'].includes(kind)) throw badRequest('Unknown document type');
+  const url = saveUpload(req.file, kind === 'photo' ? 'public' : 'private');
+  const row = kind === 'photo'
+    ? await one('UPDATE shops SET photo_url = $2, updated_at = now() WHERE id = $1 RETURNING *', [req.user.id, url])
+    : await one(`UPDATE shops SET documents = documents || jsonb_build_object($2::text, $3::text), updated_at = now() WHERE id = $1 RETURNING *`, [req.user.id, kind, url]);
+  res.json(publicProfile(row));
+});
+
+/** Open / close for orders */
+shopRouter.post('/me/open', requireApproved, async (req, res) => {
+  const b = parse(z.object({ is_open: z.boolean() }), req.body);
+  await query('UPDATE shops SET is_open = $2, updated_at = now() WHERE id = $1', [req.user.id, b.is_open]);
+  const { accepting } = await one('SELECT fn_shop_accepting($1) AS accepting', [req.user.id]);
+  res.json({ is_open: b.is_open, accepting });
+});
+
+// ---------------------------------------------------------------------------
+// Menu: the master catalogue with this shop's price and stock.
+// A flower shop sees only flowers, a fruits shop only fruits (shops.shop_type, chosen at sign-up).
+// ---------------------------------------------------------------------------
+shopRouter.get('/catalog', async (req, res) => {
+  const type = req.user.shop_type || 'flowers';
+  const { rows } = await query(
+    `SELECT pr.id, pr.name, pr.name_te, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.max_qty, pr.department,
+            (SELECT array_agg(pc.category_id) FROM product_categories pc WHERE pc.product_id = pr.id) AS category_ids,
+            sp.price, sp.stock_qty, sp.is_available, sp.updated_at, sp.photo_url, sp.photo_at, sp.photo_warning, sp.photo_warned_at, (sp.shop_id IS NOT NULL) AS listed
+       FROM products pr LEFT JOIN shop_products sp ON sp.product_id = pr.id AND sp.shop_id = $1
+      WHERE pr.is_active AND pr.department = $2
+      ORDER BY (sp.shop_id IS NULL), pr.sort_order, pr.id`,
+    [req.user.id, type],
+  );
+  const { rows: categories } = await query('SELECT id, name, name_te, icon FROM categories WHERE is_visible AND department = $1 ORDER BY sort_order, id', [type]);
+  res.json({ shop_type: type, products: rows, categories });
+});
+
+shopRouter.put('/catalog/:productId', async (req, res) => {
+  const b = parse(z.object({
+    price: z.coerce.number().positive('price must be more than 0').max(100000).multipleOf(0.01),
+    stock_qty: z.coerce.number().int().min(0).max(100000),
+    is_available: z.boolean().default(true),
+  }), req.body);
+  const pid = Number(req.params.productId) || 0;
+  const p = await one('SELECT id FROM products WHERE id = $1 AND is_active', [pid]);
+  if (!p) throw notFound('Product not found');
+  const row = await one(
+    `INSERT INTO shop_products (shop_id, product_id, price, stock_qty, is_available) VALUES ($1,$2,$3,$4,$5)
+     ON CONFLICT (shop_id, product_id) DO UPDATE SET price = EXCLUDED.price, stock_qty = EXCLUDED.stock_qty, is_available = EXCLUDED.is_available, updated_at = now()
+     RETURNING *`,
+    [req.user.id, pid, b.price, b.stock_qty, b.is_available],
+  );
+  res.json(row);
+});
+
+/** The shop's own photo of an item on its menu (customers see it on the product page) */
+shopRouter.post('/catalog/:productId/photo', upload.single('file'), async (req, res) => {
+  const pid = Number(req.params.productId) || 0;
+  const listed = await one('SELECT 1 FROM shop_products WHERE shop_id = $1 AND product_id = $2', [req.user.id, pid]);
+  if (!listed) throw notFound('Add this item to your menu first, then add its photo');
+  const url = saveUpload(req.file, 'public');
+  const row = await one('UPDATE shop_products SET photo_url = $3, photo_at = now(), updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *', [req.user.id, pid, url]);
+  res.json(row);
+});
+
+shopRouter.delete('/catalog/:productId/photo', async (req, res) => {
+  const row = await one('UPDATE shop_products SET photo_url = NULL, photo_at = NULL, updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *', [req.user.id, Number(req.params.productId) || 0]);
+  if (!row) throw notFound('Item not on your menu');
+  res.json(row);
+});
+
+shopRouter.delete('/catalog/:productId', async (req, res) => {
+  await query('DELETE FROM shop_products WHERE shop_id = $1 AND product_id = $2', [req.user.id, Number(req.params.productId) || 0]);
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
+// Orders
+// ---------------------------------------------------------------------------
+const SHOP_LIST_HIDE = ['agent_earning', 'platform_income', 'franchise_earning', 'hq_earning', 'customer_id'];
+const shopRow = (r) => { const o = { ...r }; for (const k of SHOP_LIST_HIDE) delete o[k]; o.customer_name = (r.customer_name || '').split(' ')[0]; return o; };
+
+shopRouter.get('/orders', requireApproved, async (req, res) => {
+  const tab = String(req.query.tab || 'active');
+  const where = {
+    new: `o.status = 'placed'`,
+    active: `o.status IN ('placed','accepted','ready','picked_up')`,
+    preparing: `o.status = 'accepted'`,
+    ready: `o.status = 'ready'`,
+    history: `o.status IN ('delivered','cancelled','rejected')`,
+  }[tab] || 'TRUE';
+  const { rows } = await query(
+    `${ORDER_LIST_SQL} WHERE o.shop_id = $1 AND ${where} ORDER BY ${tab === 'history' ? 'o.placed_at DESC' : 'o.placed_at'} LIMIT 200`,
+    [req.user.id],
+  );
+  res.json(rows.map(shopRow));
+});
+
+shopRouter.get('/orders/:id', async (req, res) => {
+  res.json(await loadOrder(Number(req.params.id) || 0, { role: 'shop', id: req.user.id }));
+});
+
+shopRouter.post('/orders/:id/accept', requireApproved, async (req, res) => {
+  await query('SELECT fn_shop_accept($1, $2)', [Number(req.params.id) || 0, req.user.id]);
+  res.json(await loadOrder(Number(req.params.id), { role: 'shop', id: req.user.id }));
+});
+
+shopRouter.post('/orders/:id/reject', requireApproved, async (req, res) => {
+  const b = parse(z.object({ reason: zText(200).min(3, 'give a reason') }), req.body);
+  await query('SELECT fn_shop_reject($1, $2, $3)', [Number(req.params.id) || 0, req.user.id, b.reason]);
+  res.json(await loadOrder(Number(req.params.id), { role: 'shop', id: req.user.id }));
+});
+
+shopRouter.post('/orders/:id/ready', requireApproved, async (req, res) => {
+  await query('SELECT fn_shop_ready($1, $2)', [Number(req.params.id) || 0, req.user.id]);
+  res.json(await loadOrder(Number(req.params.id), { role: 'shop', id: req.user.id }));
+});
+
+// ---------------------------------------------------------------------------
+// Reports and settlements
+// ---------------------------------------------------------------------------
+shopRouter.get('/reports', async (req, res) => {
+  const { from, to } = dateRange(req.query);
+  const [{ s }, { rows: daily }, { rows: top }, bal, { rows: payouts }] = await Promise.all([
+    one('SELECT fn_report_summary(NULL, $1, NULL, $2, $3) AS s', [req.user.id, from, to]),
+    query('SELECT day, orders, delivered, cancelled, gross_sales, commission, shop_earnings FROM fn_report_daily(NULL, $1, NULL, $2, $3)', [req.user.id, from, to]),
+    query('SELECT * FROM fn_report_top_products(NULL, $1, $2, $3, 10)', [req.user.id, from, to]),
+    one(`SELECT earned_all_time, paid_all_time, balance_due FROM fn_report_shops($1, $2, $3) WHERE shop_id = $4`, [req.user.franchise_id, from, to, req.user.id]),
+    query(`SELECT id, amount, method, reference, note, created_at FROM payouts WHERE party_type = 'shop' AND party_id = $1 ORDER BY created_at DESC LIMIT 50`, [req.user.id]),
+  ]);
+  // Shops see their own side of the money only
+  const summary = {
+    from, to, orders: s.orders, delivered: s.delivered, cancelled: s.cancelled, rejected: s.rejected, in_progress: s.in_progress,
+    items_total: s.items_total, commission: s.commission, shop_earnings: s.shop_earnings, avg_delivery_minutes: s.avg_delivery_minutes,
+    completion_rate_pct: s.completion_rate_pct,
+  };
+  res.json({ summary, daily, top_products: top, settlement: bal, payouts });
+});
+
+// Daily pooja flowers — monthly subscription (routes in ./subscriptions.js)
+mountShopSubs(shopRouter);

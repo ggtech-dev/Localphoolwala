@@ -1,0 +1,67 @@
+/* Delivery partner app: deep blue accent, big touch targets for use on a bike stand */
+:root { --accent: #1d4ed8; --accent-600: #2563eb; --accent-800: #1e3a8a; --accent-50: #eff6ff; --accent-100: #dbeafe; }
+
+.offer-head { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff; padding: 1rem 1.1rem; display: flex; align-items: center; gap: 1rem; }
+.offer-head .earn { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.offer-head .count { margin-left: auto; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; background: conic-gradient(#fbbf24 var(--p), rgba(255,255,255,.18) 0); position: relative; }
+.offer-head .count::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: #1e3a8a; }
+.offer-head .count span { position: relative; z-index: 1; }
+.leg { display: grid; grid-template-columns: 28px 1fr auto; gap: .6rem; align-items: start; padding: .2rem 0; }
+.leg .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .9rem; }
+.leg .ic.a { background: var(--green-100); } .leg .ic.b { background: var(--brand-100); }
+
+.trip { border-radius: var(--r-xl); background: #fff; border: 1px solid var(--line-2); box-shadow: var(--sh-2); overflow: hidden; }
+.trip-step { padding: 1rem 1.1rem; display: grid; gap: .6rem; border-bottom: 1px solid var(--line-2); }
+.trip-step:last-child { border-bottom: 0; }
+.trip-step.dim { opacity: .5; }
+.trip-step .kicker { font-size: .72rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.otp-input { display: flex; gap: .5rem; justify-content: center; }
+.otp-input input { width: 56px; height: 64px; text-align: center; font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; border: 2px solid var(--line); border-radius: 14px; background: #fff; }
+.otp-input input:focus { border-color: var(--accent); box-shadow: var(--ring); outline: none; }
+.cash { border-radius: 16px; padding: .9rem 1rem; background: var(--gold-50); border: 1.5px dashed var(--gold-500); display: flex; align-items: center; gap: .8rem; }
+.cash b { font-family: var(--font-display); font-size: 1.4rem; }
+.gps { font-size: .76rem; display: inline-flex; align-items: center; gap: .3rem; }
+.gps .d { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.25); animation: pulse 1.8s infinite; }
+
+/* Payment at the door: cash or UPI (to the city's own account) */
+.pay-choice { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.pay-choice button { display: grid; justify-items: center; gap: .15rem; padding: .85rem .6rem; min-height: 96px; border-radius: 16px; border: 2px solid var(--line); background: #fff; color: var(--ink); font: inherit; cursor: pointer; transition: border-color .15s, background .15s, box-shadow .15s; }
+.pay-choice button .emo { font-size: 1.6rem; line-height: 1; }
+.pay-choice button b { font-family: var(--font-display); font-size: 1rem; }
+.pay-choice button .tiny { color: var(--muted); }
+.pay-choice button:hover { border-color: var(--accent-600); }
+.pay-choice button:focus-visible { outline: none; box-shadow: var(--ring); }
+.pay-choice button.on { border-color: var(--green-600); background: var(--green-50); box-shadow: 0 0 0 3px rgba(22,163,74,.18); }
+.pay-choice button.on b { color: var(--green-800); }
+.upi-card { display: flex; gap: 1rem; align-items: center; padding: .9rem; border-radius: 16px; background: var(--blue-50); border: 1.5px solid var(--blue-100); }
+.upi-card img, .upi-qr-blank { width: 150px; height: 150px; flex: none; border-radius: 10px; background: #fff; padding: 6px; box-shadow: var(--sh-1); }
+.upi-qr-blank { display: grid; place-items: center; }
+.upi-card .kicker { font-size: .7rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--blue-700); }
+.upi-amount { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .upi-card { flex-direction: column; text-align: center; } .upi-card img, .upi-qr-blank { width: 200px; height: 200px; } }
+
+/* Today: cash and UPI counted separately */
+.today-card { display: grid; gap: .8rem; }
+.today-card .card-head { margin: 0; }
+.today-split { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.today-split .tile { border-radius: 14px; padding: .75rem .85rem; display: grid; gap: .1rem; }
+.today-split .tile .emo { font-size: 1.2rem; }
+.today-split .tile b { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; }
+.today-split .cash-tile { background: var(--gold-50); border: 1px solid var(--gold-100); }
+.today-split .upi-tile { background: var(--blue-50); border: 1px solid var(--blue-100); }
+.today-lines { margin: 0; display: grid; gap: .25rem; }
+.today-lines div { display: flex; justify-content: space-between; gap: 1rem; font-size: .9rem; }
+.today-lines dt { color: var(--muted); } .today-lines dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.handover { display: flex; align-items: center; gap: .7rem; padding: .75rem .9rem; border-radius: 14px; background: var(--accent-50); border: 1.5px dashed var(--accent-600); }
+.handover .amt { font-family: var(--font-display); font-size: 1.35rem; }
+
+/* Location warning on the online card */
+.loc-off { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.loc-retry { border: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.15); color: inherit; border-radius: 99px; padding: .15rem .7rem; font: inherit; font-weight: 700; cursor: pointer; }
+.loc-retry:hover { background: rgba(255,255,255,.28); }
+.big-switch span { cursor: pointer; }
+/* small phones: the two Today tiles share the width without pushing the card wider than the screen */
+.today-split .tile { min-width: 0; }
+.today-split .tile b { overflow-wrap: anywhere; }
+@media (max-width: 360px) { .today-split .tile b { font-size: 1.15rem; } }

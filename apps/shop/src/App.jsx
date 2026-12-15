@@ -1,0 +1,56 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { MobileShell, useSession, Gate } from '@phoolwala/shared/shell.jsx';
+import { useData } from '@phoolwala/shared/hooks.js';
+import { Badge } from '@phoolwala/shared/ui.jsx';
+import { api } from './api.js';
+import Welcome from './pages/Welcome.jsx';
+import Status from './pages/Status.jsx';
+import Orders from './pages/Orders.jsx';
+import Menu from './pages/Menu.jsx';
+import Reports from './pages/Reports.jsx';
+import Profile from './pages/Profile.jsx';
+import Packs from './pages/Packs.jsx';
+
+export default function App() {
+  return (
+    <Gate signIn={<Welcome />}>
+      <Shell />
+    </Gate>
+  );
+}
+
+function Shell() {
+  const { user } = useSession();
+  // count of new orders for the tab bubble (kept fresh by the Orders page as well)
+  const fresh = useData(() => (user.status === 'approved' ? api.get('/shop/orders?tab=new') : Promise.resolve([])), [user.status], { pollMs: 10000 });
+  const packs = useData(() => (user.status === 'approved' && user.shop_type !== 'fruits' ? api.get('/shop/subscription-packs') : Promise.resolve(null)), [user.status, user.shop_type], { pollMs: 60000 });
+
+  if (user.status !== 'approved') {
+    return (
+      <MobileShell sub="Shop Partner" right={<Badge tone={user.status === 'pending' ? 'gold' : 'red'}>{user.status}</Badge>}>
+        <Status />
+      </MobileShell>
+    );
+  }
+  return (
+    <MobileShell sub="Shop Partner"
+      right={<Badge tone={user.accepting ? 'green' : 'red'} dot>{user.accepting ? 'Open' : 'Closed'}</Badge>}
+      tabs={[
+        { to: '/', label: 'Orders', icon: 'receipt', badge: fresh.data?.length || null },
+        { to: '/menu', label: 'Menu', icon: user.shop_type === 'fruits' ? 'fruit' : 'flower' },
+        // monthly daily-pooja-flower packs (flower shops only)
+        ...(user.shop_type === 'fruits' ? [] : [{ to: '/packs', label: 'Daily packs', icon: 'calendar', badge: packs.data?.drops.filter((x) => x.status === 'planned').length || null }]),
+        { to: '/reports', label: 'Earnings', icon: 'chart' },
+        { to: '/profile', label: 'Shop', icon: 'store' },
+      ]}>
+      <Routes>
+        <Route path="/" element={<Orders onChange={fresh.reload} />} />
+        <Route path="/menu" element={<Menu />} />
+        {user.shop_type !== 'fruits' && <Route path="/packs" element={<Packs />} />}
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </MobileShell>
+  );
+}

@@ -1,0 +1,302 @@
+// Home page: the original LocalPhoolwala shop front page (hero with the turning pooja plate, all categories,
+// one row per main category with the season banner, daily-flower plan and fruits banner spaced out between the rows,
+// how it works, trust badges), ported from customer-web/src/pages/Home.jsx.
+// Marketplace change: every price is the LOWEST price among the flower shops near the customer;
+// tapping a flower opens the page that compares every shop's price and photo.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useData } from '@phoolwala/shared/hooks.js';
+import { api } from '../api.js';
+import { useStore, locQuery } from '../store.jsx';
+import { Icon } from '../site/icons.jsx';
+import { Spinner, Steps, ProductCard, CatIcon, Scroller, inr, perText, feeSlabs } from '../site/components.jsx';
+import { activeBanners } from '../site/banners.js';
+import { SubscribeAd } from './Subscribe.jsx';
+
+const isPhotoUrl = (u) => Boolean(u) && !u.endsWith('.svg');
+
+// Main categories shown as product rows on the home page, in this order (same as the original shop)
+const HOME_ROWS = ['loose-flowers', 'garlands', 'pooja-leaves', 'daily-pooja', 'bouquets', 'god-seasonal-flowers'];
+
+export default function Home() {
+  const { t, nameOf, lang, location, setDept } = useStore();
+  useEffect(() => setDept('flowers'), [setDept]);
+  const catalog = useData(() => api.get(`/public/catalog?${locQuery(location)}`), [location?.lat, location?.lng]);
+  const all = catalog.data;
+  // The home page is the Flowers tab; fruits have their own tab (/fruits) and the green banner below
+  const c = useMemo(() => (all ? {
+    ...all,
+    categories: all.categories.filter((x) => x.department !== 'fruits'),
+    products: all.products.filter((p) => p.department !== 'fruits'),
+  } : null), [all]);
+  const fruitImages = (all?.products || []).filter((p) => p.department === 'fruits' && isPhotoUrl(p.image_url)).sort((a, b) => Number(b.shop_count) - Number(a.shop_count)).slice(0, 3);
+  const isPhoto = (p) => isPhotoUrl(p.image_url);
+  const sells = (p) => Number(p.shop_count) > 0;
+  // Products sold nearby first (the API already orders them), cheapest shop price on each
+  const inCat = useMemo(() => {
+    const m = new Map();
+    for (const cat of c?.categories || []) m.set(cat.slug, (c.products || []).filter((p) => p.category_ids?.includes(cat.id)));
+    return m;
+  }, [c]);
+  const rowsOf = (slugs) => slugs.map((slug) => <CategoryRow key={slug} cat={c.categories.find((x) => x.slug === slug)} products={(inCat.get(slug) || []).slice(0, 12)} />);
+  const heroImages = (c?.products || []).filter((p) => isPhoto(p) && sells(p)).slice(0, 8);
+
+  return (
+    <div className="page page-home">
+      <section className="hero">
+        <div className="container hero-inner">
+          <div className="hero-copy">
+            <span className="hero-kicker"><Icon name="sparkle" size={16} /> {t('hero_kicker')}</span>
+            <h1>{t('hero_title')}</h1>
+            <p className="hero-sub">{t('hero_sub')}</p>
+            <div className="hero-ctas">
+              <a href="#purposes" className="btn btn-light btn-lg">{t('hero_cta')} <Icon name="arrow" size={18} /></a>
+              <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>
+            </div>
+            <ul className="hero-points">
+              <li><Icon name="chat" size={16} /> {t('hero_pt_chat')}</li>
+              <li><Icon name="clock" size={16} /> {t('hero_pt_time')}</li>
+              <li><Icon name="wallet" size={16} /> {t('hero_pt_cash_upi')}</li>
+            </ul>
+          </div>
+          {heroImages.length >= 4 ? <HeroShowcase items={heroImages} /> : <HeroBloom />}
+        </div>
+      </section>
+
+      <div className="container">
+        {c && !c.franchise && (
+          <div className="alert alert-warn" style={{ marginTop: 16 }}>
+            <span>📍 <b>We are not in this area yet.</b> LocalPhoolwala is coming to more cities soon. You can still look around the flowers.</span>
+          </div>
+        )}
+
+        <section className="section section-first" id="purposes">
+          <h2 className="section-title">{t('all_categories')}</h2>
+          {!c ? <Spinner /> : (
+            <div className="cat-grid">
+              {c.categories.filter((x) => x.product_ids?.length).map((cat) => (
+                <Link key={cat.id} to={`/category/${cat.slug}`} className="cat-tile">
+                  <span className="cat-tile-icon" aria-hidden="true"><CatIcon c={cat} size={44} /></span>
+                  <span className="cat-tile-name">{nameOf(cat)}</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Delivery charges: one slim line under the categories; tap to see the full table */}
+        {c?.franchise && <DeliveryCharges franchise={c.franchise} lang={lang} />}
+
+        {/* Flowers first, adverts spaced out between the rows — never two big boxes back to back.
+            One row per main category; each card shows the lowest price among nearby shops. */}
+        {c && rowsOf(HOME_ROWS.slice(0, 1))}
+
+        {c && <PromoCarousel inCat={inCat} lang={lang} />}
+
+        {c && rowsOf(HOME_ROWS.slice(1, 2))}
+
+        {/* Monthly daily-pooja-flower plan: the advert, or the customer's own plan when they have one */}
+        <SubscribeAd smart />
+
+        {c && rowsOf(HOME_ROWS.slice(2, 4))}
+
+        <Link to="/fruits" className="banner banner-fruits">
+          <span className="banner-media" aria-hidden="true">
+            {fruitImages.length
+              ? fruitImages.map((p) => <img key={p.id} src={p.image_url} alt="" />)
+              : <span className="banner-icon"><Icon name="fruit" size={28} /></span>}
+          </span>
+          <span className="banner-text">
+            <strong>{t('fruits_now')}</strong>
+            <span>{t('fruits_now_sub')}</span>
+          </span>
+          <span className="banner-cta"><Icon name="arrow" size={20} /></span>
+        </Link>
+
+        {c && rowsOf(HOME_ROWS.slice(4))}
+
+        <section className="how card pad">
+          <h2 className="h3">{t('how_it_works')}</h2>
+          <Steps current={1} />
+        </section>
+
+        <Link to="/category/functions" className="banner banner-event">
+          <span className="banner-media" aria-hidden="true"><span className="banner-icon"><Icon name="calendar" size={28} /></span></span>
+          <span className="banner-text">
+            <strong>{t('event_planner')}</strong>
+            <span>{t('event_planner_sub')}</span>
+          </span>
+          <span className="banner-cta"><Icon name="arrow" size={20} /></span>
+        </Link>
+
+        <section className="trust" aria-label="Why order with us">
+          <div className="t-fresh"><span className="trust-icon"><Icon name="leaf" /></span><strong>{t('trust_fresh')}</strong><small>{t('trust_fresh_sub')}</small></div>
+          <div className="t-time"><span className="trust-icon"><Icon name="clock" /></span><strong>{t('trust_time')}</strong><small>{t('trust_time_sub')}</small></div>
+          <div className="t-swap"><span className="trust-icon"><Icon name="shield" /></span><strong>{t('trust_swap')}</strong><small>{t('trust_swap_sub')}</small></div>
+          <div className="t-pay"><span className="trust-icon"><Icon name="wallet" /></span><strong>{t('trust_pay_upi')}</strong><small>{t('trust_pay_sub')}</small></div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** Delivery charges as ONE slim line ("🛵 Delivery ₹29 – ₹69 by order size · See details"); tap to open the full table */
+function DeliveryCharges({ franchise, lang }) {
+  const rows = feeSlabs(franchise);
+  if (!rows.length) return null;
+  const te = lang === 'te';
+  const fees = rows.map((r) => Number(r.fee));
+  const lo = Math.min(...fees); const hi = Math.max(...fees);
+  return (
+    <details className="fee-line">
+      <summary>
+        <span className="fee-line-icon" aria-hidden="true">🛵</span>
+        <span className="fee-line-text">
+          {rows.length > 1
+            ? (te ? <>డెలివరీ <b>{inr(lo)} – {inr(hi)}</b> · ఆర్డర్ విలువను బట్టి</> : <>Delivery <b>{inr(lo)} – {inr(hi)}</b> by order size in {franchise.name}</>)
+            : (te ? <>డెలివరీ <b>{inr(lo)}</b> ప్రతి ఆర్డర్‌కు</> : <>Delivery <b>{inr(lo)}</b> per order in {franchise.name}</>)}
+        </span>
+        <span className="fee-line-more">{te ? 'వివరాలు' : 'See details'}</span>
+      </summary>
+      <div className="fee-line-body">
+        <p className="muted small">{te ? 'ఒక్కో ఆర్డర్‌కు ఒకే ఛార్జీ, మీరు ఏ షాప్ ఎంచుకున్నా' : 'One charge per order, whichever shop you choose'}</p>
+        <div className={`fee-grid n${rows.length}`}>
+          {rows.map((r, i) => (
+            <div key={r.label} className={`fee-tile ${i === 0 ? 'first' : ''}`}>
+              <span className="fee-range">{r.label}</span>
+              <strong className="fee-amt">{inr(r.fee)}</strong>
+              <span className="fee-per">{te ? 'డెలివరీ' : 'delivery'}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function CategoryRow({ cat, products }) {
+  const { t, nameOf } = useStore();
+  if (!cat || !products.length) return null;
+  return (
+    <section className="section home-row">
+      <div className="section-head">
+        <h2 className="section-title">
+          <span className="row-icon" aria-hidden="true"><CatIcon c={cat} size={30} /></span> {nameOf(cat)}
+        </h2>
+        <Link to={`/category/${cat.slug}`} className="link link-arrow">{t('see_all')} <Icon name="chevron" size={16} /></Link>
+      </div>
+      <Scroller>
+        {products.map((p) => <div className="scroller-item" key={p.id}><ProductCard p={p} /></div>)}
+      </Scroller>
+    </section>
+  );
+}
+
+/** Season banners: swipe on phones, changes by itself every 6 seconds (same look as the original shop). */
+function PromoCarousel({ inCat, lang }) {
+  const list = useMemo(() => activeBanners().map((b) => ({
+    ...b,
+    link_url: `/category/${b.category}`,
+    images: (inCat.get(b.category) || []).filter((p) => p.image_url && Number(p.shop_count) > 0).slice(0, 4).map((p) => p.image_url),
+  })), [inCat]);
+  const track = useRef(null);
+  const [idx, setIdx] = useState(0);
+  const paused = useRef(false);
+  const go = (i) => {
+    const el = track.current;
+    if (!el || !list.length) return;
+    el.scrollTo({ left: ((i + list.length) % list.length) * el.clientWidth, behavior: 'smooth' });
+  };
+  const onScroll = () => { const el = track.current; if (el) setIdx(Math.round(el.scrollLeft / Math.max(1, el.clientWidth))); };
+  useEffect(() => {
+    if (list.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => { if (!paused.current && !document.hidden) go(idx + 1); }, 6000);
+    return () => clearInterval(timer);
+  }, [list.length, idx]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!list.length) return null;
+  const te = lang === 'te';
+  return (
+    <section className="promo" aria-roledescription="carousel" aria-label="Offers"
+      onMouseEnter={() => { paused.current = true; }} onMouseLeave={() => { paused.current = false; }}
+      onTouchStart={() => { paused.current = true; }} onTouchEnd={() => { setTimeout(() => { paused.current = false; }, 4000); }}>
+      <div className="promo-track" ref={track} onScroll={onScroll}>
+        {list.map((b, i) => (
+          <Link key={b.id} to={b.link_url} className={`promo-slide promo-${b.theme}${b.deity_image ? ' has-deity' : ''}`} aria-roledescription="slide" aria-label={`${i + 1} of ${list.length}: ${b.title}`}>
+            <div className="promo-text">
+              <span className="promo-eyebrow">🪔 {te ? 'సీజన్ ప్రత్యేకం' : 'Season special'}</span>
+              <h2 className="promo-title" lang={te ? 'te' : undefined}>{te ? b.title_te : b.title}</h2>
+              {!te && <p className="promo-title-te" lang="te">{b.title_te}</p>}
+              <p className="promo-sub">{te ? b.subtitle_te : b.subtitle}</p>
+              <span className="promo-cta">{b.cta_label} <Icon name="arrow" size={18} /></span>
+            </div>
+            {b.deity_image ? (
+              <div className="promo-deity-wrap" aria-hidden="true">
+                <div className="promo-deity"><img src={b.deity_image} alt="" loading={i === 0 ? 'eager' : 'lazy'} /></div>
+                {b.images.length > 0 && <div className="promo-minis">{b.images.slice(0, 3).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}</div>}
+              </div>
+            ) : b.images.length > 0 && (
+              <div className={`promo-photos n${Math.min(b.images.length, 4)}`} aria-hidden="true">
+                {b.images.slice(0, 4).map((src, k) => <img key={src} src={src} alt="" loading={i === 0 && k === 0 ? 'eager' : 'lazy'} />)}
+              </div>
+            )}
+          </Link>
+        ))}
+      </div>
+      {list.length > 1 && (
+        <div className="promo-dots">
+          {list.map((b, i) => <button key={b.id} type="button" className={i === idx ? 'on' : ''} aria-label={`Show banner ${i + 1}`} onClick={() => go(i)} />)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The round "pooja plate" photo that changes every few seconds in a slowly turning golden ring, small round photos
+ *  around it, and the flower's name + LOWEST nearby price underneath. */
+function HeroShowcase({ items }) {
+  const { nameOf } = useStore();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = setInterval(() => setI((n) => (n + 1) % items.length), 3800);
+    return () => clearInterval(id);
+  }, [items.length]);
+  const cur = items[i % items.length];
+  const orbit = [1, 2, 3].map((k) => items[(i + k) % items.length]);
+  return (
+    <div className="hero-art hero-showcase">
+      <div className="plate-ring" aria-hidden="true" />
+      <div className="plate">
+        {items.map((p, n) => <img key={p.id} src={p.image_url} alt={n === i ? nameOf(p) : ''} className={n === i ? 'on' : ''} />)}
+      </div>
+      {orbit.map((p, k) => (
+        <button key={k} type="button" className={`orbit orbit-${k}`} onClick={() => setI(items.indexOf(p))} aria-label={`Show ${nameOf(p)}`}>
+          <img src={p.image_url} alt="" />
+        </button>
+      ))}
+      <Link to={`/product/${cur.id}`} className="plate-caption" key={cur.id}>
+        <strong>{nameOf(cur)}</strong>
+        {cur.name_te && nameOf(cur) !== cur.name_te && <span lang="te">{cur.name_te}</span>}
+        <em>{inr(cur.min_price)} / {perText(cur)}</em>
+      </Link>
+    </div>
+  );
+}
+
+/** Decorative marigold (banthi), used until flower photos are available */
+function HeroBloom() {
+  const ring = (n, offset = 0) => Array.from({ length: n }, (_, k) => offset + (360 / n) * k);
+  return (
+    <div className="hero-art hero-bloom" aria-hidden="true">
+      <svg viewBox="-100 -100 200 200" width="300" height="300">
+        <g className="hb-outer">{ring(16).map((a) => <ellipse key={a} cx="0" cy="-64" rx="17" ry="30" transform={`rotate(${a})`} fill="#f59e0b" />)}</g>
+        <g>{ring(16, 11).map((a) => <ellipse key={a} cx="0" cy="-48" rx="15" ry="26" transform={`rotate(${a})`} fill="#fbbf24" />)}</g>
+        <g>{ring(14, 5).map((a) => <ellipse key={a} cx="0" cy="-32" rx="12" ry="20" transform={`rotate(${a})`} fill="#fcd34d" />)}</g>
+        <g>{ring(12, 15).map((a) => <ellipse key={a} cx="0" cy="-18" rx="9" ry="14" transform={`rotate(${a})`} fill="#f97316" />)}</g>
+        <circle r="13" fill="#c2410c" />
+        <circle r="6" fill="#7c2d12" />
+      </svg>
+    </div>
+  );
+}

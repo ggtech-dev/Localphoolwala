@@ -1,0 +1,17 @@
+/* Head office console: deep rose accent */
+:root { --accent: #9d174d; --accent-600: #be185d; --accent-800: #831843; --accent-50: #fdf2f8; --accent-100: #fce7f3; }
+.alert-tile { display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line-2); color: inherit; box-shadow: var(--sh-1); }
+.alert-tile:hover { box-shadow: var(--sh-2); color: inherit; }
+.alert-tile .n { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; min-width: 2.2rem; text-align: center; }
+.alert-tile.hot { border-color: var(--gold-500); background: var(--gold-50); }
+.prod-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; background: var(--fill); flex: 0 0 auto; }
+.fee-big { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; color: var(--accent); }
+.section-box { border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: 1rem; }
+
+/* City editor: delivery charge slabs */
+.section-sub { padding: .75rem .85rem; border-radius: 12px; background: var(--fill); }
+.slab-table { display: grid; gap: .4rem; }
+.slab-row { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(150px, 1fr) minmax(130px, 1fr) auto; gap: .6rem; align-items: center; }
+.slab-row label { display: flex; align-items: center; gap: .35rem; white-space: nowrap; }
+.slab-row .input { min-height: 36px; width: 100%; }
+@media (max-width: 640px) { .slab-row { grid-template-columns: 1fr 1fr; } }

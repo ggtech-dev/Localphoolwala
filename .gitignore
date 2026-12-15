@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+backend/uploads/
+tests/ui/screenshots/
+tests/ui/node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+tests/devices/screenshots/
+tests/smoke/screenshots/

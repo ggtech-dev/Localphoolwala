@@ -1,0 +1,25 @@
+/* City admin console: saffron accent */
+:root { --accent: #c2410c; --accent-600: #ea580c; --accent-800: #9a3412; --accent-50: #fff4e6; --accent-100: #ffe8cc; }
+.alert-tile { display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--line-2); color: inherit; box-shadow: var(--sh-1); }
+.alert-tile:hover { box-shadow: var(--sh-2); color: inherit; }
+.alert-tile .n { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; min-width: 2.2rem; text-align: center; }
+.alert-tile.hot { border-color: var(--gold-500); background: var(--gold-50); }
+.alert-tile.danger { border-color: var(--red-600); background: var(--red-50); }
+.doc-thumb { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: .84rem; font-weight: 600; }
+
+/* Shop drawer: the shop's own flower photos */
+.photo-review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: .7rem; }
+.photo-review { display: grid; gap: .45rem; padding: .5rem; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.photo-review.warned { border-color: #fca5a5; background: #fff5f5; }
+.photo-review .pic { padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 1; cursor: zoom-in; background: var(--fill); }
+.photo-review .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-review.warned .pic img { filter: grayscale(.5); opacity: .8; }
+.photo-review .info { display: grid; gap: .1rem; min-width: 0; }
+.photo-review .warn-note { color: #b91c1c; font-weight: 600; }
+.photo-review .ok-note { color: #15803d; }
+.menu-photo { display: block; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; }
+.menu-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.menu-photo.warned { border-color: #ef4444; }
+.seg-mini { display: inline-flex; background: var(--fill); border-radius: 99px; padding: 3px; }
+.seg-mini button { border: 0; background: none; padding: .3rem .8rem; border-radius: 99px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; color: var(--muted); }
+.seg-mini button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }

@@ -1,0 +1,19 @@
+{
+  "name": "@phoolwala/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Design system, API client, maps and charts shared by the five LocalPhoolwala apps",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-telugu": "^5.2.0",
+    "@fontsource/poppins": "^5.2.0",
+    "leaflet": "^1.9.4"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-router-dom": "^7.0.0"
+  }
+}
