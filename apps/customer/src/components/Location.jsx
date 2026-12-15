@@ -32,7 +32,7 @@ export function LocationWelcome() {
   return (
     <div className="auth">
       <div className="auth-card" style={{ width: 'min(480px, 100%)' }}>
-        <div className="brand"><img src="/logo.svg" alt="" /> LocalPhoolwala</div>
+        <div className="brand" style={{ color: "var(--brand-700)" }}><img src="/logo.svg" alt="" /> LocalPhoolwala</div>
         {!pick ? (
           <>
             <div style={{ fontSize: '4rem', textAlign: 'center', lineHeight: 1 }}>💐</div>

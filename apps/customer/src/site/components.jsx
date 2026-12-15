@@ -162,9 +162,9 @@ export function Header({ onLocation }) {
       <OfferStrip />
       <div className="container header-row">
         <Link to="/" className="brand" aria-label="Home">
-          <Logo size={36} />
+          <span className="brand-mark"><Logo size={36} /></span>
           <span className="brand-text">
-            <span className="brand-name">{STORE.name}</span>
+            <span className="brand-name">{/^Local/.test(STORE.name) ? <><span className="bn-local">Local</span><span className="bn-phool">{STORE.name.slice(5)}</span></> : STORE.name}</span>
             <span className="brand-sub"><Icon name="pin" size={12} stroke={2.2} /> Siddipet · Flowers &amp; Fruits</span>
           </span>
         </Link>
@@ -198,17 +198,17 @@ export function Header({ onLocation }) {
       </div>
       <div className="container">
         <nav className="dept-tabs" aria-label="Shop departments">
-          <NavLink to="/" end className={() => `dept-tab ${onFlowers ? 'active' : ''}`}>
-            <Icon name="flower" size={19} /> {t('flowers')}
+          <NavLink to="/" end className={() => `dept-tab dept-tab-flowers ${onFlowers ? 'active' : ''}`}>
+            <span className="dt-ico"><Icon name="flower" size={17} /></span> {t('flowers')}
           </NavLink>
           <NavLink to="/fruits" className={() => `dept-tab dept-tab-fruits ${onFruits ? 'active' : ''}`}>
-            <Icon name="fruit" size={19} /> {t('fruits')}
+            <span className="dt-ico"><Icon name="fruit" size={17} /></span> {t('fruits')}
           </NavLink>
-          <NavLink to="/shops" className={({ isActive }) => `dept-tab ${isActive ? 'active' : ''}`}>
-            <Icon name="home" size={18} /> Shops
+          <NavLink to="/shops" className={({ isActive }) => `dept-tab dept-tab-shops ${isActive ? 'active' : ''}`}>
+            <span className="dt-ico"><Icon name="home" size={16} /></span> {t('shops_tab')}
           </NavLink>
           <NavLink to="/category/functions" className={({ isActive }) => `dept-tab dept-tab-events ${isActive ? 'active' : ''}`}>
-            <Icon name="calendar" size={18} /> <span className="hide-mobile">{t('events_tab_long')}</span><span className="show-mobile">{t('events_tab')}</span>
+            <span className="dt-ico"><Icon name="calendar" size={16} /></span> <span className="hide-mobile">{t('events_tab_long')}</span><span className="show-mobile">{t('events_tab')}</span>
           </NavLink>
         </nav>
       </div>

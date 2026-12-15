@@ -4,7 +4,7 @@
 // To add translations, add the same key to `te`.
 export const STRINGS = {
   en: {
-    flowers: 'Flowers',
+    flowers: 'Flowers', shops_tab: 'Shops',
     fruits: 'Fruits',
     home: 'Home',
     cart: 'Cart',
@@ -82,7 +82,7 @@ export const STRINGS = {
     credit_pitch: 'Have an idea? We turn it into a real app or website —',
   },
   te: {
-    flowers: 'పూలు',
+    flowers: 'పూలు', shops_tab: 'షాపులు',
     fruits: 'పండ్లు',
     home: 'హోమ్',
     cart: 'కార్ట్',

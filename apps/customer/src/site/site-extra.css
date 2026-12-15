@@ -194,3 +194,48 @@
 :is(.lp, #lp-scope#lp-scope) .sub-mine .sub-ad-kicker,
 :is(.lp, #lp-scope#lp-scope) .sub-mine.warn .sub-ad-kicker { background: none; padding: 0; border-radius: 0; color: var(--green-700); line-height: 1.3; }
 :is(.lp, #lp-scope#lp-scope) .sub-mine.warn .sub-ad-kicker { color: var(--brand-700); }
+
+/* ---------- Header, round eight: two-tone name, one gentle shine on the logo, a colour for each tab ---------- */
+:is(.lp, #lp-scope#lp-scope) .bn-local { color: var(--brand-700); }
+:is(.lp, #lp-scope#lp-scope) .bn-phool { color: var(--brand-700); }
+:is(.lp, #lp-scope#lp-scope) .brand-mark { position: relative; display: inline-flex; flex: 0 0 auto; border-radius: 11px; overflow: hidden; }
+:is(.lp, #lp-scope#lp-scope) .brand-mark::after {
+  content: ""; position: absolute; inset: -20%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+  transform: translateX(-120%); animation: lp-logo-shine 1.1s ease-out 0.6s 1 both;
+}
+@keyframes lp-logo-shine { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { :is(.lp, #lp-scope#lp-scope) .brand-mark::after { animation: none; display: none; } }
+
+/* Tabs: every tab looks alive (white pill, coloured icon circle); the open one is filled with its own colour */
+:is(.lp, #lp-scope#lp-scope) .dept-tabs { background: transparent; gap: 8px; padding: 2px 2px 4px; }
+:is(.lp, #lp-scope#lp-scope) .dept-tab {
+  --c: var(--brand-700); --c2: var(--brand-600); --tint: var(--brand-50); --ring-c: var(--brand-100);
+  min-height: 46px; padding: 0 16px 0 7px; gap: 9px; border-radius: 999px; font-size: 0.95rem; font-weight: 700;
+  background: #fff; color: var(--ink); border: 1px solid var(--line-2); box-shadow: 0 1px 2px rgba(68, 35, 10, 0.05);
+}
+:is(.lp, #lp-scope#lp-scope) .dept-tab .dt-ico {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; flex: 0 0 32px;
+  background: var(--tint); color: var(--c); box-shadow: inset 0 0 0 1px var(--ring-c); transition: background 0.15s, color 0.15s;
+}
+:is(.lp, #lp-scope#lp-scope) .dept-tab:hover { color: var(--ink); border-color: var(--ring-c); background: var(--tint); }
+:is(.lp, #lp-scope#lp-scope) .dept-tab-flowers { --c: #c2410c; --c2: #ea580c; --tint: #fff4e8; --ring-c: #fed7aa; }
+:is(.lp, #lp-scope#lp-scope) .dept-tab-fruits { --c: #15803d; --c2: #16a34a; --tint: #effcf3; --ring-c: #bbf7d0; }
+:is(.lp, #lp-scope#lp-scope) .dept-tab-shops { --c: #0f766e; --c2: #0d9488; --tint: #effcfa; --ring-c: #99f6e4; }
+:is(.lp, #lp-scope#lp-scope) .dept-tab-events { --c: #9f1239; --c2: #be123c; --tint: #fff1f3; --ring-c: #fecdd3; }
+:is(.lp, #lp-scope#lp-scope) .dept-tab.active,
+:is(.lp, #lp-scope#lp-scope) .dept-tab-fruits.active,
+:is(.lp, #lp-scope#lp-scope) .dept-tab-events.active {
+  background: linear-gradient(135deg, var(--c2), var(--c)); color: #fff; border-color: transparent;
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--c) 70%, transparent);
+}
+:is(.lp, #lp-scope#lp-scope) .dept-tab.active .dt-ico { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
+/* phones: four equal tiles, icon on top, name below — all four always visible, no sideways scrolling */
+@media (max-width: 640px) {
+  :is(.lp, #lp-scope#lp-scope) .dept-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+  :is(.lp, #lp-scope#lp-scope) .dept-tab {
+    flex-direction: column; justify-content: center; min-height: 62px; padding: 6px 2px; gap: 3px; border-radius: 16px;
+    font-size: 0.8rem; line-height: 1.15; white-space: normal; text-align: center; min-width: 0;
+  }
+  :is(.lp, #lp-scope#lp-scope) .dept-tab .dt-ico { width: 30px; height: 30px; flex-basis: 30px; }
+}
