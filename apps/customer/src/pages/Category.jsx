@@ -10,7 +10,7 @@ import { SubscribeAd } from './Subscribe.jsx';
 
 // 'Big pooja? Get your price' cards: ready-made pooja lists, or the customer's own list for functions and weddings
 const POOJA_HEADING = { en: '🪔 Big pooja? Get your price', te: '🪔 పెద్ద పూజా? మీ ధర తెలుసుకోండి' };
-const EVENT_HEADING = { en: '🎊 Big function? Send your list, get your price', te: '🎊 పెద్ద శుభకార్యమా? లిస్ట్ పంపండి, ధర తెలుసుకోండి' };
+const EVENT_HEADING = { en: '🎊 Big pooja or function? Get your price', te: '🎊 పెద్ద పూజా, శుభకార్యమా? మీ ధర తెలుసుకోండి' };
 
 export default function Category() {
   const { slug } = useParams();
@@ -34,7 +34,8 @@ export default function Category() {
             {cat.department === 'pooja' && <p className="small"><Link to="/pooja">🪔 All pooja items</Link> · <Link to="/pooja?tab=stores">🏪 Pooja stores near you</Link></p>}
             {slug === 'daily-pooja' && <div className="lp lp-inline"><SubscribeAd compact /></div>}
             {slug === 'god-seasonal-flowers' && <PoojaCards categorySlug={slug} withCustom heading={POOJA_HEADING} />}
-            {['functions', 'weddings'].includes(slug) && <PoojaCards categorySlug={slug} withCustom heading={EVENT_HEADING} />}
+            {/* Events & bulk: every ready pooja list (Ayyappa, Satyanarayana, Gruhapravesam…) plus "make your own list" */}
+            {['functions', 'weddings'].includes(slug) && <PoojaCards withCustom heading={EVENT_HEADING} />}
             <div className="product-grid">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>
           </div>
         );
