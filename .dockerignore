@@ -1,0 +1,12 @@
+# Keep the Docker build small and free of secrets
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+backend/uploads
+tests
+docs
+.git
+**/*.log
+deploy/.env

@@ -1,0 +1,34 @@
+# LocalPhoolwala marketplace on the shared Docker server.
+# Joins the server's existing networks: "db" (postgres container) and "proxy" (main nginx).
+# Run from this folder:  docker compose up -d --build
+name: phoolwala
+
+services:
+  api:
+    build: { context: .., dockerfile: deploy/Dockerfile.api }
+    image: phoolwala-api:latest
+    container_name: phoolwala-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "6060"
+    volumes:
+      - ${UPLOADS_DIR:-/opt/localphoolwala/platform-data/uploads}:/app/backend/uploads
+    networks: [default, db]
+    mem_limit: 512m
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+  web:
+    build: { context: .., dockerfile: deploy/Dockerfile.web }
+    image: phoolwala-web:latest
+    container_name: phoolwala-web
+    restart: unless-stopped
+    depends_on: [api]
+    networks: [default, proxy]
+    mem_limit: 128m
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+networks:
+  db: { external: true }
+  proxy: { external: true }

@@ -1,0 +1,26 @@
+# LocalPhoolwala API (Express + PostgreSQL functions). Build from the repo root:
+#   docker compose -f deploy/compose.yml build api
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Workspace manifests first, so "npm ci" is cached until a dependency changes
+COPY package.json package-lock.json ./
+COPY shared/package.json shared/
+COPY backend/package.json backend/
+COPY apps/customer/package.json apps/customer/
+COPY apps/shop/package.json apps/shop/
+COPY apps/agent/package.json apps/agent/
+COPY apps/admin/package.json apps/admin/
+COPY apps/superadmin/package.json apps/superadmin/
+RUN npm ci --omit=dev --workspace backend --no-audit --no-fund && npm cache clean --force
+
+COPY backend/ backend/
+# Photos live on a host folder mounted here (owned by uid 1000 = "node")
+RUN mkdir -p backend/uploads/public backend/uploads/private && chown -R node:node backend/uploads
+USER node
+WORKDIR /app/backend
+EXPOSE 6060
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:6060/api/health >/dev/null || exit 1
+CMD ["node", "src/index.js"]

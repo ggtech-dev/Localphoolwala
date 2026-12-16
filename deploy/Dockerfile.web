@@ -1,0 +1,28 @@
+# The five apps, built and served by a small nginx. One port per app:
+#   8101 customer · 8102 shop · 8103 delivery partner · 8104 city admin · 8105 head office
+# The server's main nginx sends each domain to its port; this nginx forwards /api and /uploads to the API.
+FROM node:24-alpine AS build
+WORKDIR /src
+COPY package.json package-lock.json ./
+COPY shared/package.json shared/
+COPY backend/package.json backend/
+COPY apps/customer/package.json apps/customer/
+COPY apps/shop/package.json apps/shop/
+COPY apps/agent/package.json apps/agent/
+COPY apps/admin/package.json apps/admin/
+COPY apps/superadmin/package.json apps/superadmin/
+RUN npm ci --no-audit --no-fund
+COPY shared/ shared/
+COPY apps/ apps/
+# One app at a time keeps memory low on a small server
+RUN npm run build
+
+FROM nginx:1.28-alpine
+COPY deploy/nginx/apps.conf /etc/nginx/conf.d/default.conf
+COPY deploy/nginx/app-common.inc /etc/nginx/app-common.inc
+COPY --from=build /src/apps/customer/dist   /srv/customer
+COPY --from=build /src/apps/shop/dist       /srv/shop
+COPY --from=build /src/apps/agent/dist      /srv/agent
+COPY --from=build /src/apps/admin/dist      /srv/admin
+COPY --from=build /src/apps/superadmin/dist /srv/superadmin
+EXPOSE 8101 8102 8103 8104 8105
