@@ -596,3 +596,33 @@
 :is(.lp, #lp-scope#lp-scope) .crumb-back:hover { background: var(--brand-50); }
 /* Room under the hanging garland for the breadcrumb + Back button */
 :is(.lp, #lp-scope#lp-scope) .crumbs:has(.crumb-back) { padding-top: 16px; }
+
+/* "Pooja samagri for this pooja" on the pooja list pages */
+:is(.lp, #lp-scope#lp-scope) .samagri-box { margin: 16px 0; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #fff7ed, #fffbeb); border: 1.5px solid #fdba74; box-shadow: var(--sh-1); }
+:is(.lp, #lp-scope#lp-scope) .samagri-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+:is(.lp, #lp-scope#lp-scope) .samagri-ico { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: #fff; box-shadow: var(--sh-1); }
+:is(.lp, #lp-scope#lp-scope) .samagri-head h2 { margin: 0 0 4px; }
+:is(.lp, #lp-scope#lp-scope) .samagri-note { margin: 0; font-size: .84rem; color: #7c2d12; }
+:is(.lp, #lp-scope#lp-scope) .samagri-note .bi-2 { display: block; opacity: .85; }
+:is(.lp, #lp-scope#lp-scope) .samagri-kit { display: grid; grid-template-columns: 96px 1fr; gap: 12px 14px; align-items: center; padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #fed7aa; color: var(--ink) !important; text-decoration: none !important; }
+:is(.lp, #lp-scope#lp-scope) .samagri-kit:hover { box-shadow: var(--sh-2); }
+:is(.lp, #lp-scope#lp-scope) .samagri-kit-img { width: 96px; height: 96px; border-radius: 12px; object-fit: cover; background: #fff; }
+:is(.lp, #lp-scope#lp-scope) .samagri-kit-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+:is(.lp, #lp-scope#lp-scope) .samagri-kit-text strong { font-family: var(--font-display); font-size: 1.05rem; }
+:is(.lp, #lp-scope#lp-scope) .samagri-inside { color: var(--muted); font-size: .8rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:is(.lp, #lp-scope#lp-scope) .samagri-price { font-size: .88rem; color: #3f3a36; }
+:is(.lp, #lp-scope#lp-scope) .samagri-price b { color: var(--brand-800); font-size: 1.05rem; }
+:is(.lp, #lp-scope#lp-scope) .samagri-go { grid-column: 1 / -1; justify-self: stretch; text-align: center; padding: 10px 16px; border-radius: 12px; background: var(--brand-700); color: #fff; font: 700 .92rem var(--font-display); }
+@media (min-width: 700px) {
+  :is(.lp, #lp-scope#lp-scope) .samagri-kit { grid-template-columns: 110px 1fr auto; }
+  :is(.lp, #lp-scope#lp-scope) .samagri-kit-img { width: 110px; height: 110px; }
+  :is(.lp, #lp-scope#lp-scope) .samagri-go { grid-column: auto; }
+}
+:is(.lp, #lp-scope#lp-scope) .samagri-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 700px) { :is(.lp, #lp-scope#lp-scope) .samagri-items { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+:is(.lp, #lp-scope#lp-scope) .samagri-item { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: 14px; background: #fff; border: 1px solid #fed7aa; color: var(--ink) !important; text-decoration: none !important; }
+:is(.lp, #lp-scope#lp-scope) .samagri-item-img { width: 100%; aspect-ratio: 1; border-radius: 10px; object-fit: cover; background: #fff; }
+:is(.lp, #lp-scope#lp-scope) .samagri-item strong { font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:is(.lp, #lp-scope#lp-scope) .samagri-item small { color: var(--muted); }
+:is(.lp, #lp-scope#lp-scope) .samagri-item small b { color: var(--brand-800); }
+:is(.lp, #lp-scope#lp-scope) .samagri-item-go { margin-top: 4px; text-align: center; padding: 6px; border-radius: 10px; background: var(--brand-700); color: #fff; font: 700 .8rem var(--font-display); }
