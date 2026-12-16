@@ -137,11 +137,11 @@ export function feeSlabs(f) {
   });
 }
 
-/** Slim moving strip above the header (like the live site). The price note is always in both languages. */
+/** Slim moving strip above the header (like the live site). The compare line and the price note are always in both languages. */
 function AnnounceStrip({ t }) {
   const items = [
     ['🌸', t('strip_fresh')],
-    ['⚖️', t('strip_compare')],
+    ['⚖️', 'Compare prices from all shops — pick your shop and order · అన్ని దుకాణాల ధరలు పోల్చండి — మీకు నచ్చిన దుకాణం ఎంచుకుని ఆర్డర్ చేయండి', true],
     ['🏷️', 'Exact prices will be updated soon · కచ్చితమైన ధరలు త్వరలో అప్‌డేట్ అవుతాయి', true],
     ['🛵', t('strip_combo')],
   ];

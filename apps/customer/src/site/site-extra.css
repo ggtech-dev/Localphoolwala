@@ -403,7 +403,7 @@
   background: linear-gradient(90deg, #7c2d12, #b45309 55%, #9a3412); color: #fff7ed;
   height: 34px; overflow: hidden; display: flex; align-items: center; font-size: 0.86rem; font-weight: 600;
 }
-:is(.lp, #lp-scope#lp-scope) .strip-track { display: flex; width: max-content; animation: lp-strip 50s linear infinite; }
+:is(.lp, #lp-scope#lp-scope) .strip-track { display: flex; width: max-content; animation: lp-strip 62s linear infinite; }
 :is(.lp, #lp-scope#lp-scope) .announce-strip:hover .strip-track { animation-play-state: paused; }
 :is(.lp, #lp-scope#lp-scope) .strip-run { display: flex; flex: 0 0 auto; }
 :is(.lp, #lp-scope#lp-scope) .strip-item { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding-left: 28px; }
@@ -412,7 +412,7 @@
 @keyframes lp-strip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (max-width: 640px) {
   :is(.lp, #lp-scope#lp-scope) .announce-strip { height: 30px; font-size: 0.78rem; }
-  :is(.lp, #lp-scope#lp-scope) .strip-track { animation-duration: 40s; }
+  :is(.lp, #lp-scope#lp-scope) .strip-track { animation-duration: 52s; }
 }
 /* people who turn motion off see the price note standing still */
 @media (prefers-reduced-motion: reduce) {
@@ -421,7 +421,9 @@
   :is(.lp, #lp-scope#lp-scope) .announce-strip { justify-content: center; height: auto; min-height: 30px; padding: 5px 0; }
   :is(.lp, #lp-scope#lp-scope) .strip-track { width: 100%; }
   :is(.lp, #lp-scope#lp-scope) .strip-run { flex: 1 1 auto; justify-content: center; }
-  :is(.lp, #lp-scope#lp-scope) .strip-run .strip-item.strong ~ .strip-item.strong { display: none; }
+  /* both highlighted lines (compare + price note), each once, one under the other */
+  :is(.lp, #lp-scope#lp-scope) .strip-run { flex-direction: column; align-items: center; gap: 2px; }
+  :is(.lp, #lp-scope#lp-scope) .strip-run .strip-item:nth-child(n+5 of .strip-item) { display: none; }
   :is(.lp, #lp-scope#lp-scope) .strip-item.strong { padding: 0 12px; white-space: normal; text-align: center; }
 }
 
