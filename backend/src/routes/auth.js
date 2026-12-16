@@ -41,7 +41,7 @@ authRouter.post('/customer/login', async (req, res) => {
 // ---------------------------------------------------------------------------
 const shopSignup = z.object({
   shop_name: zText(100).min(3, 'enter the shop name'),
-  shop_type: z.enum(['flowers', 'fruits']).default('flowers'),   // what the shop sells: decides which items it can put on its menu
+  shop_type: z.enum(['flowers', 'fruits', 'pooja']).default('flowers'),   // what the shop sells: decides which items it can put on its menu
   owner_name: zText(80).min(2, 'enter the owner name'),
   phone: zPhone,
   password: zPassword,

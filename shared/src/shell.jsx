@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { Icon } from './icons.jsx';
 import { Avatar, Loading } from './ui.jsx';
 import { InstallStrip } from './pwa.jsx';
+import { LangSwitch, useLang, tr } from './i18n.jsx';
 
 // ---------------------------------------------------------------------------
 // Session: who is signed in to this app
@@ -10,7 +11,7 @@ import { InstallStrip } from './pwa.jsx';
 const SessionCtx = createContext(null);
 
 /** <SessionProvider api={api} loadMe={() => api.get('/shop/me')}> — user is null when signed out */
-export function SessionProvider({ api, loadMe, children }) {
+export function SessionProvider({ api, loadMe, onSignOut, children }) {
   const [state, setState] = useState({ user: undefined });
   const refresh = useCallback(async () => {
     if (!api.getToken()) { setState({ user: null }); return null; }
@@ -21,7 +22,7 @@ export function SessionProvider({ api, loadMe, children }) {
   }, [api, loadMe]);
   useEffect(() => { refresh(); return api.onToken((t) => { if (!t) setState({ user: null }); }); }, [api, refresh]);
   const signIn = async (token) => { api.setToken(token); return refresh(); };
-  const signOut = () => { api.setToken(null); setState({ user: null }); };
+  const signOut = () => { onSignOut?.(); api.setToken(null); setState({ user: null }); };
   return <SessionCtx.Provider value={{ ...state, refresh, signIn, signOut, setUser: (user) => setState({ user }) }}>{children}</SessionCtx.Provider>;
 }
 export const useSession = () => useContext(SessionCtx);
@@ -38,7 +39,7 @@ export function Brand({ sub, to = '/' }) {
   return (
     <NavLink to={to} className="brand" aria-label="LocalPhoolwala home">
       <img src="/logo.svg" alt="" />
-      <span>LocalPhoolwala{sub && <small>{sub}</small>}</span>
+      <span>LocalPhoolwala{sub && <small>{tr(sub)}</small>}</span>
     </NavLink>
   );
 }
@@ -47,8 +48,9 @@ export function Brand({ sub, to = '/' }) {
 // Mobile shell: top bar + bottom tab bar
 // tabs: [{ to, label, icon, badge }]
 // ---------------------------------------------------------------------------
-export function MobileShell({ sub, right, tabs, children, header }) {
+export function MobileShell({ sub, right, tabs, children, header, top }) {
   const { pathname } = useLocation();
+  const lang = useLang(); // switching English / తెలుగు redraws every screen
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <div className="app">
@@ -56,16 +58,17 @@ export function MobileShell({ sub, right, tabs, children, header }) {
         <div className="topbar-inner">
           <Brand sub={sub} />
           <div className="grow">{header}</div>
+          <LangSwitch />
           {right}
         </div>
       </header>
-      <main className="page"><InstallStrip />{children}</main>
+      <main className="page" key={lang}><InstallStrip />{top}{children}</main>
       {tabs && (
         <nav className="bottom-nav" aria-label="Main">
           {tabs.map((t) => (
             <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
               <Icon name={t.icon} />
-              <span>{t.label}</span>
+              <span>{tr(t.label)}</span>
               {t.badge ? <span className="bubble">{t.badge}</span> : null}
             </NavLink>
           ))}

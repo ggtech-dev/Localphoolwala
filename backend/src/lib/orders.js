@@ -38,6 +38,7 @@ export async function loadOrder(orderId, viewer) {
   ]);
   o.items = items;
   o.events = events;
+  if (o.group_id) o.group = await loadGroup(o, viewer.role);
 
   if (viewer.role === 'admin' || viewer.role === 'super') {
     const { rows: offers } = await query(
@@ -49,6 +50,34 @@ export async function loadOrder(orderId, viewer) {
     return o;
   }
   return redact(o, viewer.role);
+}
+
+/**
+ * A combined order (one checkout, several shops, one rider): the other parts and the totals of the whole delivery.
+ *  - customer / agent / admin: every part with its shop, items and status (the rider collects from each shop)
+ *  - shop: only how many shops and their names (it packs its own part; the rider also collects elsewhere)
+ */
+async function loadGroup(o, role) {
+  const { rows: parts } = await query(
+    `SELECT x.id, x.order_no, x.status, x.shop_id, x.items_total, x.delivery_fee, x.total, x.accepted_at, x.ready_at, x.picked_up_at,
+            x.cancel_reason, (x.id = g.lead_order_id) AS is_lead,
+            s.shop_name, s.shop_type, s.phone AS shop_phone, s.address_line AS shop_address, s.landmark AS shop_landmark, s.lat AS shop_lat, s.lng AS shop_lng,
+            COALESCE((SELECT json_agg(json_build_object('product_id', oi.product_id, 'product_name', oi.product_name, 'unit_label', oi.unit_label, 'unit_grams', oi.unit_grams, 'quantity', oi.quantity,
+                                                        'unit_price', oi.unit_price, 'line_total', oi.line_total) ORDER BY oi.id)
+                        FROM order_items oi WHERE oi.order_id = x.id), '[]') AS items
+       FROM orders x JOIN order_groups g ON g.id = x.group_id JOIN shops s ON s.id = x.shop_id
+      WHERE x.group_id = $1 ORDER BY (x.id = g.lead_order_id) DESC, x.id`,
+    [o.group_id],
+  );
+  const live = parts.filter((p) => !['cancelled', 'rejected'].includes(p.status));
+  const sum = (k) => Math.round(live.reduce((s, p) => s + Number(p[k]), 0) * 100) / 100;
+  const group = {
+    id: o.group_id, size: parts.length, live_count: live.length,
+    lead_order_id: parts.find((p) => p.is_lead)?.id ?? null,
+    items_total: sum('items_total'), delivery_fee: sum('delivery_fee'), total: sum('total'),
+  };
+  if (role === 'shop') return { id: group.id, size: group.size, live_count: group.live_count, shops: parts.map((p) => p.shop_name) };   // a shop never sees another shop's bill
+  return { ...group, parts };
 }
 
 const SHOP_HIDE = ['delivery_otp', 'customer_phone', 'address', 'drop_lat', 'drop_lng', 'agent_earning', 'platform_income', 'franchise_earning', 'hq_earning', 'franchise_share_pct', 'agent_lat', 'agent_lng'];
@@ -73,7 +102,9 @@ export const ORDER_LIST_SQL = `
   SELECT o.id, o.order_no, o.status, o.dispatch_status, o.placed_at, o.accepted_at, o.delivered_at, o.items_total, o.delivery_fee, o.total,
          o.payment_method, o.payment_status, o.collected_via, o.upi_verified_at, o.distance_km, o.franchise_id, o.shop_id, o.agent_id, o.customer_id,
          o.shop_earning, o.agent_earning, o.commission_amount, o.platform_income, o.franchise_earning, o.hq_earning, o.cancel_reason, o.cancelled_by,
-         o.source, o.price_request_id, o.discount, o.scheduled_for, o.scheduled_slot,
+         o.source, o.price_request_id, o.discount, o.scheduled_for, o.scheduled_slot, o.group_id,
+         CASE WHEN o.group_id IS NOT NULL THEN (SELECT count(*) FROM orders gx WHERE gx.group_id = o.group_id) END AS group_size,
+         CASE WHEN o.group_id IS NOT NULL THEN (SELECT lead_order_id FROM order_groups gg WHERE gg.id = o.group_id) END AS group_lead_id,
          s.shop_name, a.name AS agent_name, c.name AS customer_name, f.code AS franchise_code,
          (SELECT count(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count,
          (SELECT string_agg(oi.product_name, ', ' ORDER BY oi.id) FROM order_items oi WHERE oi.order_id = o.id) AS item_names
@@ -82,5 +113,10 @@ export const ORDER_LIST_SQL = `
     JOIN customers c ON c.id = o.customer_id
     JOIN franchises f ON f.id = o.franchise_id
     LEFT JOIN agents a ON a.id = o.agent_id`;
+
+/** SQL: this order is waiting for a rider (a combined order waits on its lead part, once no shop is still deciding) */
+export const NEEDS_RIDER = (a = 'o') => `(${a}.status IN ('accepted','ready') AND ${a}.agent_id IS NULL
+  AND (${a}.group_id IS NULL OR (${a}.id = (SELECT lead_order_id FROM order_groups WHERE id = ${a}.group_id)
+       AND NOT EXISTS (SELECT 1 FROM orders px WHERE px.group_id = ${a}.group_id AND px.status = 'placed'))))`;
 
 export const OPEN_STATUSES = ['placed', 'accepted', 'ready', 'picked_up'];

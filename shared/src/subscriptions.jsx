@@ -1,3 +1,4 @@
+import { tr } from './i18n.jsx';
 import { useState } from 'react';
 import { Async, Badge, DataTable, DateRange, Empty, Stat, downloadCsv } from './ui.jsx';
 import { CityTabs } from './console.jsx';
@@ -13,7 +14,7 @@ export const SUB_STATUS = {
 };
 export const SubStatus = ({ s }) => <Badge tone={SUB_STATUS[s.status]?.[1]} dot>{SUB_STATUS[s.status]?.[0] || s.status}</Badge>;
 export const DROP_STATUS = { planned: ['To come', 'blue'], packed: ['Packed', 'gold'], delivered: ['Delivered', 'green'], skipped: ['Skipped', ''], missed: ['Missed', 'red'], cancelled: ['Stopped', ''] };
-export const DropStatus = ({ status }) => <Badge tone={DROP_STATUS[status]?.[1]}>{DROP_STATUS[status]?.[0] || status}</Badge>;
+export const DropStatus = ({ status }) => <Badge tone={DROP_STATUS[status]?.[1]}>{tr(DROP_STATUS[status]?.[0] || status)}</Badge>;
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const daysText = (dows = []) => (dows.length === 7 ? 'Every day' : dows.join() === '1,2,3,4,5,6' ? 'Mon–Sat' : dows.map((d) => DOW[d - 1]).join(', '));

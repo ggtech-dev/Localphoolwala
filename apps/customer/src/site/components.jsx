@@ -61,7 +61,7 @@ export function ProductCard({ p }) {
   return (
     <Link to={`/product/${p.id}`} className={`card product-card ${available ? '' : 'is-unavailable'}`}>
       <div className="product-img-wrap">
-        <ProductImage src={p.image_url} alt={p.name} className="product-img" icon={p.department === 'fruits' ? 'fruit' : 'flower'} />
+        <ProductImage src={p.image_url} alt={p.name} className="product-img" icon={p.department === 'fruits' ? 'fruit' : p.department === 'pooja' ? 'kalasam' : 'flower'} />
         {available && shops > 1 && <div className="product-flags"><span className="badge badge-info">{shops} shops</span></div>}
       </div>
       <div className="product-body">
@@ -73,6 +73,7 @@ export function ProductCard({ p }) {
             <div className="price" title={shops > 1 ? `Lowest of ${shops} shops near you` : 'Price at the shop near you'}>
               <strong>{inr(p.min_price)}</strong>
               <span className="per">/ {perText(p)}</span>
+              {p.mrp && Number(p.mrp) > Number(p.min_price) && <s className="mrp">{inr(p.mrp)}</s>}
             </div>
           ) : <div className="price" />}
           {available
@@ -131,35 +132,19 @@ export function feeSlabs(f) {
   });
 }
 
-/** Scrolling strip at the very top: the city's delivery charges + the shop message */
-function OfferStrip() {
-  const { t, location } = useStore();
-  const city = useData(() => (location ? api.get(`/public/locate?${locQuery(location)}`) : Promise.resolve(null)), [location?.lat, location?.lng]);
-  const rows = feeSlabs(city.data?.franchise);
-  const fees = rows.length ? `🛵 Delivery charges: ${rows.map((r) => `${r.short} → ${inr(r.fee)}`).join(' · ')}` : null;
-  const items = [...(fees ? [fees] : []), t('offer_3')];
-  const run = items.map((x, i) => <span key={i} className="offer-item">{x}</span>);
-  return (
-    <div className="offer-strip" role="note" aria-label={items.join('. ')}>
-      <div className="offer-track" aria-hidden="true">{run}{run}{run}{run}</div>
-    </div>
-  );
-}
-
 export function Header({ onLocation }) {
   const { t, lang, setLang, count, location } = useStore();
   const { user } = useSession();
   const [q, setQ] = useState('');
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { onFlowers, onFruits } = useDeptTab();
+  const { onFlowers, onFruits, onPooja } = useDeptTab();
   const submit = (e) => {
     e.preventDefault();
     if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
   };
   return (
     <header className="site-header">
-      <OfferStrip />
       <div className="container header-row">
         <Link to="/" className="brand" aria-label="Home">
           <span className="brand-mark"><Logo size={36} /></span>
@@ -204,6 +189,9 @@ export function Header({ onLocation }) {
           <NavLink to="/fruits" className={() => `dept-tab dept-tab-fruits ${onFruits ? 'active' : ''}`}>
             <span className="dt-ico"><Icon name="fruit" size={17} /></span> {t('fruits')}
           </NavLink>
+          <NavLink to="/pooja" className={() => `dept-tab dept-tab-pooja ${onPooja ? 'active' : ''}`}>
+            <span className="dt-ico"><Icon name="temple" size={21} /></span> {t('pooja_tab')}
+          </NavLink>
           <NavLink to="/shops" className={({ isActive }) => `dept-tab dept-tab-shops ${isActive ? 'active' : ''}`}>
             <span className="dt-ico"><Icon name="home" size={16} /></span> {t('shops_tab')}
           </NavLink>
@@ -217,14 +205,15 @@ export function Header({ onLocation }) {
   );
 }
 
-/** Which department tab is lit: Flowers (home, flower categories and flowers) or Fruits (/fruits, fruit categories and fruits) */
+/** Which department tab is lit: Flowers (home, flower categories and flowers), Fruits (/fruits, fruit categories and fruits) or Pooja (/pooja, pooja categories and items) */
 function useDeptTab() {
   const { dept } = useStore();
   const { pathname } = useLocation();
   const browsing = pathname.startsWith('/category') || pathname.startsWith('/product');
   return {
-    onFlowers: pathname === '/' || (browsing && dept !== 'fruits'),
+    onFlowers: pathname === '/' || (browsing && dept === 'flowers'),
     onFruits: pathname.startsWith('/fruits') || (browsing && dept === 'fruits'),
+    onPooja: pathname === '/pooja' || (browsing && dept === 'pooja'),
   };
 }
 
@@ -243,10 +232,44 @@ export function BottomNav() {
   );
 }
 
+/** Links to the shop and rider apps (sign-up opens straight on the "register" tab), and a WhatsApp enquiry for a new town */
+const appUrl = (envUrl, port, domain) => envUrl
+  || (import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:${port}` : `https://${domain}`);
+export const PARTNER = {
+  shop: `${appUrl(import.meta.env.VITE_SHOP_APP_URL, 6102, 'shop.localphoolwala.com')}/?join=1`,
+  rider: `${appUrl(import.meta.env.VITE_RIDER_APP_URL, 6103, 'partner.localphoolwala.com')}/?join=1`,
+  town: (phone) => (phone ? `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent('Hello LocalPhoolwala, I would like to open LocalPhoolwala in my town.')}` : null),
+};
+
 export function Footer({ phone }) {
   const { t } = useStore();
+  const tel = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : null;
   return (
     <footer className="site-footer">
+      <div className="container footer-links">
+        <nav aria-label={t('ft_shop')}>
+          <h3>{t('ft_shop')}</h3>
+          <Link to="/">{t('flowers')}</Link>
+          <Link to="/fruits">{t('fruits')}</Link>
+          <Link to="/pooja">{t('pooja_tab')}</Link>
+          <Link to="/shops">{t('ft_shops_near')}</Link>
+          <Link to="/subscribe">{t('ft_daily_plan')}</Link>
+          <Link to="/category/functions">{t('ft_events')}</Link>
+        </nav>
+        <nav aria-label={t('ft_help')}>
+          <h3>{t('ft_help')}</h3>
+          <Link to="/orders">{t('ft_track')}</Link>
+          <Link to="/account">{t('account')}</Link>
+          {tel && <a href={tel}>{t('footer_call')}</a>}
+          {phone && <a href={`https://wa.me/${waNumber(phone)}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+        </nav>
+        <nav aria-label={t('ft_partner')}>
+          <h3>{t('ft_partner')}</h3>
+          <a href={PARTNER.shop}>{t('grow_shop')}</a>
+          <a href={PARTNER.rider}>{t('grow_rider')}</a>
+          {PARTNER.town(phone) && <a href={PARTNER.town(phone)} target="_blank" rel="noreferrer">{t('grow_town')}</a>}
+        </nav>
+      </div>
       <div className="container footer-grid">
         <div className="footer-brand">
           <Logo size={40} />

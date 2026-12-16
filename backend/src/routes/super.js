@@ -193,7 +193,7 @@ const categoryBody = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,60}$/, 'use lowercase letters, numbers and dashes'),
   name: zText(80).min(2), name_te: zOptText(80), description: zOptText(300), icon: zOptText(8),
   sort_order: z.coerce.number().int().min(0).max(9999).default(0), is_visible: z.boolean().default(true),
-  department: z.enum(['flowers', 'fruits']).default('flowers'),
+  department: z.enum(['flowers', 'fruits', 'pooja']).default('flowers'),
 });
 
 superRouter.post('/categories', async (req, res) => {
@@ -207,7 +207,7 @@ superRouter.put('/categories/:id', async (req, res) => {
   const b = parse(categoryBody, req.body);
   const id = Number(req.params.id) || 0;
   const other = await one(`SELECT count(*)::int AS n FROM product_categories pc JOIN products p ON p.id = pc.product_id WHERE pc.category_id = $1 AND p.department <> $2`, [id, b.department]);
-  if (other.n) throw badRequest(`This category has ${other.n} item(s) of the other kind. Move them first, then change flowers / fruits.`);
+  if (other.n) throw badRequest(`This category has ${other.n} item(s) of the other kind. Move them first, then change the kind (flowers / fruits / pooja).`);
   const row = await one(`UPDATE categories SET slug=$2, name=$3, name_te=$4, description=$5, icon=$6, sort_order=$7, is_visible=$8, department=$9 WHERE id = $1 RETURNING *`,
     [id, b.slug, b.name, b.name_te, b.description, b.icon, b.sort_order, b.is_visible, b.department]);
   if (!row) throw notFound('Category not found');
@@ -217,11 +217,12 @@ superRouter.put('/categories/:id', async (req, res) => {
 const productBody = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,80}$/, 'use lowercase letters, numbers and dashes'),
   name: zText(100).min(2), name_te: zOptText(100), description: zOptText(500),
-  department: z.enum(['flowers', 'fruits']).default('flowers'),
+  department: z.enum(['flowers', 'fruits', 'pooja']).default('flowers'),
   sell_unit: z.enum(['piece', 'bunch', 'garland', 'string', 'set', 'pack', 'basket', 'box', 'weight', 'dozen', 'tray']),
   unit_label: zText(60).min(1, 'say what one unit is, e.g. "12 stems" or "50 g"'),
   unit_grams: z.coerce.number().int().positive().max(10000).optional().nullable(),
   suggested_price: z.coerce.number().min(0).max(100000).optional().nullable(),
+  mrp: z.coerce.number().positive().max(100000).optional().nullable(),   // highest price a shop may ask (pooja items)
   max_qty: z.coerce.number().int().min(1).max(500).default(50),
   sort_order: z.coerce.number().int().min(0).max(9999).default(0),
   is_active: z.boolean().default(true),
@@ -233,15 +234,20 @@ async function saveProduct(c, id, b) {
   if (id) {
     // A flower cannot become a fruit (or back) while shops of the old kind have it on their menu
     const moved = await c.query(`SELECT count(*)::int AS n FROM shop_products sp JOIN shops s ON s.id = sp.shop_id WHERE sp.product_id = $1 AND s.shop_type <> $2`, [id, b.department]);
-    if (moved.rows[0].n) throw badRequest(`${moved.rows[0].n} shop(s) of the other kind sell this item. It cannot move between flowers and fruits.`);
+    if (moved.rows[0].n) throw badRequest(`${moved.rows[0].n} shop(s) of the other kind sell this item. It cannot move to another kind (flowers / fruits / pooja).`);
   }
   const params = [b.slug, b.name, b.name_te, b.description, b.sell_unit, b.unit_label, b.sell_unit === 'weight' ? b.unit_grams : null,
-                  b.suggested_price ?? null, b.max_qty, b.sort_order, b.is_active, b.department];
+                  b.suggested_price ?? null, b.max_qty, b.sort_order, b.is_active, b.department, b.mrp ?? null];
+  if (b.mrp != null && b.suggested_price != null && b.suggested_price > b.mrp) throw badRequest('The suggested price cannot be more than the MRP');
+  if (id && b.mrp != null) {
+    const over = await c.query('SELECT count(*)::int AS n FROM shop_products WHERE product_id = $1 AND price > $2', [id, b.mrp]);
+    if (over.rows[0].n) throw badRequest(`${over.rows[0].n} shop(s) sell this above ₹${b.mrp}. Ask them to lower the price first, or set a higher MRP.`);
+  }
   const { rows: [p] } = id
     ? await c.query(`UPDATE products SET slug=$2, name=$3, name_te=$4, description=$5, sell_unit=$6, unit_label=$7, unit_grams=$8, suggested_price=$9,
-                            max_qty=$10, sort_order=$11, is_active=$12, department=$13, updated_at=now() WHERE id = $1 RETURNING *`, [id, ...params])
-    : await c.query(`INSERT INTO products (slug, name, name_te, description, sell_unit, unit_label, unit_grams, suggested_price, max_qty, sort_order, is_active, department)
-                     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`, params);
+                            max_qty=$10, sort_order=$11, is_active=$12, department=$13, mrp=$14, updated_at=now() WHERE id = $1 RETURNING *`, [id, ...params])
+    : await c.query(`INSERT INTO products (slug, name, name_te, description, sell_unit, unit_label, unit_grams, suggested_price, max_qty, sort_order, is_active, department, mrp)
+                     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`, params);
   if (!p) throw notFound('Product not found');
   await c.query('DELETE FROM product_categories WHERE product_id = $1', [p.id]);
   await c.query('INSERT INTO product_categories (product_id, category_id) SELECT $1, unnest($2::int[])', [p.id, b.category_ids]);

@@ -1,5 +1,8 @@
 # Demo accounts (local test data only)
 
+> **Current local data (16 December 2026): test activity cleared.** `npm run db:clear-test -- --yes` removed every test customer and order and every rider except **Ramesh Goud (Test), 9000020001 / Agent@1234**. All shops below are kept with their menus, renamed with **"(Test)"** at the end (for example *Sri Lakshmi Flowers (Test)*). The customer accounts listed further down no longer exist: sign up a new customer in the customer app, or run `npm run db:demo:reset` to bring the full demo world back. When real local shops have joined, the city manager removes each test shop in **City admin → Shops → the shop → Remove test account**; the test rider is removed the same way under Delivery partners. Only an account with no orders or payments can be removed; otherwise suspend it.
+
+
 These are created by `npm run db:demo` / `npm run db:demo:reset` on the **local** database. They are test data and do not exist anywhere else. Never create them on the live database.
 
 Start everything with `npm run dev`. Then open each app in its own browser, or use a private window per app, because the logins are kept separately per app.
@@ -43,6 +46,18 @@ Password for every shop: **Shop@1234**
 | SDP-S009 | Gayatri Fruit Centre, Karimnagar Road | 9000010023 | Approved, open |
 | SDP-S010 | Balaji Fruit Stall, Medak Road | 9000010024 | **Waiting for review** (approve it in the City Admin app → Shops → 🍎 Fruit shops) |
 | GJW-S002 | Gajwel Fruit Point, Gajwel | 9000010031 | Approved, open |
+
+**Pooja stores** (they chose *Pooja store* when registering; they see only pooja items, priced within MRP):
+
+| Code | Shop | Mobile | Status |
+|---|---|---|---|
+| SDP-S011 | Sri Durga Pooja Stores, Old Bus Stand Road | 9000010041 | Approved, open. It has item requests: *Kalasam Cloth (Red)* approved; *Ashtalakshmi Photo Frame* and *Tulasi Kota* waiting (City Admin → Item requests) |
+| SDP-S012 | Vasavi Pooja Samagri, Mustabad Chowrasta | 9000010042 | Approved, open |
+| SDP-S013 | Sai Ganesh Pooja Bhandar, Karimnagar Road | 9000010043 | Approved, open |
+| SDP-S014 | Lakshmi Ganapathi Pooja Stores, Medak Road | 9000010044 | **Waiting for review** |
+| GJW-S003 | Gajwel Pooja Stores, Gajwel | 9000010051 | Approved, open |
+
+**Combined orders (one rider, several shops):** customer 9000030001 has a delivered flowers + pooja order. Customer 9000030006 has a live one: flowers + pooja + fruits, on the way with rider 9000020001, who has picked up at the pooja store and still has two shops to go.
 
 Try the fruits: customer app → **Fruits** tab (or the green *Fresh fruits are here* banner) → pick a fruit → compare the fruit shops → order. One fruit order from Sri Venkateswara Fruits is waiting for the shop to accept.
 

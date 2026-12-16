@@ -104,20 +104,59 @@ customerRouter.post('/quote', async (req, res) => {
   res.json(quote);
 });
 
+/** A basket from 1–3 shops (flowers + pooja + fruits): one bill, one rider. Same database function the order uses. */
+const carts = z.array(z.object({ shop_id: zId, items })).min(1, 'your cart is empty').max(5);
+customerRouter.post('/quote-cart', async (req, res) => {
+  const b = parse(z.object({ carts, address_id: zId.optional(), lat: zLat.optional(), lng: zLng.optional() }), req.body);
+  let lat = b.lat, lng = b.lng;
+  if (b.address_id) {
+    const a = await one('SELECT lat, lng FROM customer_addresses WHERE id = $1 AND customer_id = $2 AND deleted_at IS NULL', [b.address_id, req.user.id]);
+    if (!a) throw notFound('Address not found');
+    ({ lat, lng } = a);
+  }
+  if (lat == null || lng == null) throw notFound('Choose a delivery address');
+  const { quote } = await one('SELECT fn_quote_cart($1::jsonb, $2, $3) AS quote', [JSON.stringify(b.carts), lat, lng]);
+  res.json(quote);
+});
+
+// One shop: { shop_id, items }. Several shops: { carts: [{ shop_id, items }, ...] } → one combined order (returns its lead part).
 customerRouter.post('/orders', async (req, res) => {
   const b = parse(z.object({
-    shop_id: zId, items, address_id: zId,
+    shop_id: zId.optional(), items: items.optional(), carts: carts.optional(), address_id: zId,
     payment_method: z.enum(['cod', 'upi_on_delivery']),
     note: zOptText(300),
-  }), req.body);
-  const { id } = await one('SELECT fn_place_order($1, $2, $3::jsonb, $4, $5, $6) AS id',
-    [req.user.id, b.shop_id, JSON.stringify(b.items), b.address_id, b.payment_method, b.note]);
+  }).refine((x) => x.carts || (x.shop_id && x.items), { message: 'your cart is empty' }), req.body);
+  const list = b.carts || [{ shop_id: b.shop_id, items: b.items }];
+  let id;
+  if (list.length === 1) {
+    ({ id } = await one('SELECT fn_place_order($1, $2, $3::jsonb, $4, $5, $6) AS id',
+      [req.user.id, list[0].shop_id, JSON.stringify(list[0].items), b.address_id, b.payment_method, b.note]));
+  } else {
+    const { g } = await one('SELECT fn_place_group($1, $2::jsonb, $3, $4, $5) AS g',
+      [req.user.id, JSON.stringify(list), b.address_id, b.payment_method, b.note]);
+    id = g.lead_order_id;
+  }
   res.status(201).json(await loadOrder(id, { role: 'customer', id: req.user.id }));
 });
 
 customerRouter.get('/orders', async (req, res) => {
-  const { rows } = await query(`${ORDER_LIST_SQL} WHERE o.customer_id = $1 ORDER BY o.placed_at DESC LIMIT 100`, [req.user.id]);
-  res.json(rows.map(({ shop_earning, agent_earning, commission_amount, platform_income, franchise_earning, hq_earning, ...r }) => r));
+  // a combined order shows once (its lead part) with the total and shops of the whole delivery
+  const { rows } = await query(
+    `SELECT * FROM (${ORDER_LIST_SQL} WHERE o.customer_id = $1) q
+      WHERE q.group_id IS NULL OR q.id = q.group_lead_id
+      ORDER BY q.placed_at DESC LIMIT 100`, [req.user.id]);
+  const groupIds = rows.filter((r) => r.group_id).map((r) => r.group_id);
+  const { rows: groups } = groupIds.length ? await query(
+    `SELECT x.group_id, string_agg(s.shop_name, ' + ' ORDER BY x.id) AS shop_names,
+            sum(x.total) FILTER (WHERE x.status NOT IN ('cancelled','rejected')) AS live_total,
+            sum(x.item_count) AS item_count
+       FROM (SELECT o.*, (SELECT count(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count FROM orders o WHERE o.group_id = ANY($1)) x
+       JOIN shops s ON s.id = x.shop_id GROUP BY x.group_id`, [groupIds]) : { rows: [] };
+  const byGroup = Object.fromEntries(groups.map((g) => [g.group_id, g]));
+  res.json(rows.map(({ shop_earning, agent_earning, commission_amount, platform_income, franchise_earning, hq_earning, ...r }) => {
+    const g = r.group_id && byGroup[r.group_id];
+    return g ? { ...r, shop_name: g.shop_names, total: g.live_total ?? r.total, item_count: g.item_count } : r;
+  }));
 });
 
 customerRouter.get('/orders/:id', async (req, res) => {

@@ -1,6 +1,7 @@
 import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useId, useState } from 'react';
 import { Icon } from './icons.jsx';
 import { ORDER_STATUS, ACCOUNT_STATUS, DISPATCH_STATUS, money, initials } from './format.js';
+import { useT, tr } from './i18n.jsx';
 
 // ---------------------------------------------------------------------------
 // Toasts
@@ -38,7 +39,7 @@ export function useAction() {
       if (success) toast(success, 'success');
       return r;
     } catch (e) {
-      toast(e.message || 'Something went wrong', 'error');
+      toast(e.message || tr('Something went wrong'), 'error');
       throw e;
     } finally {
       setBusy(false);
@@ -127,7 +128,7 @@ export function ErrorBox({ error, onRetry }) {
     <div className="alert error">
       <span>⚠️</span>
       <div className="grow">{error.message || String(error)}</div>
-      {onRetry && <button className="btn sm secondary" onClick={onRetry}>Try again</button>}
+      {onRetry && <button className="btn sm secondary" onClick={onRetry}>{tr('Try again')}</button>}
     </div>
   );
 }
@@ -142,9 +143,9 @@ export function Async({ state, children, loadingText }) {
 export function Badge({ tone = '', children, dot, lg }) {
   return <span className={`badge ${tone} ${lg ? 'lg' : ''}`}>{dot && <span className="dot" />}{children}</span>;
 }
-export const OrderStatus = ({ status, lg }) => { const s = ORDER_STATUS[status] || { label: status, tone: '' }; return <Badge tone={s.tone} lg={lg} dot>{s.label}</Badge>; };
-export const AccountStatus = ({ status }) => { const s = ACCOUNT_STATUS[status] || { label: status }; return <Badge tone={s.tone} dot>{s.label}</Badge>; };
-export const DispatchStatus = ({ status }) => { const s = DISPATCH_STATUS[status]; return s && s.tone ? <Badge tone={s.tone}>{s.label}</Badge> : null; };
+export const OrderStatus = ({ status, lg }) => { const s = ORDER_STATUS[status] || { label: status, tone: '' }; return <Badge tone={s.tone} lg={lg} dot>{tr(s.label)}</Badge>; };
+export const AccountStatus = ({ status }) => { const s = ACCOUNT_STATUS[status] || { label: status }; return <Badge tone={s.tone} dot>{tr(s.label)}</Badge>; };
+export const DispatchStatus = ({ status }) => { const s = DISPATCH_STATUS[status]; return s && s.tone ? <Badge tone={s.tone}>{tr(s.label)}</Badge> : null; };
 
 export function Avatar({ name, src, size = '', square }) {
   return <span className={`avatar ${size} ${square ? 'sq' : ''}`}>{src ? <img src={src} alt="" /> : initials(name)}</span>;
@@ -213,14 +214,14 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
 }
 
 /** Ask for a reason, then run onConfirm(reason) */
-export function ReasonDialog({ open, title, label = 'Reason', placeholder, confirmText = 'Confirm', danger = true, onClose, onConfirm, presets = [] }) {
+export function ReasonDialog({ open, title, label = tr('Reason'), placeholder, confirmText = tr('Confirm'), danger = true, onClose, onConfirm, presets = [] }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) setReason(''); }, [open]);
   return (
     <Modal open={open} title={title} onClose={onClose}
       footer={<>
-        <Button variant="secondary" onClick={onClose}>Back</Button>
+        <Button variant="secondary" onClick={onClose}>{tr('Back')}</Button>
         <Button variant={danger ? 'danger' : ''} loading={busy} disabled={reason.trim().length < 3}
           onClick={async () => { setBusy(true); try { await onConfirm(reason.trim()); onClose(); } catch { /* toast shown */ } finally { setBusy(false); } }}>{confirmText}</Button>
       </>}>
@@ -253,7 +254,7 @@ export function DateRange({ from, to, onChange, presets = true }) {
   const P = [{ k: 'Today', f: today, t: today }, { k: '7 days', f: back(6), t: today }, { k: '30 days', f: back(29), t: today }, { k: '90 days', f: back(89), t: today }];
   return (
     <div className="row wrap">
-      {presets && <div className="segmented">{P.map((p) => <button key={p.k} className={from === p.f && to === p.t ? 'active' : ''} onClick={() => onChange(p.f, p.t)}>{p.k}</button>)}</div>}
+      {presets && <div className="segmented">{P.map((p) => <button key={p.k} className={from === p.f && to === p.t ? 'active' : ''} onClick={() => onChange(p.f, p.t)}>{tr(p.k)}</button>)}</div>}
       <input type="date" className="input" style={{ width: 'auto', minHeight: 40 }} value={from} max={to} onChange={(e) => onChange(e.target.value, to)} aria-label="From" />
       <span className="muted">to</span>
       <input type="date" className="input" style={{ width: 'auto', minHeight: 40 }} value={to} min={from} max={today} onChange={(e) => onChange(from, e.target.value)} aria-label="To" />
@@ -262,7 +263,7 @@ export function DateRange({ from, to, onChange, presets = true }) {
 }
 
 /** Simple sortable data table. columns: [{ key, label, render?, num?, sum? }] */
-export function DataTable({ columns, rows, onRowClick, empty = 'Nothing here yet', footer, rowKey = 'id' }) {
+export function DataTable({ columns, rows, onRowClick, empty = tr('Nothing here yet'), footer, rowKey = 'id' }) {
   const [sort, setSort] = useState(null);
   let data = rows || [];
   if (sort) {
@@ -313,7 +314,7 @@ export function downloadCsv(filename, columns, rows) {
 }
 
 /** File upload button */
-export function UploadButton({ label = 'Upload', accept = 'image/*,application/pdf', onFile, busy, variant = 'secondary', size = 'sm' }) {
+export function UploadButton({ label = tr('Upload'), accept = 'image/*,application/pdf', onFile, busy, variant = 'secondary', size = 'sm' }) {
   return (
     <label className={`btn ${variant} ${size}`} style={{ cursor: 'pointer' }}>
       {busy ? <span className="spinner sm" /> : <Icon name="upload" size={16} />} {label}

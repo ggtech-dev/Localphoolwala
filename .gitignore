@@ -11,3 +11,4 @@ Thumbs.db
 .vscode/
 tests/devices/screenshots/
 tests/smoke/screenshots/
+tests/ui/screenshots-journeys/

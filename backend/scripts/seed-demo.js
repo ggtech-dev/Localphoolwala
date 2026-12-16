@@ -97,6 +97,9 @@ const ADMINS = [
 const CORE = ['Rose Bouquet', 'Red Rose Bouquet', 'Loose Roses (desi / paneer)', 'Jasmine String (Malle Danda)', 'Loose Jasmine buds', 'Marigold Garland', 'Loose Marigold (orange)', 'Rose Garland', 'Daily Pooja Flower Pack', 'Lotus'];
 // fruits every fruit shop keeps
 const FRUIT_CORE = ['Bananas (Robusta)', 'Apples (Shimla)', 'Pomegranate', 'Guava (Jama)', 'Coconut (for pooja)', 'Pooja Fruit Pack (5 fruits)', 'Yelakki Bananas'];
+// pooja items every pooja store keeps (the fast movers)
+const POOJA_CORE = ['Kumkum', 'Pasupu (Turmeric)', 'Camphor (Karpuram)', 'Agarbatti (Incense Sticks)', 'Cotton Wicks (Vattulu)', 'Coconut', 'Betel Leaves (Tamalapaku)', 'Betel Nuts (Vakkalu)', 'Pure Cow Ghee', 'Sesame Oil (Deepam Oil)', 'Clay Diyas (Pramidalu)', 'Satyanarayana Vratham Kit'];
+const CORE_OF = { flowers: CORE, fruits: FRUIT_CORE, pooja: POOJA_CORE };
 const SHOPS = [
   { phone: '9000010001', shop_name: 'Sri Lakshmi Flowers', owner_name: 'K. Srinivas', address_line: 'Shop 4, Old Bus Stand Road', landmark: 'Opp. Old Bus Stand', lat: 18.1035, lng: 78.8496, prep: 10, share: 0.75, photo: 'flowers-bouquets/red-roses-bouquet.webp', approve: true },
   { phone: '9000010002', shop_name: 'Rajarajeshwari Pushpalayam', owner_name: 'P. Rajeshwari', address_line: '2-45, Mustabad Chowrasta', landmark: 'Near Hanuman Temple', lat: 18.111, lng: 78.856, prep: 15, share: 0.6, photo: 'flowers-garlands/marigold-garland.webp', approve: true },
@@ -111,6 +114,12 @@ const SHOPS = [
   { type: 'fruits', phone: '9000010023', shop_name: 'Gayatri Fruit Centre', owner_name: 'R. Gayatri', address_line: '6-2, Karimnagar Road', landmark: 'Near Collectorate', lat: 18.1005, lng: 78.8598, prep: 15, share: 0.55, photo: 'fruits/banganapalle-mango.webp', approve: true },
   { type: 'fruits', phone: '9000010024', shop_name: 'Balaji Fruit Stall', owner_name: 'K. Balaji', address_line: '8-40, Medak Road', landmark: 'Near Bus Shelter', lat: 18.0905, lng: 78.8425, prep: 10, share: 0.5, approve: false },
   { type: 'fruits', phone: '9000010031', shop_name: 'Gajwel Fruit Point', owner_name: 'P. Yadagiri', address_line: '2-11, Main Road, Gajwel', landmark: 'Opp. Govt. Hospital', lat: 17.8532, lng: 78.6846, prep: 10, share: 0.6, photo: 'fruits/banana-robusta.webp', approve: true, pincode: '502278' },
+  // Pooja stores (shop_type 'pooja'): kumkum, camphor, oil, lamps, idols, ready kits. Prices never above the MRP.
+  { type: 'pooja', phone: '9000010041', shop_name: 'Sri Durga Pooja Stores', owner_name: 'V. Durga Prasad', address_line: 'Shop 6, Old Bus Stand Road', landmark: 'Two doors from Sri Lakshmi Flowers', lat: 18.1033, lng: 78.8499, prep: 8, share: 0.8, photo: 'pooja/satyanarayana-vratham-kit.webp', approve: true },
+  { type: 'pooja', phone: '9000010042', shop_name: 'Vasavi Pooja Samagri', owner_name: 'G. Vasavi', address_line: '2-51, Mustabad Chowrasta', landmark: 'Near Hanuman Temple', lat: 18.1105, lng: 78.8555, prep: 10, share: 0.6, photo: 'pooja/brass-deepam.webp', approve: true },
+  { type: 'pooja', phone: '9000010043', shop_name: 'Sai Ganesh Pooja Bhandar', owner_name: 'A. Ganesh', address_line: '5-14, Karimnagar Road', landmark: 'Near Collectorate', lat: 18.0995, lng: 78.8605, prep: 10, share: 0.5, photo: 'pooja/ganesha-idol.webp', approve: true },
+  { type: 'pooja', phone: '9000010044', shop_name: 'Lakshmi Ganapathi Pooja Stores', owner_name: 'M. Lakshmi', address_line: '8-22, Medak Road', landmark: 'Opp. Bus Shelter', lat: 18.0912, lng: 78.8431, prep: 10, share: 0.5, approve: false },
+  { type: 'pooja', phone: '9000010051', shop_name: 'Gajwel Pooja Stores', owner_name: 'B. Shankar', address_line: '1-31, Main Road, Gajwel', landmark: 'Near Bus Depot', lat: 17.8528, lng: 78.684, prep: 8, share: 0.6, photo: 'pooja/kumkum.webp', approve: true, pincode: '502278' },
 ];
 const AGENTS = [
   { phone: '9000020001', name: 'Ramesh Goud', vehicle_type: 'bike', vehicle_number: 'TS36AB1201', lat: 18.1025, lng: 78.851, approve: true },
@@ -145,6 +154,8 @@ async function main() {
     if (config.isProd) throw new Error('Refusing to reset a production database');
     console.log('• wiping cities, admins, shops, partners, customers and orders …');
     await query('TRUNCATE franchises, customers, audit_log RESTART IDENTITY CASCADE');
+    // items that came from pooja-store requests belong to the demo too (the master catalogue itself is kept)
+    await query(`DELETE FROM products WHERE slug LIKE 'pooja-req-%'`);
   }
 
   // --- head office opens the cities and sets the fees --------------------------------------------
@@ -187,15 +198,15 @@ async function main() {
       bank_account_name: s.owner_name, bank_account_no: `5010${s.phone}`, bank_ifsc: 'SBIN0001234', upi_id: `${s.phone}@upi`,
     }, t);
     // menu: every core flower (or fruit) + a share of the rest, priced around the suggested price.
-    // The shop app lists only the shop's own kind: flowers for flower shops, fruits for fruit shops.
+    // The shop app lists only the shop's own kind: flowers for flower shops, fruits for fruit shops, pooja items for pooja stores.
     const cat = (await get('/api/shop/catalog', t)).products;
     if (cat.some((p) => p.department !== (s.type || 'flowers'))) throw new Error(`${s.shop_name}: the shop app listed the wrong kind of items`);
     for (const p of cat) {
-      const core = (s.type === 'fruits' ? FRUIT_CORE : CORE).includes(p.name);
+      const core = CORE_OF[s.type || 'flowers'].includes(p.name);
       const jasmineShop = s.shop_name === 'Mallepula Kotha' && /jasmine|malle|jaji/i.test(p.name);
       if (!core && !jasmineShop && !chance(s.share)) continue;
       const base = Number(p.suggested_price || 100);
-      const price = Math.max(5, Math.round((base * (0.9 + rnd() * 0.25)) / 5) * 5);
+      const price = Math.min(Number(p.mrp) || Infinity, Math.max(5, Math.round((base * (0.9 + rnd() * 0.25)) / 5) * 5));
       const stock = p.sell_unit === 'weight' ? (s.type === 'fruits' ? between(20, 60) : between(40, 120)) : ['basket', 'tray'].includes(p.sell_unit) ? between(2, 6) : between(8, 40);
       await put(`/api/shop/catalog/${p.id}`, { price, stock_qty: stock, is_available: true }, t);
       row.menu.push({ ...p, price });
@@ -205,6 +216,20 @@ async function main() {
   const kinds = (type) => shops.filter((s) => (s.type || 'flowers') === type);
   console.log(`• ${kinds('flowers').length} flower shops (${kinds('flowers').filter((s) => !s.approve).length} waiting for review) with menus of ${kinds('flowers').filter((s) => s.approve).map((s) => s.menu.length).join(' / ')} flowers`);
   console.log(`• ${kinds('fruits').length} fruit shops (${kinds('fruits').filter((s) => !s.approve).length} waiting for review) with menus of ${kinds('fruits').filter((s) => s.approve).map((s) => s.menu.length).join(' / ')} fruits`);
+  console.log(`• ${kinds('pooja').length} pooja stores (${kinds('pooja').filter((s) => !s.approve).length} waiting for review) with menus of ${kinds('pooja').filter((s) => s.approve).map((s) => s.menu.length).join(' / ')} pooja items`);
+
+  // a pooja store asks for items that are not in the list: one approved by the city team, two waiting
+  {
+    const durga = shops.find((s) => s.phone === '9000010041');
+    const pc = (await get('/api/shop/catalog', durga.token)).categories;
+    const catId = (name) => pc.find((c) => c.name === name)?.id ?? null;
+    const ask = (b) => post('/api/shop/item-requests', b, durga.token);
+    const r1 = await ask({ name: 'Kalasam Cloth (Red)', name_te: 'కలశం వస్త్రం', category_id: catId('Coconut & Kalasam'), sell_unit: 'piece', unit_label: '1 cloth', mrp: 40, price: 35, stock_qty: 30 });
+    await ask({ name: 'Ashtalakshmi Photo Frame', name_te: 'అష్టలక్ష్మి పటం', category_id: catId('Idols & Photo Frames'), sell_unit: 'piece', unit_label: '1 frame (12 × 15 in)', mrp: 399, price: 349, stock_qty: 5, note: 'Customers ask for it before Varalakshmi Vratham' });
+    await ask({ name: 'Tulasi Kota (small)', name_te: 'తులసి కోట', category_id: catId('Daily Pooja'), sell_unit: 'piece', unit_label: '1 pot', mrp: 599, price: 520, stock_qty: 3 });
+    await post(`/api/admin/item-requests/${r1.id}/approve`, {}, sdpAdmin);
+    console.log('• pooja store item requests: 1 approved (now in the list), 2 waiting for the Siddipet team');
+  }
 
   // --- delivery partners sign up in the partner app ---------------------------------------------
   const agents = [];
@@ -389,6 +414,49 @@ async function main() {
   console.log(`• ${made} orders: ${tally.delivered} delivered, ${tally.cancelled_customer} cancelled by customer, ${tally.rejected} rejected by shop, ${tally.timeout} auto-cancelled (shop did not accept), ${tally.cancelled_admin} cancelled by admin, ${tally.manual_assign} assigned by hand, ${tally.live} live now`);
 
   console.log(`• paid at the door: ${tally.cash} cash, ${tally.upi} UPI`);
+
+  // --- combined orders: flowers + pooja items (+ fruits) from nearby shops, one rider, one delivery charge ---------
+  async function runGroup(customer, gshops, outcome, daysAgo) {
+    const lead = await post('/api/customer/orders', {
+      carts: gshops.map((s) => ({ shop_id: s.id, items: basket(s) })), address_id: customer.address.id,
+      payment_method: chance(0.6) ? 'cod' : 'upi_on_delivery', note: 'Pooja at home: please bring everything together',
+    }, customer.token);
+    const parts = lead.group.parts;
+    const shopOf = (p) => gshops.find((s) => s.id === p.shop_id);
+    for (const p of parts) await post(`/api/shop/orders/${p.id}/accept`, {}, shopOf(p).token);
+    const { rows: offered } = await query(`SELECT agent_id FROM dispatch_offers WHERE order_id = $1 AND status = 'offered' ORDER BY distance_km`, [lead.id]);
+    if (!offered.length) throw new Error(`Combined order ${lead.order_no}: no partner got an offer`);
+    const agent = agents.find((a) => a.id === offered[0].agent_id);
+    await post(`/api/agent/offers/${lead.id}/accept`, {}, agent.token);
+    for (const p of parts) await post(`/api/shop/orders/${p.id}/ready`, {}, shopOf(p).token);
+    if (outcome === 'live_collecting') {           // picked up at the first shop, on the way to the next
+      await post(`/api/agent/orders/${parts[0].id}/pickup`, {}, agent.token);
+      tally.live++; return lead;
+    }
+    for (const p of parts) await post(`/api/agent/orders/${p.id}/pickup`, {}, agent.token);
+    const via = lead.payment_method === 'upi_on_delivery' ? 'upi' : 'cash';
+    await post(`/api/agent/orders/${lead.id}/deliver`, { otp: lead.delivery_otp, collected_via: via }, agent.token);
+    await post(`/api/customer/orders/${lead.id}/rate`, { shop_rating: 5, agent_rating: 5, comment: 'Flowers and pooja items came together. Very handy!' }, customer.token);
+    // one delivery: every part gets the lead part's timeline
+    await backdate(lead.id, daysAgo, 12);
+    await query(`UPDATE orders x SET placed_at = l.placed_at, accepted_at = l.accepted_at, assigned_at = l.assigned_at, ready_at = l.ready_at,
+                        picked_up_at = l.picked_up_at, delivered_at = l.delivered_at, updated_at = l.updated_at
+                   FROM orders l WHERE l.id = $1 AND x.group_id = l.group_id AND x.id <> l.id`, [lead.id]);
+    await query(`UPDATE order_events e SET created_at = COALESCE((SELECT max(le.created_at) FROM order_events le WHERE le.order_id = $1 AND le.event = e.event),
+                                                           (SELECT placed_at FROM orders WHERE id = $1))
+                   FROM orders x WHERE x.id = e.order_id AND x.group_id = (SELECT group_id FROM orders WHERE id = $1) AND x.id <> $1`, [lead.id]);
+    tally[via]++; tally.delivered += parts.length;
+    return lead;
+  }
+  {
+    const pooja = sdpShops.filter((s) => s.type === 'pooja');
+    const flower = sdpShops.find((s) => s.shop_name === 'Sri Lakshmi Flowers');
+    await refreshLocations();
+    const g1 = await runGroup(sdpCustomers[0], [flower, pooja[0]], 'delivered', 2);
+    await refreshLocations();
+    const g2 = await runGroup(sdpCustomers[5], [flower, pooja[0], sdpFruit[0]], 'live_collecting', 0);
+    console.log(`• combined orders: ${g1.order_no} (flowers + pooja, delivered), ${g2.order_no} (flowers + pooja + fruits, rider collecting now)`);
+  }
 
   // --- "Big pooja? Get your price": three talks with the Siddipet team at different stages ----------
   const { lists, slots } = await get('/api/public/pooja-lists');

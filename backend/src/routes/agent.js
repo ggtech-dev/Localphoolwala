@@ -8,12 +8,18 @@ import { loadOrder, ORDER_LIST_SQL } from '../lib/orders.js';
 import { upload, saveUpload } from '../lib/uploads.js';
 
 import { mountAgentSubs } from './subscriptions.js';
+import { mountPush } from '../lib/push.js';
 
 export const agentRouter = Router();
 agentRouter.use(requireAuth('agent'));
+mountPush(agentRouter, 'agent');
 
+// a combined order is shown through its lead part (which lists every shop to collect from)
 async function activeOrderId(agentId) {
-  const r = await one(`SELECT id FROM orders WHERE agent_id = $1 AND status IN ('accepted','ready','picked_up') LIMIT 1`, [agentId]);
+  const r = await one(
+    `SELECT o.id FROM orders o LEFT JOIN order_groups g ON g.id = o.group_id
+      WHERE o.agent_id = $1 AND o.status IN ('accepted','ready','picked_up')
+      ORDER BY (o.id = g.lead_order_id) DESC NULLS LAST, o.id LIMIT 1`, [agentId]);
   return r?.id ?? null;
 }
 
@@ -79,10 +85,16 @@ agentRouter.get('/feed', requireApproved, async (req, res) => {
   const { rows: offers } = await query(
     `SELECT d.order_id, d.distance_km AS to_shop_km, d.expires_at, d.offered_at,
             greatest(0, extract(epoch FROM d.expires_at - now()))::int AS seconds_left,
-            o.order_no, o.distance_km AS drop_km, o.total AS cash_to_collect, o.agent_earning, o.payment_method,
+            o.order_no, o.distance_km AS drop_km, o.agent_earning, o.payment_method, o.group_id,
+            COALESCE((SELECT sum(x.total) FROM orders x WHERE x.group_id = o.group_id AND x.status NOT IN ('cancelled','rejected')), o.total) AS cash_to_collect,
+            -- combined order: every shop the rider collects from (nearest-first is up to the rider; the list starts with the lead shop)
+            CASE WHEN o.group_id IS NOT NULL THEN (SELECT json_agg(json_build_object('shop_name', sx.shop_name, 'shop_address', sx.address_line, 'landmark', sx.landmark,
+                                                                    'item_count', (SELECT count(*) FROM order_items oi WHERE oi.order_id = x.id)) ORDER BY (x.id = o.id) DESC, x.id)
+                                                   FROM orders x JOIN shops sx ON sx.id = x.shop_id WHERE x.group_id = o.group_id AND x.status NOT IN ('cancelled','rejected')) END AS pickups,
             (o.address->>'line1') AS drop_area, (o.address->>'landmark') AS drop_landmark,
             s.shop_name, s.address_line AS shop_address, s.lat AS shop_lat, s.lng AS shop_lng,
-            (SELECT count(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count
+            (SELECT count(*) FROM order_items oi JOIN orders x ON x.id = oi.order_id
+              WHERE x.id = o.id OR (o.group_id IS NOT NULL AND x.group_id = o.group_id AND x.status NOT IN ('cancelled','rejected'))) AS item_count
        FROM dispatch_offers d JOIN orders o ON o.id = d.order_id JOIN shops s ON s.id = o.shop_id
       WHERE d.agent_id = $1 AND d.status = 'offered' AND d.expires_at > now()
       ORDER BY d.offered_at`,
@@ -91,13 +103,13 @@ agentRouter.get('/feed', requireApproved, async (req, res) => {
   const currentId = await activeOrderId(req.user.id);
   const current = currentId ? await loadOrder(currentId, { role: 'agent', id: req.user.id }) : null;
   const today = await one(
-    `SELECT count(*) AS deliveries,
+    `SELECT count(DISTINCT COALESCE(-group_id, id)) AS deliveries,   -- a combined order is one delivery
             COALESCE(sum(agent_earning), 0) AS earnings,
             COALESCE(sum(delivery_fee), 0) AS delivery_fees,
             COALESCE(sum(total), 0) AS collected,
-            count(*) FILTER (WHERE collected_via = 'cash') AS cash_orders,
+            count(DISTINCT COALESCE(-group_id, id)) FILTER (WHERE collected_via = 'cash') AS cash_orders,
             COALESCE(sum(total) FILTER (WHERE collected_via = 'cash'), 0) AS cash_amount,
-            count(*) FILTER (WHERE collected_via = 'upi') AS upi_orders,
+            count(DISTINCT COALESCE(-group_id, id)) FILTER (WHERE collected_via = 'upi') AS upi_orders,
             COALESCE(sum(total) FILTER (WHERE collected_via = 'upi'), 0) AS upi_amount,
             fn_agent_cash_in_hand($1) AS cash_in_hand
        FROM orders WHERE agent_id = $1 AND status = 'delivered'

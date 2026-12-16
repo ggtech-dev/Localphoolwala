@@ -89,6 +89,8 @@ export function chime() {
       g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.3);
       o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.32);
     });
-    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    // phones allow vibration only after the person has tapped the page once (the phone alert vibrates anyway)
+    const tapped = navigator.userActivation ? navigator.userActivation.hasBeenActive : true;
+    if (navigator.vibrate && tapped) navigator.vibrate([120, 60, 120]);
   } catch { /* sound not available */ }
 }

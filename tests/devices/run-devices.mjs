@@ -33,7 +33,7 @@ const LOGIN = {
   super: ['/api/auth/super/login', { email: process.env.SUPER_ADMIN_EMAIL, password: process.env.SUPER_ADMIN_PASSWORD }, 'phoolwala.super.token'],
 };
 const PAGES = {
-  customer: ['/', '/category/daily-pooja', '/fruits', '/shops', '/cart', '/orders', '/subscribe', '/account'],
+  customer: ['/', '/category/daily-pooja', '/fruits', '/pooja', '/pooja?tab=kits', '/shops', '/cart', '/orders', '/subscribe', '/account'],
   shop: ['/', '/menu', '/packs', '/reports', '/profile'],
   agent: ['/', '/earnings', '/history', '/profile'],
   admin: ['/', '/orders', '/subscriptions', '/reports', '/collections'],

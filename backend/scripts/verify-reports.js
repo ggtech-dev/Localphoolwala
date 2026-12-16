@@ -94,7 +94,8 @@ async function checkCollections(group, token, path, scopeOrders, scopeAgents) {
   const s = (rows, k = 'total') => rows.reduce((x, o) => x + Number(o[k]), 0);
   const ids = new Set(scopeAgents.map((a) => a.id));
   const cash = del.filter((o) => o.collected_via === 'cash'); const upi = del.filter((o) => o.collected_via === 'upi');
-  check(group, 'all riders: deliveries', del.length, col.totals.deliveries);
+  const trips = (rows) => new Set(rows.map((o) => o.trip)).size;   // a combined order is one delivery
+  check(group, 'all riders: deliveries', trips(del), col.totals.deliveries);
   check(group, 'all riders: cash', s(cash), col.totals.cash_amount);
   check(group, 'all riders: UPI', s(upi), col.totals.upi_amount);
   check(group, 'all riders: cash + UPI = total collected', s(del), r2(col.totals.cash_amount + col.totals.upi_amount));
@@ -106,9 +107,9 @@ async function checkCollections(group, token, path, scopeOrders, scopeAgents) {
   for (const r of col.riders) {
     const mine = del.filter((o) => o.agent_id === r.agent_id);
     const inHand = s(allDel.filter((o) => o.agent_id === r.agent_id)) - s(allDeps.filter((d) => d.agent_id === r.agent_id), 'amount');
-    const ok = Number(r.deliveries) === mine.length && eq(r.cash_amount, s(mine.filter((o) => o.collected_via === 'cash'))) && eq(r.upi_amount, s(mine.filter((o) => o.collected_via === 'upi')))
+    const ok = Number(r.deliveries) === trips(mine) && eq(r.cash_amount, s(mine.filter((o) => o.collected_via === 'cash'))) && eq(r.upi_amount, s(mine.filter((o) => o.collected_via === 'upi')))
       && eq(r.delivery_fees, s(mine, 'delivery_fee')) && eq(r.order_value, s(mine)) && eq(r.cash_in_hand, inHand)
-      && Number(r.cash_orders) + Number(r.upi_orders) === mine.length;
+      && Number(r.cash_orders) + Number(r.upi_orders) === trips(mine);
     if (!ok) { rowBad++; console.log(`  ${group}: rider ${r.code} row mismatch`, r); }
   }
   check(group, `${col.riders.length} rider rows (cash, UPI, charges, cash with rider)`, 0, rowBad);
@@ -121,7 +122,12 @@ async function main() {
 
   const { rows: orders } = await query(
     `SELECT o.*, (o.placed_at AT TIME ZONE 'Asia/Kolkata')::date AS day FROM orders o WHERE (o.placed_at AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $1 AND $2`, [from, today]);
-  const { rows: allOrders } = await query(`SELECT o.*, (o.delivered_at AT TIME ZONE 'Asia/Kolkata')::date AS dday FROM orders o`);
+  // combined orders: lead = the part with the delivery charge and rider pay; trip = one ride (all parts of a combined order)
+  const { rows: allOrders } = await query(
+    `SELECT o.*, (o.delivered_at AT TIME ZONE 'Asia/Kolkata')::date AS dday, (o.id = g.lead_order_id) AS is_lead,
+            COALESCE(-o.group_id, o.id) AS trip,
+            (SELECT sum(x.items_total) FROM orders x WHERE x.group_id = o.group_id AND x.status NOT IN ('cancelled','rejected')) AS group_items_total
+       FROM orders o LEFT JOIN order_groups g ON g.id = o.group_id`);
   const { rows: items } = await query('SELECT * FROM order_items');
   const { rows: franchises } = await query('SELECT * FROM franchises ORDER BY id');
   const { rows: admins } = await query(`SELECT email, role, franchise_id FROM admins WHERE is_active AND email LIKE '%@phoolwala.test' ORDER BY franchise_id, role`);
@@ -151,16 +157,22 @@ async function main() {
     // the fee on the order must be the city's fee at the time it was placed
     const changes = history.filter((h) => h.franchise_id === f.id && h.field === 'delivery_fee' && new Date(h.changed_at) > new Date(o.placed_at)).sort((a, b) => new Date(a.changed_at) - new Date(b.changed_at));
     const slabs = Array.isArray(f.delivery_fee_slabs) ? f.delivery_fee_slabs : [];
-    const slabFee = () => Number((slabs.find((x) => x.up_to == null || Number(o.items_total) <= Number(x.up_to)) || {}).fee);
+    // a combined order: the charge is worked out on the whole basket and sits on the lead part only
+    const basketTotal = o.group_id ? Number(o.group_items_total ?? o.items_total) : Number(o.items_total);
+    const slabFee = () => Number((slabs.find((x) => x.up_to == null || basketTotal <= Number(x.up_to)) || {}).fee);
     const slabsChanged = history.some((h) => h.franchise_id === f.id && h.field === 'delivery_fee_slabs' && new Date(h.changed_at) > new Date(o.placed_at));
     const feeThen = slabs.length && !slabsChanged ? slabFee() : changes.length ? Number(changes[0].old_value) : Number(f.delivery_fee);
     // pooja orders: the city team sets the delivery charge in its price (normally the slab charge)
-    const feeOk = o.source === 'price_request' ? Number(o.delivery_fee) >= 0 : eq(o.delivery_fee, feeThen);
+    const groupPart = o.group_id && !o.is_lead;
+    const feeOk = o.source === 'price_request' ? Number(o.delivery_fee) >= 0
+      : groupPart ? Number(o.delivery_fee) === 0
+      : o.group_id && ['cancelled', 'rejected'].includes(o.status) ? true          // a cancelled lead keeps its old numbers
+      : eq(o.delivery_fee, feeThen);
     const payOk = o.status !== 'delivered'
       ? !o.collected_via && !o.upi_verified_at
       : (o.payment_status === 'collected' && ['cash', 'upi'].includes(o.collected_via) && o.delivered_at && o.picked_up_at && o.agent_id
          && (!o.upi_verified_at || o.collected_via === 'upi'));
-    const modeOk = o.delivery_fee_to === f0(o).delivery_fee_to && eq(o.agent_earning, f0(o).agent_payout);
+    const modeOk = o.delivery_fee_to === f0(o).delivery_fee_to && eq(o.agent_earning, groupPart ? 0 : f0(o).agent_payout);
     const timeOk = !o.delivered_at || (new Date(o.placed_at) <= new Date(o.accepted_at) && new Date(o.accepted_at) <= new Date(o.picked_up_at) && new Date(o.picked_up_at) <= new Date(o.delivered_at));
     if (!(lineOk && itemsOk && totalOk && splitOk && feeOk && payOk && timeOk && modeOk)) {
       bad++;
@@ -184,7 +196,7 @@ async function main() {
     }
   }
   for (const f of franchises) {
-    const fees = [...new Set(allOrders.filter((o) => o.franchise_id === f.id && o.source !== 'price_request').map((o) => r2(o.delivery_fee)))].sort((a, b) => a - b);
+    const fees = [...new Set(allOrders.filter((o) => o.franchise_id === f.id && o.source !== 'price_request' && !(o.group_id && !o.is_lead)).map((o) => r2(o.delivery_fee)))].sort((a, b) => a - b);
     const allowed = (f.delivery_fee_slabs?.length ? f.delivery_fee_slabs.map((x) => r2(x.fee)) : [r2(f.delivery_fee)]);
     check('Orders', `${f.name}: delivery fees used are the city's (${allowed.map((x) => `₹${x}`).join(' / ')})`, 'yes', fees.every((x) => allowed.includes(x)) ? 'yes' : `no: ${fees.join(',')}`);
   }
@@ -272,6 +284,8 @@ async function main() {
     const rep = await call(`/api/agent/reports?${range}`, t);
     const mine = orders.filter((o) => o.agent_id === g.id);
     const exp = aggregate(mine);
+    // a combined order (several shops) is one delivery for the rider
+    exp.delivered = new Set(mine.filter((o) => o.status === 'delivered').map((o) => (o.group_id ? -o.group_id : o.id))).size;
     check(`Partner app · ${g.code}`, 'deliveries', exp.delivered, rep.summary.deliveries);
     check(`Partner app · ${g.code}`, 'earnings', exp.agent_earnings, rep.summary.earnings);
     const gf = franchises.find((x) => x.id === g.franchise_id);
@@ -298,7 +312,7 @@ async function main() {
     const t = await login('/api/auth/customer/login', { phone: c.phone, password: PASSWORDS.customer });
     const list = await call('/api/customer/orders', t);
     const mine = allOrders.filter((o) => o.customer_id === c.id);
-    check(`Customer app · ${c.phone}`, 'orders listed', mine.length, list.length);
+    check(`Customer app · ${c.phone}`, 'orders listed (a combined order once)', new Set(mine.map((o) => (o.group_id ? -o.group_id : o.id))).size, list.length);
     check(`Customer app · ${c.phone}`, 'total of all bills', mine.reduce((s, o) => s + Number(o.total), 0), list.reduce((s, o) => s + Number(o.total), 0));
     check(`Customer app · ${c.phone}`, 'no commission or split shown', 'hidden', list.some((o) => 'commission_amount' in o || 'hq_earning' in o) ? 'shown' : 'hidden');
   }

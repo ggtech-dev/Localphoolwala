@@ -117,6 +117,11 @@ These timings are set by head office under **Settings**: shop accept limit 10 mi
 - **To pay a partner** = partner earnings − payouts made.
 - Only the city manager can record deposits and payouts, and never more than is held or owed.
 
+## Removing a shop or delivery partner
+
+- The **city manager** can remove a shop or rider that has **no orders, price requests, subscriptions, payouts or cash hand-overs**. Its menu, item requests and phone alerts go with it, and the activity log keeps who removed it and why. An account with any money history cannot be removed, because the books must keep it: suspend it instead.
+- The "(Test)" shops and rider kept for trying the apps before launch are removed this way once real local shops and riders have joined. The button reads *Remove test account* when the name ends in "(Test)".
+
 ## Codes
 
 - Shops get codes like `SDP-S001` and partners like `SDP-D001`, numbered per city.
@@ -130,14 +135,48 @@ These timings are set by head office under **Settings**: shop accept limit 10 mi
 - **City team checks the photos.** City admin → Shops → a shop → *Flower photos* shows every photo the shop uploaded. *Warn shop* (damaged or wilted flowers, blurry, wrong flower, internet picture) hides that photo from customers at once and shows the warning to the shop in its menu. A new upload by the shop clears the warning; the team can also clear it by hand. Every warning is in the shop's review history.
 - Season banners (Karthika Masam for Lord Shiva, Lord Ayyappa season) show only between their dates (`apps/customer/src/site/banners.js`).
 
-## Fruits and the two kinds of shop
+## Fruits and the kinds of shop
 
 - Like the live LocalPhoolwala site, the customer app has a **Fruits** tab next to Flowers (and a green *Fresh fruits are here* banner on the home page). 37 fruits from the live site, with their photos and Telugu names, in 5 groups: Daily, Seasonal, Pooja, Exotic, Gift baskets & trays.
-- Every shop is **either a flower shop or a fruit shop**. The owner chooses this when registering in the shop app; the city admin sees it when approving (Shops → *🌸 Flower shops / 🍎 Fruit shops* filter).
+- Every shop is **a flower shop, a fruit shop or a pooja store**. The owner chooses this when registering in the shop app; the city admin sees it when approving (Shops → *🌸 Flower shops / 🍎 Fruit shops* filter).
 - After sign-up, a fruit shop's *Add items* list shows **all the fruits** and nothing else; the owner picks the fruits they sell and sets their own price and stock. A flower shop sees only flowers. The database refuses any other mix, and the type cannot change while the menu has items.
 - Fruit cards show the lowest price among nearby **fruit** shops, the same as flowers. Fruits sold by weight are priced per ½ kg (2 = 1 kg).
-- One order comes from one shop, so flowers and fruits are separate orders. Delivery charge, commission, riders, cash / UPI and reports work exactly as for flower orders.
+- Flowers, fruits and pooja items can now be bought in one checkout with one delivery (see *One delivery from several shops* below). Delivery charge, commission, riders, cash / UPI and reports work the same for every kind of shop.
 - Head office → *Catalogue* has a 🌸 Flowers / 🍎 Fruits switch to add and edit fruits and fruit categories (new units: dozen, tray).
+
+## Pooja stores
+
+- A third kind of shop: **pooja store**. It sees only pooja items; flower and fruit shops cannot list them. The database enforces this.
+- Every pooja item has an **MRP**. A store sets its own price, but never above the MRP. Head office cannot lower an MRP below a price a store already charges.
+- Picking an item from the company list puts it live straight away, at the store's price within the MRP.
+- **A new item** that is not in the list is a request to the city admin, with name, category, unit, MRP, the store's price and an optional photo.
+  - It reaches customers only after approval.
+  - On approval it becomes a new list item, or "same as" an item already in the list.
+  - On rejection the store sees the reason.
+  - A store can have at most 20 open requests, and cannot ask for an item that is already in the list.
+- Customers find pooja items under **Pooja**:
+  - all items, each shown once with the lowest nearby price;
+  - ready kits, with what is inside each;
+  - pooja stores.
+
+## One delivery from several shops (combined order)
+
+- One cart can hold items from **up to 3 shops** (flowers, pooja items and fruits). The shops must be within **4 km** of each other. Both limits are head-office settings: `group_max_shops` and `group_max_spread_km`.
+- Checkout makes **one order per shop**, joined in one group, with one address, one payment choice and **one OTP**.
+- **Delivery charge:** one charge, using the normal size slab on the whole basket. It sits on the **lead** order, which also carries the rider's pay. The other parts have no delivery charge.
+- **Commission** is per shop, on that shop's own items. Each shop sees and packs only its own part.
+- **Rider dispatch:**
+  - Riders are offered the trip once every shop has accepted.
+  - The rider who accepts (or is assigned) gets every part.
+  - The rider picks up at each shop, and can deliver only after every part is picked up. All parts are delivered together with the one OTP.
+  - A rider has one trip at a time.
+- **If one shop rejects, times out or is cancelled by the city team:**
+  - the rest of the order goes on;
+  - the lead moves if needed;
+  - the delivery charge is recomputed on what is left.
+- The **customer** can cancel the whole order only while no shop has accepted it.
+- UPI for a combined order is one payment: verifying one part verifies all.
+- Reports count a combined order as **one delivery** for the rider.
 
 ## "Big pooja? Get your price" (bargaining)
 

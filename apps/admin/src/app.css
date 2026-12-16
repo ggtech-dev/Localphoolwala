@@ -23,3 +23,10 @@
 .seg-mini { display: inline-flex; background: var(--fill); border-radius: 99px; padding: 3px; }
 .seg-mini button { border: 0; background: none; padding: .3rem .8rem; border-radius: 99px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; color: var(--muted); }
 .seg-mini button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+/* Item requests from pooja stores */
+.req-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; }
+.req-card { display: flex; flex-direction: column; gap: .6rem; }
+.req-top { display: flex; gap: .8rem; align-items: flex-start; }
+.req-photo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--fill); flex: 0 0 auto; display: grid; place-items: center; font-size: 1.6rem; }
+@media (max-width: 480px) { .req-grid { grid-template-columns: 1fr; } }

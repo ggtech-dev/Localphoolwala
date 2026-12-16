@@ -4,6 +4,7 @@
 // - Already opened from the home screen, or closed by the user in the last 7 days → nothing is shown.
 import { useEffect, useState } from 'react';
 import { Icon } from './icons.jsx';
+import { useT, tr } from './i18n.jsx';
 
 let deferredPrompt = null;
 const listeners = new Set();
@@ -58,26 +59,47 @@ const closedRecently = () => { try { return Date.now() - Number(localStorage.get
 export function InstallStrip({ appName: name }) {
   const appName = name || (typeof document !== 'undefined' && document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content) || 'LocalPhoolwala';
   const { canPrompt, iosSteps, install, os } = useInstall();
-  const where = os === 'desktop' ? 'this computer' : 'this phone';
+  const where = os === 'desktop' ? tr('this computer') : tr('this phone');
   const [hidden, setHidden] = useState(closedRecently);
   const [steps, setSteps] = useState(false);
   if (hidden || (!canPrompt && !iosSteps)) return null;
   const close = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch { /* private mode */ } setHidden(true); };
   return (
-    <div className="install-strip" role="region" aria-label={`Install ${appName}`}>
+    <div className="install-strip" role="region" aria-label={tr('Install {app}', { app: appName })}>
       <img src="/icons/icon-192.png" alt="" width="36" height="36" />
       <div className="grow">
-        <strong>Install {appName} on {where}</strong>
+        <strong>{tr('Install {app} on {where}', { app: appName, where })}</strong>
         {steps
-          ? <span>Tap <b>Share</b> <Icon name="upload" size={14} /> at the bottom of Safari, then <b>Add to Home Screen</b>.</span>
-          : <span>{os === 'desktop' ? 'Opens in its own window, straight from the taskbar.' : 'Opens in one tap from your home screen, full screen.'}</span>}
+          ? <span>{tr('Tap')} <b>{tr('Share')}</b> <Icon name="upload" size={14} /> {tr('at the bottom of Safari, then')} <b>{tr('Add to Home Screen')}</b>.</span>
+          : <span>{os === 'desktop' ? tr('Opens in its own window, straight from the taskbar.') : tr('Opens in one tap from your home screen, full screen.')}</span>}
       </div>
       {!steps && (
         <button type="button" className="btn sm" onClick={async () => {
           if (canPrompt) { if ((await install()) === 'accepted') setHidden(true); } else setSteps(true);
-        }}>Install</button>
+        }}>{tr('Install')}</button>
       )}
-      <button type="button" className="btn icon sm ghost" onClick={close} aria-label="Not now"><Icon name="x" size={18} /></button>
+      <button type="button" className="btn icon sm ghost" onClick={close} aria-label={tr('Not now')}><Icon name="x" size={18} /></button>
+    </div>
+  );
+}
+
+/** A full "Download the app" button for sign-in screens (riders and shop owners see it before they sign in).
+ *  Shows only when this browser can install the app; on iPhone it opens the two Safari steps. */
+export function InstallAppButton({ label = 'Download the app' }) {
+  const appName = (typeof document !== 'undefined' && document.querySelector('meta[name="apple-mobile-web-app-title"]')?.content) || 'LocalPhoolwala';
+  const { canPrompt, iosSteps, install, os } = useInstall();
+  const [steps, setSteps] = useState(false);
+  const [done, setDone] = useState(false);
+  if (done || (!canPrompt && !iosSteps)) return null;
+  return (
+    <div className="install-app">
+      <button type="button" className="btn block install-app-btn" onClick={async () => {
+        if (canPrompt) { if ((await install()) === 'accepted') setDone(true); } else setSteps(true);
+      }}>
+        <img src="/icons/icon-192.png" alt="" width="28" height="28" />
+        <span><b>{label}</b><small>{appName} · {os === 'desktop' ? tr('opens in its own window') : tr('one tap from your home screen')}</small></span>
+      </button>
+      {steps && <p className="install-app-steps">{tr('Tap')} <b>{tr('Share')}</b> <Icon name="upload" size={14} /> {tr('at the bottom of Safari, then')} <b>{tr('Add to Home Screen')}</b>.</p>}
     </div>
   );
 }

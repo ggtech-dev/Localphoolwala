@@ -4,7 +4,7 @@ import { query, one, tx } from '../db.js';
 import { requireAuth, requireManager } from '../middleware/auth.js';
 import { notFound, badRequest, conflict } from '../lib/errors.js';
 import { parse, zId, zText, zOptText, dateRange, todayIST, audit, publicProfile } from '../lib/util.js';
-import { loadOrder, ORDER_LIST_SQL } from '../lib/orders.js';
+import { loadOrder, ORDER_LIST_SQL, NEEDS_RIDER } from '../lib/orders.js';
 import { loadPriceRequest, PR_LIST_SQL, expireTalks } from '../lib/priceRequests.js';
 import { loadCollections } from '../lib/collections.js';
 
@@ -42,9 +42,10 @@ adminRouter.get('/dashboard', async (req, res) => {
            (SELECT count(*) FROM agents WHERE franchise_id = $1 AND status = 'approved' AND is_online) AS agents_online,
            (SELECT count(*) FROM orders WHERE franchise_id = $1 AND status IN ('placed','accepted','ready','picked_up')) AS orders_open,
            (SELECT count(*) FROM orders WHERE franchise_id = $1 AND status = 'placed') AS orders_waiting_shop,
-           (SELECT count(*) FROM orders WHERE franchise_id = $1 AND status IN ('accepted','ready') AND agent_id IS NULL) AS orders_need_partner,
+           (SELECT count(*) FROM orders o WHERE o.franchise_id = $1 AND ${NEEDS_RIDER('o')}) AS orders_need_partner,
            (SELECT count(*) FROM orders WHERE franchise_id = $1 AND status = 'delivered' AND collected_via = 'upi' AND upi_verified_at IS NULL) AS upi_unverified,
            (SELECT count(*) FROM orders WHERE franchise_id = $1 AND dispatch_status = 'no_agent' AND status IN ('accepted','ready')) AS orders_no_partner,
+           (SELECT count(*) FROM product_requests WHERE franchise_id = $1 AND status = 'requested') AS item_requests_waiting,
            (SELECT count(*) FROM price_requests WHERE franchise_id = $1 AND status IN ('new','countered')) AS price_requests_waiting,
            (SELECT count(*) FROM subscriptions WHERE franchise_id = $1 AND status IN ('requested','payment_review')) AS subscriptions_waiting,
            (SELECT count(*) FROM subscriptions WHERE franchise_id = $1 AND status = 'active') AS subscriptions_active,
@@ -68,7 +69,7 @@ adminRouter.get('/orders', async (req, res) => {
   const params = [fid(req), from, to];
   let where = `o.franchise_id = $1 AND (o.placed_at AT TIME ZONE 'Asia/Kolkata')::date BETWEEN $2 AND $3`;
   if (status === 'open') where += ` AND o.status IN ('placed','accepted','ready','picked_up')`;
-  else if (status === 'need_partner') where += ` AND o.status IN ('accepted','ready') AND o.agent_id IS NULL`;
+  else if (status === 'need_partner') where += ` AND ${NEEDS_RIDER('o')}`;
   else if (['placed', 'accepted', 'ready', 'picked_up', 'delivered', 'cancelled', 'rejected'].includes(status)) {
     params.push(status); where += ` AND o.status = $${params.length}`;
   }
@@ -212,6 +213,15 @@ adminRouter.get('/shops/:id', async (req, res) => {
 });
 
 adminRouter.post('/shops/:id/review', requireManager, async (req, res) => res.json(await review(req, 'shops', 'shop')));
+
+/** Remove a shop / partner that has no orders or payments (e.g. the "(Test)" accounts once real ones join) — fn_admin_remove_account */
+const removeAccount = (kind) => async (req, res) => {
+  const b = parse(z.object({ reason: zText(200).min(3, 'give a reason') }), req.body ?? {});
+  await query('SELECT fn_admin_remove_account($1, $2, $3, $4)', [kind, Number(req.params.id) || 0, req.user.id, b.reason]);
+  res.json({ ok: true });
+};
+adminRouter.delete('/shops/:id', requireManager, removeAccount('shop'));
+adminRouter.delete('/agents/:id', requireManager, removeAccount('agent'));
 
 adminRouter.get('/agents', async (req, res) => {
   const status = String(req.query.status || 'all');
@@ -433,6 +443,55 @@ adminRouter.post('/price-requests/:id/decline', async (req, res) => {
   await query('SELECT fn_pr_decline($1, $2, $3)', [id, req.user.id, b.reason]);
   await audit({ ...act(req), action: 'price_request_declined', entity: 'price_request', entityId: id, details: { reason: b.reason } });
   res.json(await loadPriceRequest(id, { role: 'admin', id: fid(req) }));
+});
+
+// ---------------------------------------------------------------------------
+// New pooja items asked for by pooja stores: approve (the item joins the common list) or reject with a reason
+// ---------------------------------------------------------------------------
+const REQ_SQL = `
+  SELECT r.*, s.shop_name, s.code AS shop_code, s.phone AS shop_phone, c.name AS category_name, ad.name AS reviewed_by_name,
+         p.name AS product_name,
+         COALESCE((SELECT json_agg(json_build_object('id', x.id, 'name', x.name, 'unit_label', x.unit_label, 'mrp', x.mrp, 'image_url', x.image_url) ORDER BY x.name)
+                     FROM (SELECT pr.* FROM products pr
+                            WHERE pr.department = 'pooja' AND pr.is_active AND r.status = 'requested'
+                              AND lower(pr.name) LIKE '%' || lower(split_part(regexp_replace(trim(r.name), '[^A-Za-z0-9 ]', '', 'g'), ' ', 1)) || '%'
+                            LIMIT 4) x), '[]') AS similar
+    FROM product_requests r
+    JOIN shops s ON s.id = r.shop_id
+    LEFT JOIN categories c ON c.id = r.category_id
+    LEFT JOIN admins ad ON ad.id = r.reviewed_by
+    LEFT JOIN products p ON p.id = r.product_id`;
+
+adminRouter.get('/item-requests', async (req, res) => {
+  const status = ['requested', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : null;
+  const { rows } = await query(
+    `${REQ_SQL} WHERE r.franchise_id = $1 AND ($2::text IS NULL OR r.status = $2)
+      ORDER BY (r.status = 'requested') DESC, CASE WHEN r.status = 'requested' THEN r.created_at END, r.reviewed_at DESC NULLS LAST LIMIT 200`,
+    [fid(req), status],
+  );
+  const { rows: categories } = await query(`SELECT id, name, name_te, icon FROM categories WHERE department = 'pooja' ORDER BY sort_order, id`);
+  res.json({ requests: rows, categories });
+});
+
+adminRouter.post('/item-requests/:id/approve', async (req, res) => {
+  const b = parse(z.object({
+    name: zOptText(80), name_te: zOptText(80), category_id: zId.optional().nullable(),
+    mrp: z.coerce.number().positive().max(100000).optional().nullable(),
+    product_id: zId.optional().nullable(),          // "this is really <existing item>": put that one on the store's menu
+  }), req.body ?? {});
+  const id = Number(req.params.id) || 0;
+  const { pid } = await one('SELECT fn_approve_product_request($1, $2, $3, $4, $5, $6, $7) AS pid',
+    [id, req.user.id, b.name || null, b.name_te || null, b.category_id ?? null, b.mrp ?? null, b.product_id ?? null]);
+  await audit({ ...act(req), action: 'item_request_approved', entity: 'product_request', entityId: id, details: { product_id: pid, existing: Boolean(b.product_id) } });
+  res.json(await one(`${REQ_SQL} WHERE r.id = $1`, [id]));
+});
+
+adminRouter.post('/item-requests/:id/reject', async (req, res) => {
+  const b = parse(z.object({ reason: zText(200).min(3, 'give a reason') }), req.body);
+  const id = Number(req.params.id) || 0;
+  await query('SELECT fn_reject_product_request($1, $2, $3)', [id, req.user.id, b.reason]);
+  await audit({ ...act(req), action: 'item_request_rejected', entity: 'product_request', entityId: id, details: { reason: b.reason } });
+  res.json(await one(`${REQ_SQL} WHERE r.id = $1`, [id]));
 });
 
 // Daily pooja flowers — monthly subscription (routes in ./subscriptions.js)

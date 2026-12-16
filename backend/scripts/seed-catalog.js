@@ -1,4 +1,4 @@
-// Loads the master catalogue (flowers and fruits) (backend/seed/catalog.json) and its photos into the database.
+// Loads the master catalogue (flowers, fruits and pooja items) (backend/seed/catalog.json) and its photos into the database.
 // Safe to re-run: existing categories/products (matched by slug) keep any changes made in the super admin app.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,11 +38,11 @@ const stats = await tx(async (c) => {
   }
   for (const p of catalog.products) {
     const { rows: [r] } = await c.query(
-      `INSERT INTO products (slug, name, name_te, description, sell_unit, unit_label, unit_grams, suggested_price, max_qty, image_url, sort_order, department)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-       ON CONFLICT (slug) DO UPDATE SET image_url = COALESCE(products.image_url, EXCLUDED.image_url)
+      `INSERT INTO products (slug, name, name_te, description, sell_unit, unit_label, unit_grams, suggested_price, max_qty, image_url, sort_order, department, mrp)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+       ON CONFLICT (slug) DO UPDATE SET image_url = COALESCE(products.image_url, EXCLUDED.image_url), mrp = COALESCE(products.mrp, EXCLUDED.mrp)
        RETURNING id, (xmax = 0) AS inserted`,
-      [p.slug, p.name, p.name_te, p.description, p.sell_unit, p.unit_label, p.unit_grams, p.suggested_price, p.max_qty, copyImage(p.image_url), p.sort_order, p.department || 'flowers'],
+      [p.slug, p.name, p.name_te, p.description, p.sell_unit, p.unit_label, p.unit_grams, p.suggested_price, p.max_qty, copyImage(p.image_url), p.sort_order, p.department || 'flowers', p.mrp ?? null],
     );
     if (r.inserted) {
       prods++;

@@ -8,9 +8,11 @@ import { loadOrder, ORDER_LIST_SQL } from '../lib/orders.js';
 import { upload, saveUpload } from '../lib/uploads.js';
 
 import { mountShopSubs } from './subscriptions.js';
+import { mountPush } from '../lib/push.js';
 
 export const shopRouter = Router();
 shopRouter.use(requireAuth('shop'));
+mountPush(shopRouter, 'shop');
 
 // ---------------------------------------------------------------------------
 // Profile (available while pending, so the owner can finish documents)
@@ -69,12 +71,12 @@ shopRouter.post('/me/open', requireApproved, async (req, res) => {
 
 // ---------------------------------------------------------------------------
 // Menu: the master catalogue with this shop's price and stock.
-// A flower shop sees only flowers, a fruits shop only fruits (shops.shop_type, chosen at sign-up).
+// A flower shop sees only flowers, a fruits shop only fruits, a pooja store only pooja items (shops.shop_type, chosen at sign-up).
 // ---------------------------------------------------------------------------
 shopRouter.get('/catalog', async (req, res) => {
   const type = req.user.shop_type || 'flowers';
   const { rows } = await query(
-    `SELECT pr.id, pr.name, pr.name_te, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.max_qty, pr.department,
+    `SELECT pr.id, pr.name, pr.name_te, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.mrp, pr.max_qty, pr.department,
             (SELECT array_agg(pc.category_id) FROM product_categories pc WHERE pc.product_id = pr.id) AS category_ids,
             sp.price, sp.stock_qty, sp.is_available, sp.updated_at, sp.photo_url, sp.photo_at, sp.photo_warning, sp.photo_warned_at, (sp.shop_id IS NOT NULL) AS listed
        FROM products pr LEFT JOIN shop_products sp ON sp.product_id = pr.id AND sp.shop_id = $1
@@ -123,6 +125,40 @@ shopRouter.delete('/catalog/:productId/photo', async (req, res) => {
 shopRouter.delete('/catalog/:productId', async (req, res) => {
   await query('DELETE FROM shop_products WHERE shop_id = $1 AND product_id = $2', [req.user.id, Number(req.params.productId) || 0]);
   res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
+// Pooja stores: ask for an item that is not in the list. It shows to customers only after the city team approves it.
+// multipart form: name, name_te, category_id, sell_unit, unit_label, mrp, price, stock_qty, note + optional photo "file"
+// ---------------------------------------------------------------------------
+shopRouter.get('/item-requests', async (req, res) => {
+  const { rows } = await query(
+    `SELECT r.id, r.name, r.name_te, r.category_id, c.name AS category_name, r.sell_unit, r.unit_label, r.mrp, r.price, r.stock_qty,
+            r.photo_url, r.note, r.status, r.reason, r.product_id, r.created_at, r.reviewed_at
+       FROM product_requests r LEFT JOIN categories c ON c.id = r.category_id
+      WHERE r.shop_id = $1 ORDER BY (r.status = 'requested') DESC, r.created_at DESC LIMIT 100`,
+    [req.user.id],
+  );
+  res.json(rows);
+});
+
+shopRouter.post('/item-requests', upload.single('file'), async (req, res) => {
+  const b = parse(z.object({
+    name: zText(80).min(2, 'give the item a name'),
+    name_te: zOptText(80),
+    category_id: z.coerce.number().int().positive().optional().nullable(),
+    sell_unit: z.enum(['piece', 'pack', 'box', 'set', 'bunch', 'dozen']).default('piece'),
+    unit_label: zText(40).min(1, 'say what one unit is, e.g. "100 g" or "1 piece"'),
+    mrp: z.coerce.number().positive('enter the MRP').max(100000).multipleOf(0.01),
+    price: z.coerce.number().positive('enter your price').max(100000).multipleOf(0.01),
+    stock_qty: z.coerce.number().int().min(0).max(100000).default(10),
+    note: zOptText(300),
+  }), req.body ?? {});
+  if (b.price > b.mrp) throw badRequest('Your price cannot be more than the MRP');
+  const photo = req.file ? saveUpload(req.file, 'public') : null;
+  const { id } = await one('SELECT fn_request_product($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) AS id',
+    [req.user.id, b.name, b.name_te || null, b.category_id || null, b.sell_unit, b.unit_label, b.mrp, b.price, b.stock_qty, photo, b.note || null]);
+  res.status(201).json(await one('SELECT * FROM product_requests WHERE id = $1', [id]));
 });
 
 // ---------------------------------------------------------------------------

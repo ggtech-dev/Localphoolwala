@@ -54,6 +54,21 @@ export function OrderDrawer({ api, base, id, onClose, manage = false }) {
           </div>
           {pooja && <div className="alert warn">🪔 <span><b>Pooja order · deliver on {fmtDay(o.scheduled_for)}, {o.scheduled_slot}.</b> Price agreed with the customer{Number(o.discount) > 0 ? ` (bargain discount ${money(o.discount, { exact: true })})` : ''}. This order is never offered to riders automatically{manage ? ' — choose the rider below' : ''}.</span></div>}
           {o.cancel_reason && <div className="alert error">Cancelled by {o.cancelled_by}: {o.cancel_reason}</div>}
+          {o.group && (
+            <div className="card flat stack" style={{ gap: '.5rem' }}>
+              <div className="row wrap between">
+                <b>🛵 Combined order · {o.group.live_count} of {o.group.size} shops · one rider, one OTP</b>
+                <span className="small">Customer pays <b>{money(o.group.total, { exact: true })}</b> <span className="muted">(items {money(o.group.items_total, { exact: true })} + delivery {money(o.group.delivery_fee, { exact: true })} on the lead order)</span></span>
+              </div>
+              {o.group.parts.map((p) => (
+                <div key={p.id} className="row wrap between small" style={{ padding: '.45rem .6rem', borderRadius: 10, background: p.id === o.id ? 'var(--brand-50, #fff7ed)' : 'var(--fill)' }}>
+                  <span><b className="nowrap">{p.order_no}</b>{p.is_lead && <Badge tone="blue">lead · rider pay</Badge>}{p.id === o.id && <Badge>this order</Badge>} · {p.shop_name} · <a href={`tel:${p.shop_phone}`}>{p.shop_phone}</a></span>
+                  <span className="row" style={{ gap: '.5rem' }}><span className="muted">{p.items.length} items · {money(p.items_total)}</span><OrderStatus status={p.status} /></span>
+                </div>
+              ))}
+              <div className="tiny muted">Cancelling here cancels only this shop&apos;s part; the delivery charge moves to the remaining shops. Assigning a partner gives them every part.</div>
+            </div>
+          )}
 
           <div className="grid-3">
             <div className="card flat"><div className="tiny muted strong">CUSTOMER</div><div className="strong">{o.customer_name}</div><div className="small"><a href={`tel:${o.customer_phone}`}>{o.customer_phone}</a></div><div className="small muted">{addr(o.address)}</div></div>
@@ -156,7 +171,7 @@ export function OrdersBrowser({ api, base, manage = false, franchises = null, in
   const st = useData(() => api.get(`${base}/orders?${qs}`), [qs.toString()], { pollMs: 15000 });
   const tabs = manage ? STATUS_TABS : STATUS_TABS.filter((t) => t.value !== 'need_partner');
   const cols = [
-    { key: 'order_no', label: 'Order', render: (o) => <><b className="nowrap">{o.order_no}</b>{o.source === 'price_request' && <div className="nowrap"><Badge tone="violet">🪔 Pooja · {fmtDay(o.scheduled_for)}</Badge></div>}</> },
+    { key: 'order_no', label: 'Order', render: (o) => <><b className="nowrap">{o.order_no}</b>{o.group_size > 1 && <div className="nowrap"><Badge tone="blue">🛵 {o.group_size} shops{o.group_lead_id === o.id ? ' · lead' : ''}</Badge></div>}{o.source === 'price_request' && <div className="nowrap"><Badge tone="violet">🪔 Pooja · {fmtDay(o.scheduled_for)}</Badge></div>}</> },
     ...(franchises && !fid ? [{ key: 'franchise_code', label: 'City' }] : []),
     { key: 'placed_at', label: 'Placed', render: (o) => <span className="nowrap">{fmtDateTime(o.placed_at)}</span>, csv: (o) => fmtDateTime(o.placed_at) },
     { key: 'customer_name', label: 'Customer' },

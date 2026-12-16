@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { getPosition } from './hooks.js';
 import { Icon } from './icons.jsx';
+import { tr } from './i18n.jsx';
 
 // OpenStreetMap tiles (free, attribution required). For heavy production traffic use a paid tile provider here.
 const TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -96,10 +97,10 @@ export function LocationPicker({ value, onChange, className = 'tall', autoLocate
         <div ref={el} className={`map ${className}`} />
         <div className="picker-pin">📍</div>
         <button type="button" className="btn sm secondary" onClick={locate} style={{ position: 'absolute', right: 10, bottom: 10, zIndex: 500 }}>
-          {busy ? <span className="spinner sm" /> : <Icon name="location" size={16} />} Use my location
+          {busy ? <span className="spinner sm" /> : <Icon name="location" size={16} />} {tr('Use my location')}
         </button>
       </div>
-      {err ? <div className="small" style={{ color: 'var(--red-700)' }}>{err}</div> : <div className="hint small muted">Move the map so the pin sits exactly on the door.</div>}
+      {err ? <div className="small" style={{ color: 'var(--red-700)' }}>{err}</div> : <div className="hint small muted">{tr('Move the map so the pin sits exactly on the door.')}</div>}
     </div>
   );
 }

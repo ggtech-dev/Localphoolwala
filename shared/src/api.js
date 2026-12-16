@@ -46,7 +46,7 @@ export function createApi(storageKey) {
     get: (p) => request('GET', p),
     post: (p, b = {}) => request('POST', p, b),
     put: (p, b = {}) => request('PUT', p, b),
-    del: (p) => request('DELETE', p),
+    del: (p, b) => request('DELETE', p, b),
     upload: (p, file) => { const fd = new FormData(); fd.append('file', file); return request('POST', p, fd); },
     /** Open a private document (licence, ID …) in a new tab using the signed-in token */
     async openFile(url) {

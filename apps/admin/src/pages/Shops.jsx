@@ -22,7 +22,7 @@ export default function Shops({ onChange }) {
       <div className="row wrap between">
         <div className="row wrap">
           <Segmented value={status} onChange={setStatus} options={STATUS_TABS} />
-          <Segmented value={type} onChange={setType} options={[{ value: '', label: 'All' }, { value: 'flowers', label: '🌸 Flower shops' }, { value: 'fruits', label: '🍎 Fruit shops' }]} />
+          <Segmented value={type} onChange={setType} options={[{ value: '', label: 'All' }, { value: 'flowers', label: '🌸 Flower shops' }, { value: 'fruits', label: '🍎 Fruit shops' }, { value: 'pooja', label: '🪔 Pooja stores' }]} />
         </div>
         <span className="small muted">Sales and orders are for the last 30 days</span>
       </div>
@@ -32,7 +32,7 @@ export default function Shops({ onChange }) {
           return (
           <DataTable rows={rows} onRowClick={(s) => setOpen(s.id)} empty="No shops here" columns={[
             { key: 'shop_name', label: 'Shop', render: (s) => <div className="row"><Avatar name={s.shop_name} src={s.photo_url} square /><div><b>{s.shop_name}</b><div className="tiny muted">{s.code} · {s.owner_name}</div></div></div> },
-            { key: 'shop_type', label: 'Sells', render: (s) => (s.shop_type === 'fruits' ? '🍎 Fruits' : '🌸 Flowers') },
+            { key: 'shop_type', label: 'Sells', render: (s) => ({ fruits: '🍎 Fruits', pooja: '🪔 Pooja' }[s.shop_type] || '🌸 Flowers') },
             { key: 'phone', label: 'Phone' },
             { key: 'status', label: 'Status', render: (s) => <AccountStatus status={s.status} /> },
             { key: 'accepting', label: 'Now', render: (s) => (s.status === 'approved' ? <Badge tone={s.accepting ? 'green' : ''}>{s.accepting ? 'Taking orders' : 'Closed'}</Badge> : '–') },

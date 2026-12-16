@@ -213,7 +213,7 @@ function QuoteForm({ r, busy, onSend }) {
       <div className="card-head"><h3>{last ? 'Send a new price' : 'Send our price'}</h3>{r.status === 'countered' && <span className="small muted">or answer the customer with a new price</span>}</div>
       <div className="row wrap" style={{ alignItems: 'end' }}>
         <Select className="grow" label="1. Shop you agreed the price with (call them first)" value={shopId} onChange={(e) => setShopId(e.target.value)}
-          options={[{ value: '', label: 'Choose a shop' }, ...r.shops.map((s) => ({ value: String(s.id), label: `${s.shop_type === 'fruits' ? '🍎 ' : ''}${s.shop_name} · ${km(s.distance_km)} from customer · ${s.open_now ? 'open now' : 'closed now'}` }))]} />
+          options={[{ value: '', label: 'Choose a shop' }, ...r.shops.map((s) => ({ value: String(s.id), label: `${{ fruits: '🍎 ', pooja: '🪔 ' }[s.shop_type] || ''}${s.shop_name} · ${km(s.distance_km)} from customer · ${s.open_now ? 'open now' : 'closed now'}` }))]} />
         {shop && <a className="btn secondary" href={`tel:${shop.phone}`}>📞 Call {shop.owner_name} · {shop.phone}</a>}
         {shop && <Button variant="ghost" size="sm" onClick={fillFromShop}>Use this shop&apos;s app prices</Button>}
       </div>

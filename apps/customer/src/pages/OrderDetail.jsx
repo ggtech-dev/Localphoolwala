@@ -1,14 +1,38 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Async, Button, OrderStatus, ReasonDialog, Modal, StarInput, Textarea, useAction, Avatar, PageHead } from '@phoolwala/shared/ui.jsx';
+import { Async, Button, OrderStatus, ReasonDialog, Modal, StarInput, Textarea, useAction, Avatar, PageHead, Badge } from '@phoolwala/shared/ui.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
 import { MapView } from '@phoolwala/shared/map.jsx';
 import { Icon } from '@phoolwala/shared/icons.jsx';
 import { OrderItems, OrderProgress, Bill } from '@phoolwala/shared/orders.jsx';
-import { fmtDateTime, fmtDay, ago, PAYMENT, VEHICLES } from '@phoolwala/shared/format.js';
+import { fmtDateTime, fmtDay, ago, money, PAYMENT, VEHICLES } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
 
 const LIVE = ['placed', 'accepted', 'ready', 'picked_up'];
+const KIND_ICON = { flowers: '💐', fruits: '🍎', pooja: '🪔' };
+
+/** A combined order (2–3 shops, one rider): one headline for the whole delivery */
+function groupHead(o) {
+  const [title, sub] = groupHeadBase(o);
+  // a shop that could not take its part: say so at the top, not only in the list below
+  const dropped = o.group.parts.filter((p) => ['cancelled', 'rejected'].includes(p.status));
+  const live = o.group.parts.length - dropped.length;
+  if (!dropped.length || !live) return [title, sub];
+  const who = dropped.map((p) => p.shop_name).join(' and ');
+  return [title, `${sub}. ${who} could not take ${dropped.length > 1 ? 'their' : 'its'} part — you do not pay for it, and the delivery charge is for the rest only.`];
+}
+
+function groupHeadBase(o) {
+  const parts = o.group.parts.filter((p) => !['cancelled', 'rejected'].includes(p.status));
+  const n = parts.length;
+  const count = (st) => parts.filter((p) => st.includes(p.status)).length;
+  if (!n) return ['Order cancelled', o.cancel_reason];
+  if (count(['delivered']) === n) return ['Delivered', `Everything from ${n} shop${n > 1 ? 's' : ''}, delivered ${fmtDateTime(o.delivered_at)}`];
+  if (count(['placed'])) return ['Waiting for the shops', `${n - count(['placed'])} of ${n} shop${n > 1 ? 's' : ''} confirmed`];
+  if (count(['picked_up']) === n) return ['On the way to you', `${o.agent_name} has everything and is riding to your address`];
+  if (count(['picked_up'])) return ['Rider is collecting your order', `Picked up from ${count(['picked_up'])} of ${n} shops`];
+  return ['Preparing your order', o.agent_name ? `${o.agent_name} will collect from all ${n} shops` : 'Finding a delivery partner nearby'];
+}
 
 export default function OrderDetail() {
   const { id } = useParams();
@@ -20,9 +44,12 @@ export default function OrderDetail() {
   return (
     <Async state={order}>
       {(o) => {
-        const live = LIVE.includes(o.status);
+        const g = o.group;
+        const parts = g?.parts || [];
+        const live = g ? parts.some((p) => LIVE.includes(p.status)) : LIVE.includes(o.status);
+        const canCancel = g ? parts.every((p) => ['placed', 'cancelled', 'rejected'].includes(p.status)) && parts.some((p) => p.status === 'placed') : o.status === 'placed';
         const pooja = o.source === 'price_request';
-        const head = {
+        const head = g ? groupHead(o) : {
           placed: ['Waiting for the shop', `${o.shop_name} will confirm in a few minutes`],
           accepted: ['Preparing your flowers', o.agent_name ? `${o.agent_name} will pick them up` : pooja ? 'Our team will assign a delivery partner' : 'Finding a delivery partner nearby'],
           ready: ['Packed and ready', o.agent_name ? `${o.agent_name} is coming to the shop` : pooja ? 'Our team will assign a delivery partner' : 'Finding a delivery partner nearby'],
@@ -31,6 +58,8 @@ export default function OrderDetail() {
           cancelled: ['Order cancelled', o.cancel_reason],
           rejected: ['The shop could not take this order', o.cancel_reason],
         }[o.status];
+        const shopPins = g ? parts.filter((p) => LIVE.includes(p.status)).map((p) => ({ id: `shop-${p.id}`, kind: 'shop', lat: p.shop_lat, lng: p.shop_lng, popup: p.shop_name }))
+          : [{ id: 'shop', kind: 'shop', lat: o.shop_lat, lng: o.shop_lng, popup: o.shop_name }];
         return (
           <div className="stack" style={{ maxWidth: 760, margin: '0 auto' }}>
             <PageHead title={`Order ${o.order_no}`} back={() => nav('/orders')}><OrderStatus status={o.status} /></PageHead>
@@ -52,8 +81,8 @@ export default function OrderDetail() {
             </div>
 
             {live && (
-              <MapView route markers={[
-                { id: 'shop', kind: 'shop', lat: o.shop_lat, lng: o.shop_lng, popup: o.shop_name },
+              <MapView route={!g} markers={[
+                ...shopPins,
                 ...(o.agent_lat ? [{ id: 'agent', kind: 'agent', lat: o.agent_lat, lng: o.agent_lng, popup: `${o.agent_name} · updated ${ago(o.agent_location_at)}` }] : []),
                 { id: 'drop', kind: 'drop', lat: o.drop_lat, lng: o.drop_lng, popup: 'Your address' },
               ]} />
@@ -75,16 +104,41 @@ export default function OrderDetail() {
               </div>
             )}
 
-            {!['cancelled', 'rejected'].includes(o.status) && <div className="card"><OrderProgress order={o} /></div>}
+            {!g && !['cancelled', 'rejected'].includes(o.status) && <div className="card"><OrderProgress order={o} /></div>}
 
-            <div className="card">
+            {g && (
+              <div className="card stack">
+                <div className="card-head"><h3>Your order from {parts.length} shops</h3><Badge tone="gold">🛵 One delivery</Badge></div>
+                <div className="group-parts">
+                  {parts.map((p) => (
+                    <div key={p.id} className={`group-part ${['cancelled', 'rejected'].includes(p.status) ? 'off' : ''}`}>
+                      <div className="part-head">
+                        <b>{KIND_ICON[p.shop_type] || '💐'} {p.shop_name}</b>
+                        <span className="row" style={{ gap: '.4rem' }}><OrderStatus status={p.status} /><a className="btn sm secondary" href={`tel:${p.shop_phone}`} aria-label={`Call ${p.shop_name}`}><Icon name="phone" size={14} /></a></span>
+                      </div>
+                      <ul>{p.items.map((i, k) => <li key={k}><span>{i.quantity} × {i.product_name} <span className="muted">({i.unit_label})</span></span><span className="num">{money(i.line_total)}</span></li>)}</ul>
+                      {p.cancel_reason && <p className="small muted" style={{ margin: '.3rem 0 0' }}>{p.status === 'rejected' ? 'Shop could not take it' : 'Cancelled'}: {p.cancel_reason}</p>}
+                    </div>
+                  ))}
+                </div>
+                <div className="bill">
+                  <div className="line"><span>Items</span><span className="num">{money(g.items_total)}</span></div>
+                  <div className="line"><span>Delivery fee <span className="muted small">(one rider, {g.live_count} shop{g.live_count === 1 ? '' : 's'})</span></span><span className="num">{money(g.delivery_fee)}</span></div>
+                  <div className="line total"><span>{o.status === 'delivered' ? 'Paid' : 'To pay'}</span><span className="num">{money(g.total)}</span></div>
+                </div>
+                <p className="muted small" style={{ margin: 0 }}>{PAYMENT[o.payment_method]} · placed {fmtDateTime(o.placed_at)}</p>
+                {o.customer_note && <p className="small" style={{ margin: 0 }}><b>Your note:</b> {o.customer_note}</p>}
+              </div>
+            )}
+
+            {!g && <div className="card">
               <div className="card-head"><h3>{o.shop_name}</h3><a className="btn sm secondary" href={`tel:${o.shop_phone}`}><Icon name="phone" size={15} /> Call shop</a></div>
               <OrderItems items={o.items} />
               <hr className="divider" />
               <Bill order={o} />
               <p className="muted small mt-s">{PAYMENT[o.payment_method]} · placed {fmtDateTime(o.placed_at)}</p>
               {o.customer_note && <p className="small"><b>Your note:</b> {o.customer_note}</p>}
-            </div>
+            </div>}
 
             <div className="card">
               <h3>Delivery address</h3>
@@ -92,7 +146,7 @@ export default function OrderDetail() {
               <p className="muted small" style={{ margin: 0 }}>{o.address.contact_name} · {o.address.contact_phone}</p>
             </div>
 
-            {o.status === 'placed' && <Button variant="danger secondary" block onClick={() => setCancel(true)}>Cancel order</Button>}
+            {canCancel && <Button variant="danger secondary" block onClick={() => setCancel(true)}>{g ? 'Cancel the whole order' : 'Cancel order'}</Button>}
             {o.status === 'delivered' && !o.shop_rating && <Button block onClick={() => setRate(true)}>⭐ Rate this order</Button>}
             {o.shop_rating && <div className="card center"><div className="muted small">You rated</div><div style={{ fontSize: '1.4rem', color: '#eab308' }}>{'★'.repeat(o.shop_rating)}<span style={{ color: '#e5dccf' }}>{'★'.repeat(5 - o.shop_rating)}</span></div>{o.rating_comment && <p className="small muted">“{o.rating_comment}”</p>}</div>}
 

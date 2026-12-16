@@ -1,5 +1,92 @@
 # Test report — LocalPhoolwala Platform
 
+## Round ten — 16 December 2026: pooja stores and one delivery from several shops
+
+**What changed** (migrations 017 and 018)
+
+- **Pooja stores, a third kind of shop.** A shop chooses *Pooja store* at sign-up and sees only pooja items: 117 items in 13 groups (daily pooja, coconut & kalasam, lamps, utensils, idols, grains, kits …) with photos and Telugu names. Flower and fruit shops cannot list pooja items, and pooja stores cannot list flowers or fruits.
+- **MRP.** Every pooja item has an MRP. No store can price above it, and head office cannot lower an MRP below a price a store already charges.
+- **New items need the city team.** A pooja store can ask for an item that is not in the list (name, category, unit, MRP, its price, optional photo). The item reaches customers only after the city admin approves it, either as a new item or as "same as" an item already in the list. The store sees *Waiting / Approved / Not added* with the reason.
+- **Customer Pooja tab** (`/pooja`), with three inner tabs:
+  - **All items:** each item shows once, with the lowest nearby price and MRP struck through; tap it to compare stores.
+  - **Ready kits:** each kit card lists what is inside.
+  - **Pooja stores.**
+- **One order, several shops, one rider.** The cart can hold up to 3 shops, for example flowers + pooja items + fruits, all within 4 km of each other.
+  - The customer pays one delivery charge on the whole basket and gets one OTP.
+  - Each shop gets and packs only its own part.
+  - One rider gets the whole trip, picks up at each shop, then delivers everything with the one OTP. Rider pay is one trip.
+  - If a shop rejects or times out, the rest carries on and the delivery charge is recomputed.
+  - The customer can cancel the whole order while no shop has accepted.
+  - Reports count it as one delivery.
+- **Rider app:** the offer lists every pickup and the total cash. The trip shows one step per shop with its own *Picked up* button, then one delivery.
+- **Shop app:** a *Combined delivery · N shops* line on the order. A shop never sees another shop's bill.
+- **City admin:** an *Item requests* page with a count in the menu and on the dashboard, a *Pooja stores* filter, and a combined-order panel listing every part.
+- **Head office:** a 🪔 Pooja tab and an MRP field in the Catalogue.
+
+**Results**
+
+| Test | Result |
+|---|---|
+| API end-to-end, with new test 31 (the city manager removes a test shop and rider with no orders; accounts with orders must be suspended; staff cannot remove) | **31 / 31 passed** |
+| API end-to-end, with new test 30 (pooja store menu and MRP, item requests, combined order: place, pick up at every shop, one OTP, a shop rejects, customer cancel, timeout) | **30 / 30 passed** |
+| Demo reset, then report reconciliation (combined orders counted as one trip) | **555 / 555 checks passed** |
+| Screen-by-screen UI test | **47 / 47 passed**, no console errors |
+| Smoke test, every screen of all five apps | **145 / 145 passed** |
+| Phones, tablets and browsers (now including `/pooja` and the kits tab) | **145 / 145 passed** |
+| **Business journeys** through the real screens of all five apps (`npm run test:journeys`, new): the pooja store adds an item (above-MRP price refused on screen and by the server), uploads its photo, changes stock, hides / shows it, asks for a new item; the city admin approves one and rejects another; the customer finds the new item under Pooja Samagri and orders it together with flowers and fruits; each shop sees only its part and accepts; riders are offered the trip only after the last shop accepts; the rider cannot deliver before all 3 pickups, then delivers with one OTP; rider counts 1 delivery and the whole cash; each shop earns only on its part; admin and head office totals match; a second order where the pooja store rejects goes on with the flowers alone at the recomputed delivery charge | **22 / 22 passed**, no console errors |
+| Pooja page, combined cart and combined order page: 1440 px, 390 px, and 360 px in Telugu; shop, rider and admin screens for pooja and combined orders | no errors, nothing wider than the screen |
+
+**Fixed while testing**
+
+| # | Found | Fix |
+|---|---|---|
+| 32 | The demo reset could not give one rider every part of a combined order: the "one active order per rider" rule counted each part | Migration 018: the rule counts trips (the lead order), not parts |
+| 33 | An approved requested item survived the demo reset, so the next reset's request said "already in the list" | The reset removes items made from requests |
+| 34 | On a 360 px phone in Telugu the third Pooja tab was cut off | The tabs share the width on phones |
+| 35 | The UI test found no rider for the new order when run long after a demo reset | Not a defect: dispatch skips riders whose location is older than the allowed minutes, and the demo riders' locations had gone stale. Run `db:demo:reset` before `test:ui` |
+| 36 | After a shop rejected its part of a combined order, the top of the customer's order page only said "0 of 1 shops confirmed" | The top now names the shop that could not take its part and says the customer does not pay for it |
+| 37 | Pooja tab name and icon | Renamed to **Pooja Samagri / పూజ సామాగ్రి** with a temple icon (customer header, Pooja page, shop and admin apps) |
+
+**Test data cleared (user request).** After testing, `npm run db:clear-test -- --yes` removed all test customers and orders and every rider except *Ramesh Goud (Test)*. All 17 shops stay with their menus, named "… (Test)". Every app was then opened on the cleared data (customer, shop, rider, city admin, head office): no errors, and the report check passed **416 / 416**. The city manager can remove test shops with **Remove test account** (migration 019).
+
+**Product photos:** the pooja item photos are AI-generated pictures (from `F:\Images\pooja_items_telangana_ai_generated`). Replace them with real photos when you have them; each store can also upload its own.
+
+---
+
+## Round nine — 16 December 2026: order alerts, Telugu for riders and shops, cleaner home page
+
+**What changed**
+
+- **Order alerts on the phone (Web Push).** Shops get "New order", riders get "New order offer" (or "Order assigned to you" when the city team assigns them), with sound, vibration and a popup that stays until tapped, even when the app is closed or the phone is locked. Riders and shops turn it on from a strip at the top of the app or from Profile / Shop (on / off / test). Signing out stops alerts on that phone; a phone follows whoever signs in on it. Each offer / order alerts exactly once, even with several API processes (migration 016: `push_subscriptions`, `push_log`). Salaried riders see the cash to collect instead of "earn ₹0".
+- **Telugu in the rider and shop apps.** "తెలుగు / English" button in the top bar and on the sign-in screens; every screen, button, message, status and timeline is translated (about 490 texts, in `shared/src/te.js`). The shop menu shows Telugu product and category names. Alerts arrive in the language the phone uses. The city admin and head office consoles stay English.
+- **"Download the app"** button on the rider and shop sign-in screens (one tap on Android / computers, Share → Add to Home Screen steps on iPhone).
+- **Customer home page, cleaner:** the moving price strip is gone (the slim delivery line stays); shorter banner text with three trust points; the top banner is about 25% shorter (390 px instead of 540 px on a computer), so the categories show on the first screen; one spacing and heading style for every section; a new **"Grow with LocalPhoolwala"** section (Sell with us → shop sign-up, Ride with us → rider sign-up, Open LocalPhoolwala in your town → WhatsApp); a company footer with Shop / Help / Partner with us links; a soft flower mark behind product photos while they load.
+
+**Results**
+
+| Test | Result |
+|---|---|
+| API end-to-end, now with test 29 (alerts on / off, a phone follows whoever signs in, each alert claimed once) | **29 / 29 passed** |
+| Order alerts end to end in real Google Chrome: shop and rider turn alerts on → customer orders → the shop's phone shows "New order · Order PW-SDP-103310 · 1 item · ₹1,415" → the shop accepts → the rider's phone shows "New order offer · Sri Lakshmi Flowers → … · 0.3 km" | **passed** (delivered through Google's push service) |
+| Screen-by-screen UI test | **47 / 47 passed**, no console errors |
+| Smoke test, every screen of all five apps | **129 / 129 passed** |
+| Phones, tablets and browsers, install checks | **145 / 145 passed** (after one fix, below) |
+| Rider and shop apps in Telugu on a 360 px phone, every tab and both sign-in screens | no errors, nothing wider than the screen |
+| Customer home page on 1880 px, 1366 px and 390 px screens, English and Telugu | no errors, nothing wider than the screen |
+
+**Fixed while testing**
+
+| # | Found | Fix |
+|---|---|---|
+| 29 | The rider app tried to vibrate for an offer that was already waiting when the app opened, before the rider had touched the screen; Chrome blocks that and logged a warning (iPhone SE screen test) | Vibrate only after the first tap; the phone alert itself still vibrates |
+| 30 | The API did not start with the new alert library (it has no default export) | Import it by name |
+| 31 | On a 360 px phone the "LocalPhoolwala" name ran under the new language button | The name shortens with "…" on very small phones |
+
+**Not covered:** real iPhone alerts (need an https site and the app on the Home Screen, iOS 16.4+) and Samsung Internet alerts. Check them on the live site (see DEPLOYMENT.md).
+
+---
+
+
 **Date:** 15 December 2026 (eighth round: **busy-day load test** — 100 new customers and 336 orders in one day, **phones, tablets, browsers and "install as an app"**, home page tidy-up) · **Build:** all five apps + API from this repository · **Database:** local PostgreSQL, schema `phoolwala`, migrations 001–015
 
 ## Result

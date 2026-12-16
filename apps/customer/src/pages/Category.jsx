@@ -31,6 +31,7 @@ export default function Category() {
             {cat.name_te && <p className="te muted" style={{ marginTop: '-.8rem' }}>{cat.name_te}</p>}
             {cat.description && <p className="muted">{cat.description}</p>}
             {cat.department === 'fruits' && <p className="small"><Link to="/fruits">🍎 All fruits</Link> · <Link to="/shops?type=fruits">🏪 Fruit shops near you</Link></p>}
+            {cat.department === 'pooja' && <p className="small"><Link to="/pooja">🪔 All pooja items</Link> · <Link to="/pooja?tab=stores">🏪 Pooja stores near you</Link></p>}
             {slug === 'daily-pooja' && <div className="lp lp-inline"><SubscribeAd compact /></div>}
             {slug === 'god-seasonal-flowers' && <PoojaCards categorySlug={slug} withCustom heading={POOJA_HEADING} />}
             {['functions', 'weddings'].includes(slug) && <PoojaCards categorySlug={slug} withCustom heading={EVENT_HEADING} />}

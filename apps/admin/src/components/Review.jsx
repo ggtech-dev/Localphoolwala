@@ -43,19 +43,30 @@ export function ReviewDialog({ kind, id, onClose, onChanged }) {
     st.reload(); onChanged?.();
   }, { approve: 'Approved — they can start now', reject: 'Application rejected', suspend: 'Suspended', reactivate: 'Reactivated' }[action]);
 
+  const [removing, setRemoving] = useState(false);
+  const isTest = p && /\(test\)/i.test(isShop ? p.shop_name : p.name);
+  const remove = (reason) => run(async () => {
+    await api.del(`${base}/${id}`, { reason });
+    onChanged?.(); onClose();
+  }, isShop ? 'Shop removed' : 'Partner removed');
+
   return (
     <Modal open={Boolean(id)} wide onClose={onClose} title={p ? (isShop ? p.shop_name : p.name) : 'Loading…'}
-      footer={p && (manager ? (ACTIONS[p.status] || []).map((x) => (
-        <Button key={x.a} variant={x.variant} loading={busy}
-          onClick={() => (['reject', 'suspend'].includes(x.a) ? setAsk(x.a) : act(x.a))}>{x.label}</Button>
-      )) : <span className="small muted">Only the city manager can approve or suspend.</span>)}>
+      footer={p && (manager ? <>
+        <Button variant={isTest ? 'danger' : 'danger secondary'} loading={busy} onClick={() => setRemoving(true)}>{isTest ? 'Remove test account' : 'Remove'}</Button>
+        <div className="grow" />
+        {(ACTIONS[p.status] || []).map((x) => (
+          <Button key={x.a} variant={x.variant} loading={busy}
+            onClick={() => (['reject', 'suspend'].includes(x.a) ? setAsk(x.a) : act(x.a))}>{x.label}</Button>
+        ))}
+      </> : <span className="small muted">Only the city manager can approve or suspend.</span>)}>
       {!p && st.loading && <Loading />}
       {!p && st.error && <ErrorBox error={st.error} onRetry={st.reload} />}
       {p && (
         <div className="stack">
           <div className="row wrap">
             <AccountStatus status={p.status} /> <Badge>{p.code}</Badge>
-            {isShop && <Badge tone={p.shop_type === 'fruits' ? 'green' : 'gold'}>{p.shop_type === 'fruits' ? '🍎 Fruit shop' : '🌸 Flower shop'}</Badge>}
+            {isShop && <Badge tone={{ fruits: 'green', pooja: 'violet' }[p.shop_type] || 'gold'}>{{ fruits: '🍎 Fruit shop', pooja: '🪔 Pooja store' }[p.shop_type] || '🌸 Flower shop'}</Badge>}
             {isShop ? <Badge tone={p.is_open ? 'green' : ''}>{p.is_open ? 'Open switch ON' : 'Closed'}</Badge>
               : <Badge tone={p.is_online ? 'green' : ''}>{p.is_online ? 'Online' : 'Offline'}</Badge>}
             <span className="small muted">Applied {fmtDateTime(p.created_at)}</span>
@@ -103,12 +114,12 @@ export function ReviewDialog({ kind, id, onClose, onChanged }) {
           {isShop && (
             <div>
               <ShopPhotos shopId={p.id} menu={p.menu || []} onChanged={st.reload} />
-              <h3>Menu ({p.menu?.length || 0} flowers)</h3>
+              <h3>Menu ({p.menu?.length || 0} {{ fruits: 'fruits', pooja: 'pooja items' }[p.shop_type] || 'flowers'})</h3>
               <DataTable rowKey="name" rows={p.menu || []} empty="No flowers listed yet" columns={[
                 { key: 'photo', label: 'Photo', render: (m) => (m.photo_url
                   ? <a href={m.photo_url} target="_blank" rel="noreferrer" className={`menu-photo ${m.photo_warning ? 'warned' : ''}`} title={m.photo_warning ? `Warned: ${m.photo_warning}` : 'Open the shop\'s photo'}><img src={m.photo_url} alt={`${m.name} photo`} loading="lazy" /></a>
                   : <span className="tiny muted">none</span>) },
-                { key: 'name', label: 'Flower' }, { key: 'unit_label', label: 'Unit' },
+                { key: 'name', label: 'Item' }, { key: 'unit_label', label: 'Unit' },
                 { key: 'price', label: 'Price', num: true, render: (m) => money(m.price, { exact: true }) },
                 { key: 'stock_qty', label: 'Stock', num: true, render: (m) => m.stock_qty ?? '∞' },
                 { key: 'is_available', label: 'Available', render: (m) => (m.is_available ? 'Yes' : 'No') },
@@ -129,6 +140,10 @@ export function ReviewDialog({ kind, id, onClose, onChanged }) {
       <ReasonDialog open={Boolean(ask)} title={ask === 'reject' ? 'Reject application' : 'Suspend account'} confirmText={ask === 'reject' ? 'Reject' : 'Suspend'}
         presets={ask === 'reject' ? ['Documents unclear or missing', 'Outside our service area', 'Duplicate account'] : ['Repeated customer complaints', 'Cash not deposited', 'Documents expired']}
         onClose={() => setAsk(null)} onConfirm={(reason) => act(ask, reason)} />
+      <ReasonDialog open={removing} title={`Remove ${p ? (isShop ? p.shop_name : p.name) : ''}?`} confirmText={isShop ? 'Remove shop' : 'Remove partner'}
+        label="Why remove it? Only an account with no orders or payments can be removed; otherwise suspend it."
+        presets={['Test account — real shops have joined', 'Registered by mistake', 'Duplicate account']}
+        onClose={() => setRemoving(false)} onConfirm={remove} />
     </Modal>
   );
 }
@@ -150,7 +165,7 @@ function ShopPhotos({ shopId, menu, onChanged }) {
   return (
     <div className="stack" style={{ gap: '.6rem' }}>
       <div className="row between wrap">
-        <h3 style={{ margin: 0 }}>Flower photos ({withPhoto.length} of {menu.length})</h3>
+        <h3 style={{ margin: 0 }}>Item photos ({withPhoto.length} of {menu.length})</h3>
         {warned.length > 0 && (
           <div className="seg-mini">
             <button type="button" className={only === 'all' ? 'on' : ''} onClick={() => setOnly('all')}>All photos</button>

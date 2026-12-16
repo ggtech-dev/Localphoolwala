@@ -170,6 +170,136 @@
       "image_url": "/uploads/categories/fruit-baskets.webp",
       "sort_order": 24,
       "department": "fruits"
+    },
+    {
+      "slug": "pooja-daily",
+      "name": "Daily Pooja",
+      "name_te": "నిత్య పూజ",
+      "description": "Kumkum, pasupu, camphor, agarbatti, wicks, ghee and deepam oil.",
+      "icon": "🪔",
+      "image_url": "/uploads/categories/pooja-daily.webp",
+      "sort_order": 40,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kits",
+      "name": "Vratham & Pooja Kits",
+      "name_te": "వ్రతం & పూజ కిట్లు",
+      "description": "Everything for the pooja in one box — just add flowers and fruits.",
+      "icon": "🎁",
+      "image_url": "/uploads/categories/pooja-kits.webp",
+      "sort_order": 41,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kalasam",
+      "name": "Coconut & Kalasam",
+      "name_te": "కొబ్బరి & కలశం",
+      "description": "Coconuts, betel leaves and nuts, mango leaves and kalasam pots.",
+      "icon": "🥥",
+      "image_url": "/uploads/categories/pooja-kalasam.webp",
+      "sort_order": 42,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-lamps",
+      "name": "Lamps & Deepam",
+      "name_te": "దీపాలు",
+      "description": "Brass and silver lamps, akhanda deepam, diyas and harathi.",
+      "icon": "✨",
+      "image_url": "/uploads/categories/pooja-lamps.webp",
+      "sort_order": 43,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-utensils",
+      "name": "Pooja Utensils",
+      "name_te": "పూజ పాత్రలు",
+      "description": "Bells, panchapatra, plates, trays, kumkum boxes and shankham.",
+      "icon": "🔔",
+      "image_url": "/uploads/categories/pooja-utensils.webp",
+      "sort_order": 44,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-idols",
+      "name": "Idols & Photo Frames",
+      "name_te": "విగ్రహాలు & పటాలు",
+      "description": "Idols of Ganesha, Lakshmi, Venkateswara and more, and god photos.",
+      "icon": "🛕",
+      "image_url": "/uploads/categories/pooja-idols.webp",
+      "sort_order": 45,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-naivedyam",
+      "name": "Grains & Naivedyam",
+      "name_te": "ధాన్యాలు & నైవేద్యం",
+      "description": "Rice, navadhanyalu, sesame, jaggery, rock sugar and dry fruits.",
+      "icon": "🌾",
+      "image_url": "/uploads/categories/pooja-naivedyam.webp",
+      "sort_order": 46,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sumangali",
+      "name": "Sumangali & Vayanam",
+      "name_te": "సుమంగళి & వాయనం",
+      "description": "Bangles, blouse pieces, kumkum and turmeric packets for vayanam.",
+      "icon": "🎀",
+      "image_url": "/uploads/categories/pooja-sumangali.webp",
+      "sort_order": 47,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-homa",
+      "name": "Homa & Havan",
+      "name_te": "హోమ సామాగ్రి",
+      "description": "Samidhalu, havan samagri, pidakalu and homa kundam.",
+      "icon": "🔥",
+      "image_url": "/uploads/categories/pooja-homa.webp",
+      "sort_order": 48,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-gruhapravesam",
+      "name": "Gruhapravesam",
+      "name_te": "గృహప్రవేశం",
+      "description": "Kalasam set, navadhanyalu, homa items and mango sticks.",
+      "icon": "🏠",
+      "image_url": "/uploads/categories/pooja-gruhapravesam.webp",
+      "sort_order": 49,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-malas",
+      "name": "Malas & Yantras",
+      "name_te": "మాలలు & యంత్రాలు",
+      "description": "Rudraksha, tulasi and sphatika malas, yantras and Sri Chakram.",
+      "icon": "📿",
+      "image_url": "/uploads/categories/pooja-malas.webp",
+      "sort_order": 50,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-books",
+      "name": "Books & Panchangam",
+      "name_te": "పుస్తకాలు & పంచాంగం",
+      "description": "Bhagavad Gita, sahasranamam, pooja vidhanam and the panchangam.",
+      "icon": "📖",
+      "image_url": "/uploads/categories/pooja-books.webp",
+      "sort_order": 51,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-festival",
+      "name": "Festival Specials",
+      "name_te": "పండుగ ప్రత్యేకం",
+      "description": "Vinayaka Chavithi, Sankranti, Diwali and Dussehra items.",
+      "icon": "🎉",
+      "image_url": "/uploads/categories/pooja-festival.webp",
+      "sort_order": 52,
+      "department": "pooja"
     }
   ],
   "products": [
@@ -2137,6 +2267,2128 @@
       ],
       "sort_order": 1036,
       "department": "fruits"
+    },
+    {
+      "slug": "pooja-kumkum",
+      "name": "Kumkum",
+      "name_te": "కుంకుమ",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/kumkum.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2000,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pasupu",
+      "name": "Pasupu (Turmeric)",
+      "name_te": "పసుపు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/pasupu.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2001,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-vibhuti",
+      "name": "Vibhuti",
+      "name_te": "విభూతి",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "50 g",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 25,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/vibhuti.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2102,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sandalwood-powder",
+      "name": "Sandalwood Powder",
+      "name_te": "గంధం పొడి",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "25 g",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 75,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/sandalwood-powder.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2103,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sandal-paste",
+      "name": "Sandal Paste",
+      "name_te": "గంధం",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "40 g",
+      "unit_grams": null,
+      "suggested_price": 45,
+      "mrp": 55,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/sandal-paste.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2104,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-akshatalu",
+      "name": "Akshatalu",
+      "name_te": "అక్షతలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 25,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/akshatalu.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2105,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-camphor",
+      "name": "Camphor (Karpuram)",
+      "name_te": "కర్పూరం",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "50 g",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 75,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/camphor.webp",
+      "categories": [
+        "pooja-daily",
+        "pooja-gruhapravesam"
+      ],
+      "sort_order": 2002,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-agarbatti",
+      "name": "Agarbatti (Incense Sticks)",
+      "name_te": "అగరబత్తీలు",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "100 sticks",
+      "unit_grams": null,
+      "suggested_price": 50,
+      "mrp": 60,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/agarbatti.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2003,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-dhoop-sticks",
+      "name": "Dhoop Sticks",
+      "name_te": "ధూప్ స్టిక్స్",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "20 sticks",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/dhoop-sticks.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2108,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sambrani",
+      "name": "Sambrani",
+      "name_te": "సాంబ్రాణి",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/sambrani.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2109,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-cotton-wicks",
+      "name": "Cotton Wicks (Vattulu)",
+      "name_te": "దీపం వత్తులు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 wicks",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 25,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/cotton-wicks.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2004,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-ghee-wicks",
+      "name": "Ghee Wicks",
+      "name_te": "నెయ్యి వత్తులు",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "50 wicks",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 75,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/ghee-wicks.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2111,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-match-boxes",
+      "name": "Match Boxes",
+      "name_te": "అగ్గిపెట్టెలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "10 boxes",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 20,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/match-boxes.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2112,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pure-ghee",
+      "name": "Pure Cow Ghee",
+      "name_te": "ఆవు నెయ్యి",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "200 ml",
+      "unit_grams": null,
+      "suggested_price": 160,
+      "mrp": 190,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/pure-ghee.webp",
+      "categories": [
+        "pooja-daily",
+        "pooja-homa",
+        "pooja-gruhapravesam"
+      ],
+      "sort_order": 2008,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sesame-oil",
+      "name": "Sesame Oil (Deepam Oil)",
+      "name_te": "నువ్వుల నూనె",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "500 ml",
+      "unit_grams": null,
+      "suggested_price": 180,
+      "mrp": 210,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/sesame-oil.webp",
+      "categories": [
+        "pooja-daily",
+        "pooja-lamps"
+      ],
+      "sort_order": 2114,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-coconut-oil",
+      "name": "Coconut Oil",
+      "name_te": "కొబ్బరి నూనె",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "500 ml",
+      "unit_grams": null,
+      "suggested_price": 150,
+      "mrp": 175,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/coconut-oil.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2115,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-rose-water",
+      "name": "Rose Water (Panneeru)",
+      "name_te": "పన్నీరు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "200 ml bottle",
+      "unit_grams": null,
+      "suggested_price": 50,
+      "mrp": 60,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/rose-water.webp",
+      "categories": [
+        "pooja-daily"
+      ],
+      "sort_order": 2116,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-coconut",
+      "name": "Coconut",
+      "name_te": "కొబ్బరికాయ",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 coconut",
+      "unit_grams": null,
+      "suggested_price": 35,
+      "mrp": 45,
+      "max_qty": 11,
+      "image_url": "/uploads/products/pooja/coconut.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2005,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-dry-coconut",
+      "name": "Dry Coconut (Kudaka)",
+      "name_te": "ఎండు కొబ్బరి",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 half",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/dry-coconut.webp",
+      "categories": [
+        "pooja-kalasam",
+        "pooja-gruhapravesam"
+      ],
+      "sort_order": 2118,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-mango-leaves",
+      "name": "Mango Leaves",
+      "name_te": "మామిడి ఆకులు",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "20 leaves",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 25,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/mango-leaves.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2119,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kalasam-pot",
+      "name": "Kalasam Pot",
+      "name_te": "కలశం చెంబు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 pot",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "mrp": 150,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/kalasam-pot.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2120,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-copper-kalasam",
+      "name": "Copper Kalasam",
+      "name_te": "రాగి కలశం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 kalasam",
+      "unit_grams": null,
+      "suggested_price": 450,
+      "mrp": 550,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/copper-kalasam.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2121,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-brass-kalasam",
+      "name": "Brass Kalasam",
+      "name_te": "ఇత్తడి కలశం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 kalasam",
+      "unit_grams": null,
+      "suggested_price": 550,
+      "mrp": 650,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/brass-kalasam.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2122,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-silver-coated-kalasam",
+      "name": "Silver-coated Kalasam",
+      "name_te": "వెండి పూత కలశం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 kalasam",
+      "unit_grams": null,
+      "suggested_price": 899,
+      "mrp": 1099,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/silver-coated-kalasam.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2123,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-betel-leaves",
+      "name": "Betel Leaves (Tamalapaku)",
+      "name_te": "తమలపాకులు",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "20 leaves",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/betel-leaves.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2006,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-betel-nuts",
+      "name": "Betel Nuts (Vakkalu)",
+      "name_te": "వక్కలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 75,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/betel-nuts.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2007,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-banana-leaves",
+      "name": "Banana Leaves",
+      "name_te": "అరటి ఆకులు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "5 leaves",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/banana-leaves.webp",
+      "categories": [
+        "pooja-kalasam"
+      ],
+      "sort_order": 2126,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-brass-deepam",
+      "name": "Brass Deepam",
+      "name_te": "ఇత్తడి దీపం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 lamp",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 4,
+      "image_url": "/uploads/products/pooja/brass-deepam.webp",
+      "categories": [
+        "pooja-lamps"
+      ],
+      "sort_order": 2010,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-silver-deepam",
+      "name": "Silver-plated Deepam",
+      "name_te": "వెండి దీపం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 lamp",
+      "unit_grams": null,
+      "suggested_price": 699,
+      "mrp": 899,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/silver-deepam.webp",
+      "categories": [
+        "pooja-lamps"
+      ],
+      "sort_order": 2128,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pancharti",
+      "name": "Pancharti (5-flame Harathi)",
+      "name_te": "పంచహారతి",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 piece",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 379,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/pancharti.webp",
+      "categories": [
+        "pooja-lamps"
+      ],
+      "sort_order": 2129,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-akhanda-deepam",
+      "name": "Akhanda Deepam",
+      "name_te": "అఖండ దీపం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 lamp",
+      "unit_grams": null,
+      "suggested_price": 399,
+      "mrp": 499,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/akhanda-deepam.webp",
+      "categories": [
+        "pooja-lamps"
+      ],
+      "sort_order": 2130,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-clay-diyas",
+      "name": "Clay Diyas (Pramidalu)",
+      "name_te": "మట్టి ప్రమిదలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "12 diyas",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 80,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/clay-diyas.webp",
+      "categories": [
+        "pooja-lamps",
+        "pooja-festival"
+      ],
+      "sort_order": 2131,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kubera-deepam",
+      "name": "Kubera Deepam",
+      "name_te": "కుబేర దీపం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 lamp",
+      "unit_grams": null,
+      "suggested_price": 249,
+      "mrp": 299,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/kubera-deepam.webp",
+      "categories": [
+        "pooja-lamps"
+      ],
+      "sort_order": 2132,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-deepam-stand",
+      "name": "Deepam Stand (Kundulu)",
+      "name_te": "దీపపు కుందులు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 stand",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 379,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/deepam-stand.webp",
+      "categories": [
+        "pooja-lamps"
+      ],
+      "sort_order": 2133,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-harathi-plate",
+      "name": "Harathi Plate",
+      "name_te": "హారతి పళ్ళెం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 plate",
+      "unit_grams": null,
+      "suggested_price": 149,
+      "mrp": 199,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/harathi-plate.webp",
+      "categories": [
+        "pooja-lamps"
+      ],
+      "sort_order": 2134,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pooja-bell",
+      "name": "Pooja Bell (Ganta)",
+      "name_te": "పూజ గంట",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 bell",
+      "unit_grams": null,
+      "suggested_price": 199,
+      "mrp": 249,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/pooja-bell.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2135,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-panchapatra",
+      "name": "Panchapatra",
+      "name_te": "పంచపాత్ర",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 piece",
+      "unit_grams": null,
+      "suggested_price": 249,
+      "mrp": 299,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/panchapatra.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2136,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-uddharani",
+      "name": "Uddharani Spoon",
+      "name_te": "ఉద్ధరిణి",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 spoon",
+      "unit_grams": null,
+      "suggested_price": 79,
+      "mrp": 99,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/uddharani.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2137,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-copper-glass",
+      "name": "Copper Glass",
+      "name_te": "రాగి గ్లాసు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 glass",
+      "unit_grams": null,
+      "suggested_price": 199,
+      "mrp": 249,
+      "max_qty": 4,
+      "image_url": "/uploads/products/pooja/copper-glass.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2138,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-copper-plate",
+      "name": "Copper Plate",
+      "name_te": "రాగి పళ్ళెం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 plate",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 379,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/copper-plate.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2139,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-brass-plate",
+      "name": "Brass Plate",
+      "name_te": "ఇత్తడి పళ్ళెం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 plate",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/brass-plate.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2140,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pooja-tray",
+      "name": "Pooja Tray",
+      "name_te": "పూజ ట్రే",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 tray",
+      "unit_grams": null,
+      "suggested_price": 249,
+      "mrp": 299,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/pooja-tray.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2141,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kumkum-box",
+      "name": "Kumkum Box (Bharani)",
+      "name_te": "కుంకుమ భరిణె",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 box",
+      "unit_grams": null,
+      "suggested_price": 99,
+      "mrp": 129,
+      "max_qty": 4,
+      "image_url": "/uploads/products/pooja/kumkum-box.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2142,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-coconut-breaker",
+      "name": "Coconut Breaker",
+      "name_te": "కొబ్బరికాయ కత్తి",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 piece",
+      "unit_grams": null,
+      "suggested_price": 149,
+      "mrp": 199,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/coconut-breaker.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2143,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-shankham",
+      "name": "Conch (Shankham)",
+      "name_te": "శంఖం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 conch",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 399,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/shankham.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2144,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-agarbatti-stand",
+      "name": "Agarbatti Stand",
+      "name_te": "అగరబత్తి స్టాండ్",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 stand",
+      "unit_grams": null,
+      "suggested_price": 49,
+      "mrp": 69,
+      "max_qty": 4,
+      "image_url": "/uploads/products/pooja/agarbatti-stand.webp",
+      "categories": [
+        "pooja-utensils"
+      ],
+      "sort_order": 2145,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-rudraksha-mala",
+      "name": "Rudraksha Mala",
+      "name_te": "రుద్రాక్ష మాల",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 mala",
+      "unit_grams": null,
+      "suggested_price": 249,
+      "mrp": 349,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/rudraksha-mala.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2146,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-tulasi-mala",
+      "name": "Tulasi Mala",
+      "name_te": "తులసి మాల",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 mala",
+      "unit_grams": null,
+      "suggested_price": 99,
+      "mrp": 129,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/tulasi-mala.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2147,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sphatika-mala",
+      "name": "Sphatika (Crystal) Mala",
+      "name_te": "స్ఫటిక మాల",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 mala",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 399,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/sphatika-mala.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2148,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-navaratna-mala",
+      "name": "Navaratna Mala",
+      "name_te": "నవరత్న మాల",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 mala",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/navaratna-mala.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2149,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-japa-mala",
+      "name": "Japa Mala",
+      "name_te": "జపమాల",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 mala",
+      "unit_grams": null,
+      "suggested_price": 149,
+      "mrp": 199,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/japa-mala.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2150,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-yantram",
+      "name": "Yantram",
+      "name_te": "యంత్రం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 yantram",
+      "unit_grams": null,
+      "suggested_price": 199,
+      "mrp": 249,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/yantram.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2151,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sri-chakram",
+      "name": "Sri Chakram",
+      "name_te": "శ్రీ చక్రం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 piece",
+      "unit_grams": null,
+      "suggested_price": 499,
+      "mrp": 649,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/sri-chakram.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2152,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kavacham",
+      "name": "Kavacham",
+      "name_te": "కవచం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 piece",
+      "unit_grams": null,
+      "suggested_price": 149,
+      "mrp": 199,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/kavacham.webp",
+      "categories": [
+        "pooja-malas"
+      ],
+      "sort_order": 2153,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-bhagavad-gita",
+      "name": "Bhagavad Gita (Telugu)",
+      "name_te": "భగవద్గీత",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "mrp": 150,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/bhagavad-gita.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2154,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-vishnu-sahasranamam",
+      "name": "Vishnu Sahasranamam",
+      "name_te": "విష్ణు సహస్రనామం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/vishnu-sahasranamam.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2155,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-lalitha-sahasranamam",
+      "name": "Lalitha Sahasranamam",
+      "name_te": "లలితా సహస్రనామం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/lalitha-sahasranamam.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2156,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-hanuman-chalisa",
+      "name": "Hanuman Chalisa",
+      "name_te": "హనుమాన్ చాలీసా",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 25,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/hanuman-chalisa.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2157,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sai-satcharitra",
+      "name": "Sai Satcharitra",
+      "name_te": "సాయి సచ్చరిత్ర",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 150,
+      "mrp": 199,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/sai-satcharitra.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2158,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sundarakanda",
+      "name": "Sundarakanda",
+      "name_te": "సుందరకాండ",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 150,
+      "mrp": 199,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/sundarakanda.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2159,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pooja-vidhanam",
+      "name": "Pooja Vidhanam Book",
+      "name_te": "పూజా విధానం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 75,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/pooja-vidhanam.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2160,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-telugu-panchangam",
+      "name": "Telugu Panchangam",
+      "name_te": "పంచాంగం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 book",
+      "unit_grams": null,
+      "suggested_price": 80,
+      "mrp": 100,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/telugu-panchangam.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2013,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-telugu-calendar",
+      "name": "Telugu Calendar",
+      "name_te": "తెలుగు క్యాలెండర్",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 calendar",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 80,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/telugu-calendar.webp",
+      "categories": [
+        "pooja-books"
+      ],
+      "sort_order": 2012,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-ganesha-idol",
+      "name": "Ganesha Idol",
+      "name_te": "వినాయకుడి విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 399,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/ganesha-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2163,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-lakshmi-idol",
+      "name": "Lakshmi Idol",
+      "name_te": "లక్ష్మీదేవి విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/lakshmi-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2164,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-saraswati-idol",
+      "name": "Saraswati Idol",
+      "name_te": "సరస్వతీదేవి విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/saraswati-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2165,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-shiva-idol",
+      "name": "Shiva Idol",
+      "name_te": "శివుని విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/shiva-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2166,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-vishnu-idol",
+      "name": "Vishnu Idol",
+      "name_te": "విష్ణుమూర్తి విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 399,
+      "mrp": 499,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/vishnu-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2167,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sai-baba-idol",
+      "name": "Sai Baba Idol",
+      "name_te": "సాయిబాబా విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/sai-baba-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2168,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-hanuman-idol",
+      "name": "Hanuman Idol",
+      "name_te": "హనుమంతుని విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 399,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/hanuman-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2169,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-durga-idol",
+      "name": "Durga Idol",
+      "name_te": "దుర్గాదేవి విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 349,
+      "mrp": 449,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/durga-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2170,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-venkateswara-idol",
+      "name": "Venkateswara Idol",
+      "name_te": "వేంకటేశ్వర స్వామి విగ్రహం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 449,
+      "mrp": 599,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/venkateswara-idol.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2171,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-god-photo-frame",
+      "name": "God Photo Frame",
+      "name_te": "దేవుని పటం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 frame",
+      "unit_grams": null,
+      "suggested_price": 149,
+      "mrp": 199,
+      "max_qty": 4,
+      "image_url": "/uploads/products/pooja/god-photo-frame.webp",
+      "categories": [
+        "pooja-idols"
+      ],
+      "sort_order": 2009,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pooja-rice",
+      "name": "Rice (for pooja)",
+      "name_te": "బియ్యం",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "1 kg",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 70,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/pooja-rice.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2173,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-navadhanyalu",
+      "name": "Navadhanyalu (9 grains)",
+      "name_te": "నవధాన్యాలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "250 g",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 75,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/navadhanyalu.webp",
+      "categories": [
+        "pooja-naivedyam",
+        "pooja-gruhapravesam"
+      ],
+      "sort_order": 2174,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-black-sesame",
+      "name": "Black Sesame",
+      "name_te": "నల్ల నువ్వులు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/black-sesame.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2175,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-white-sesame",
+      "name": "White Sesame",
+      "name_te": "తెల్ల నువ్వులు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/white-sesame.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2176,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-green-gram",
+      "name": "Green Gram (Pesalu)",
+      "name_te": "పెసలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "250 g",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/green-gram.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2177,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-bengal-gram",
+      "name": "Bengal Gram (Senagalu)",
+      "name_te": "శనగలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "250 g",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/bengal-gram.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2178,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-black-gram",
+      "name": "Black Gram (Minumulu)",
+      "name_te": "మినుములు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "250 g",
+      "unit_grams": null,
+      "suggested_price": 45,
+      "mrp": 55,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/black-gram.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2179,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-wheat",
+      "name": "Wheat (Godhumalu)",
+      "name_te": "గోధుమలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "500 g",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/wheat.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2180,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-jaggery",
+      "name": "Jaggery (Bellam)",
+      "name_te": "బెల్లం",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "500 g",
+      "unit_grams": null,
+      "suggested_price": 50,
+      "mrp": 60,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/jaggery.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2181,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-sugar",
+      "name": "Sugar",
+      "name_te": "చక్కెర",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "500 g",
+      "unit_grams": null,
+      "suggested_price": 25,
+      "mrp": 30,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/sugar.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2182,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-rock-sugar",
+      "name": "Rock Sugar (Patika Bellam)",
+      "name_te": "పటిక బెల్లం",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/rock-sugar.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2183,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-dry-fruits",
+      "name": "Dry Fruits Mix",
+      "name_te": "డ్రై ఫ్రూట్స్",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "100 g",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "mrp": 150,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/dry-fruits.webp",
+      "categories": [
+        "pooja-naivedyam"
+      ],
+      "sort_order": 2184,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kumkum-packets",
+      "name": "Kumkum Packets (for vayanam)",
+      "name_te": "కుంకుమ ప్యాకెట్లు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "10 packets",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/kumkum-packets.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2185,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-turmeric-packets",
+      "name": "Turmeric Packets (for vayanam)",
+      "name_te": "పసుపు ప్యాకెట్లు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "10 packets",
+      "unit_grams": null,
+      "suggested_price": 40,
+      "mrp": 50,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/turmeric-packets.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2186,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-glass-bangles",
+      "name": "Glass Bangles",
+      "name_te": "గాజులు",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "1 dozen",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 80,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/glass-bangles.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2187,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-blouse-piece",
+      "name": "Blouse Piece",
+      "name_te": "రవిక ముక్క",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 piece",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 80,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/blouse-piece.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2188,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-saree-gift-pack",
+      "name": "Saree Gift Pack",
+      "name_te": "చీర కానుక",
+      "description": null,
+      "sell_unit": "box",
+      "unit_label": "1 saree",
+      "unit_grams": null,
+      "suggested_price": 499,
+      "mrp": 699,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/saree-gift-pack.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2189,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-small-mirror",
+      "name": "Small Mirror",
+      "name_te": "అద్దం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 mirror",
+      "unit_grams": null,
+      "suggested_price": 30,
+      "mrp": 40,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/small-mirror.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2190,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-comb",
+      "name": "Comb",
+      "name_te": "దువ్వెన",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 comb",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 25,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/comb.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2191,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-bindis",
+      "name": "Bindis",
+      "name_te": "బొట్టు బిళ్ళలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "1 card",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 25,
+      "max_qty": 10,
+      "image_url": "/uploads/products/pooja/bindis.webp",
+      "categories": [
+        "pooja-sumangali"
+      ],
+      "sort_order": 2192,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-homa-kundam",
+      "name": "Homa Kundam",
+      "name_te": "హోమ గుండం",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 kundam",
+      "unit_grams": null,
+      "suggested_price": 899,
+      "mrp": 1199,
+      "max_qty": 1,
+      "image_url": "/uploads/products/pooja/homa-kundam.webp",
+      "categories": [
+        "pooja-homa"
+      ],
+      "sort_order": 2193,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-samidhalu",
+      "name": "Homa Sticks (Samidhalu)",
+      "name_te": "సమిధలు",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "1 bundle",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 80,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/samidhalu.webp",
+      "categories": [
+        "pooja-homa"
+      ],
+      "sort_order": 2194,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-mango-wood-sticks",
+      "name": "Mango Wood Sticks",
+      "name_te": "మామిడి కట్టెలు",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "1 kg",
+      "unit_grams": null,
+      "suggested_price": 80,
+      "mrp": 100,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/mango-wood-sticks.webp",
+      "categories": [
+        "pooja-homa",
+        "pooja-gruhapravesam"
+      ],
+      "sort_order": 2195,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-pidakalu",
+      "name": "Cow Dung Cakes (Pidakalu)",
+      "name_te": "పిడకలు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "10 cakes",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 80,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/pidakalu.webp",
+      "categories": [
+        "pooja-homa"
+      ],
+      "sort_order": 2196,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-havan-samagri",
+      "name": "Havan Samagri",
+      "name_te": "హోమ సామగ్రి",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "500 g",
+      "unit_grams": null,
+      "suggested_price": 120,
+      "mrp": 150,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/havan-samagri.webp",
+      "categories": [
+        "pooja-homa",
+        "pooja-gruhapravesam"
+      ],
+      "sort_order": 2197,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-navagraha-samidhalu",
+      "name": "Navagraha Samidhalu",
+      "name_te": "నవగ్రహ సమిధలు",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "9 kinds",
+      "unit_grams": null,
+      "suggested_price": 150,
+      "mrp": 199,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/navagraha-samidhalu.webp",
+      "categories": [
+        "pooja-homa"
+      ],
+      "sort_order": 2198,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-kalasam-set",
+      "name": "Kalasam Sthapana Set",
+      "name_te": "కలశ స్థాపన సెట్",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "1 set",
+      "unit_grams": null,
+      "suggested_price": 399,
+      "mrp": 499,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/kalasam-set.webp",
+      "categories": [
+        "pooja-gruhapravesam",
+        "pooja-kalasam"
+      ],
+      "sort_order": 2199,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-clay-ganesh-idol",
+      "name": "Clay Ganesh Idol (eco)",
+      "name_te": "మట్టి వినాయకుడు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 idol",
+      "unit_grams": null,
+      "suggested_price": 199,
+      "mrp": 299,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/clay-ganesh-idol.webp",
+      "categories": [
+        "pooja-festival"
+      ],
+      "sort_order": 2200,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-patri-set",
+      "name": "Patri Leaves Set (21 kinds)",
+      "name_te": "పత్రి",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "21 kinds",
+      "unit_grams": null,
+      "suggested_price": 60,
+      "mrp": 80,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/patri-set.webp",
+      "categories": [
+        "pooja-festival"
+      ],
+      "sort_order": 2201,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-garika",
+      "name": "Garika Grass",
+      "name_te": "గరిక",
+      "description": null,
+      "sell_unit": "bunch",
+      "unit_label": "1 bunch",
+      "unit_grams": null,
+      "suggested_price": 20,
+      "mrp": 30,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/garika.webp",
+      "categories": [
+        "pooja-festival"
+      ],
+      "sort_order": 2202,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-modakam-mould",
+      "name": "Modakam Mould",
+      "name_te": "మోదకం అచ్చు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 mould",
+      "unit_grams": null,
+      "suggested_price": 99,
+      "mrp": 129,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/modakam-mould.webp",
+      "categories": [
+        "pooja-festival"
+      ],
+      "sort_order": 2203,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-decorative-lights",
+      "name": "Decorative Lights",
+      "name_te": "అలంకరణ లైట్లు",
+      "description": null,
+      "sell_unit": "piece",
+      "unit_label": "1 string",
+      "unit_grams": null,
+      "suggested_price": 199,
+      "mrp": 249,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/decorative-lights.webp",
+      "categories": [
+        "pooja-festival"
+      ],
+      "sort_order": 2204,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-gobbemmalu-set",
+      "name": "Gobbemmalu Set",
+      "name_te": "గొబ్బెమ్మల సామాగ్రి",
+      "description": null,
+      "sell_unit": "set",
+      "unit_label": "1 set",
+      "unit_grams": null,
+      "suggested_price": 99,
+      "mrp": 129,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/gobbemmalu-set.webp",
+      "categories": [
+        "pooja-festival"
+      ],
+      "sort_order": 2205,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-rangoli-colours",
+      "name": "Rangoli Colours",
+      "name_te": "ముగ్గుల రంగులు",
+      "description": null,
+      "sell_unit": "pack",
+      "unit_label": "10 colours",
+      "unit_grams": null,
+      "suggested_price": 80,
+      "mrp": 100,
+      "max_qty": 5,
+      "image_url": "/uploads/products/pooja/rangoli-colours.webp",
+      "categories": [
+        "pooja-festival"
+      ],
+      "sort_order": 2206,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-satyanarayana-vratham-kit",
+      "name": "Satyanarayana Vratham Kit",
+      "name_te": "సత్యనారాయణ వ్రతం కిట్",
+      "description": "Includes: pasupu, kumkum, akshatalu, camphor, agarbatti, betel leaves & nuts, 2 coconuts, kalasam cloth, ghee, cotton wicks, navadhanyalu, prasadam ravva & sugar, vratha katha book",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 699,
+      "mrp": 899,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/satyanarayana-vratham-kit.webp",
+      "categories": [
+        "pooja-kits"
+      ],
+      "sort_order": 2011,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-varalakshmi-vratham-kit",
+      "name": "Varalakshmi Vratham Kit",
+      "name_te": "వరలక్ష్మీ వ్రతం కిట్",
+      "description": "Includes: kalasam, blouse piece, bangles, thoram threads, pasupu, kumkum, akshatalu, coconut, betel leaves & nuts, camphor, agarbatti, ghee wicks, vayanam packets",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 899,
+      "mrp": 1099,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/varalakshmi-vratham-kit.webp",
+      "categories": [
+        "pooja-kits"
+      ],
+      "sort_order": 2208,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-vinayaka-chavithi-kit",
+      "name": "Vinayaka Chavithi Kit",
+      "name_te": "వినాయక చవితి కిట్",
+      "description": "Includes: patri (21 kinds), garika, pasupu, kumkum, akshatalu, camphor, agarbatti, cotton wicks, coconut, betel leaves & nuts, vratha kalpam book",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 499,
+      "mrp": 649,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/vinayaka-chavithi-kit.webp",
+      "categories": [
+        "pooja-kits",
+        "pooja-festival"
+      ],
+      "sort_order": 2209,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-shivaratri-kit",
+      "name": "Shivaratri Kit",
+      "name_te": "శివరాత్రి కిట్",
+      "description": "Includes: vibhuti, gandham, kumkum, akshatalu, camphor, agarbatti, ghee wicks, black sesame, coconut, betel leaves & nuts, Siva ashtottaram book",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 449,
+      "mrp": 549,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/shivaratri-kit.webp",
+      "categories": [
+        "pooja-kits",
+        "pooja-festival"
+      ],
+      "sort_order": 2210,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-navaratri-kit",
+      "name": "Navaratri Kit",
+      "name_te": "నవరాత్రి కిట్",
+      "description": "Includes: kumkum & pasupu for 9 days, red cloth, bangles, kalasam, coconut, betel leaves & nuts, camphor, agarbatti, ghee wicks, Lalitha sahasranamam",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 799,
+      "mrp": 999,
+      "max_qty": 2,
+      "image_url": "/uploads/products/pooja/navaratri-kit.webp",
+      "categories": [
+        "pooja-kits",
+        "pooja-festival"
+      ],
+      "sort_order": 2211,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-gruhapravesam-kit",
+      "name": "Gruhapravesam Kit",
+      "name_te": "గృహప్రవేశం కిట్",
+      "description": "Includes: kalasam set, navadhanyalu, havan samagri, samidhalu, dry coconut, ghee, camphor, mango sticks, pasupu, kumkum, akshatalu, coconuts, betel leaves & nuts",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 1499,
+      "mrp": 1899,
+      "max_qty": 1,
+      "image_url": "/uploads/products/pooja/gruhapravesam-kit.webp",
+      "categories": [
+        "pooja-kits",
+        "pooja-gruhapravesam"
+      ],
+      "sort_order": 2212,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-wedding-pooja-kit",
+      "name": "Wedding Pooja Kit",
+      "name_te": "వివాహ పూజ కిట్",
+      "description": "Includes: kalasam, talambralu rice, pasupu, kumkum, coconuts, betel leaves & nuts, jeelakarra-bellam, havan samagri, ghee, camphor, agarbatti, mangala sutra thread",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 2499,
+      "mrp": 2999,
+      "max_qty": 1,
+      "image_url": "/uploads/products/pooja/wedding-pooja-kit.webp",
+      "categories": [
+        "pooja-kits"
+      ],
+      "sort_order": 2213,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-upanayanam-kit",
+      "name": "Upanayanam Kit",
+      "name_te": "ఉపనయనం కిట్",
+      "description": "Includes: yagnopavitam, darbha, samidhalu, havan samagri, ghee, kalasam, coconuts, betel leaves & nuts, pasupu, kumkum, akshatalu, camphor",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 1999,
+      "mrp": 2499,
+      "max_qty": 1,
+      "image_url": "/uploads/products/pooja/upanayanam-kit.webp",
+      "categories": [
+        "pooja-kits"
+      ],
+      "sort_order": 2214,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-vehicle-pooja-kit",
+      "name": "Vehicle Pooja Kit",
+      "name_te": "వాహన పూజ కిట్",
+      "description": "Includes: kumkum, pasupu, coconut, camphor, agarbatti, 4 lemons, a small garland thread, akshatalu",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 199,
+      "mrp": 249,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/vehicle-pooja-kit.webp",
+      "categories": [
+        "pooja-kits",
+        "pooja-festival"
+      ],
+      "sort_order": 2215,
+      "department": "pooja"
+    },
+    {
+      "slug": "pooja-ayudha-pooja-set",
+      "name": "Ayudha Pooja Set",
+      "name_te": "ఆయుధ పూజ సెట్",
+      "description": "Includes: kumkum, pasupu, vibhuti, coconut, camphor, agarbatti, akshatalu, betel leaves & nuts",
+      "sell_unit": "set",
+      "unit_label": "1 kit",
+      "unit_grams": null,
+      "suggested_price": 299,
+      "mrp": 379,
+      "max_qty": 3,
+      "image_url": "/uploads/products/pooja/ayudha-pooja-set.webp",
+      "categories": [
+        "pooja-kits",
+        "pooja-festival"
+      ],
+      "sort_order": 2216,
+      "department": "pooja"
     }
   ]
 }

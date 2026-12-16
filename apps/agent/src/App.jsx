@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { MobileShell, useSession, Gate } from '@phoolwala/shared/shell.jsx';
 import { Badge } from '@phoolwala/shared/ui.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
+import { useOrderAlerts, AlertsStrip } from '@phoolwala/shared/alerts.jsx';
+import { tr } from '@phoolwala/shared/i18n.jsx';
 import { api } from './api.js';
 import Welcome from './pages/Welcome.jsx';
 import Status from './pages/Status.jsx';
@@ -54,13 +56,15 @@ function Shell() {
   const feed = useData(() => (user.status === 'approved' ? api.get('/agent/feed') : Promise.resolve(null)), [user.status], { pollMs: 4000 });
   const online = !!feed.data?.is_online;
   const fix = useLiveLocation(online);
+  const alerts = useOrderAlerts(api, '/agent');
 
   if (user.status !== 'approved') {
-    return <MobileShell sub="Delivery Partner" right={<Badge tone={user.status === 'pending' ? 'gold' : 'red'}>{user.status}</Badge>}><Status /></MobileShell>;
+    return <MobileShell sub="Delivery Partner" right={<Badge tone={user.status === 'pending' ? 'gold' : 'red'}>{tr(user.status)}</Badge>}><Status /></MobileShell>;
   }
   return (
     <MobileShell sub="Delivery Partner"
-      right={<Badge tone={online ? 'green' : ''} dot>{online ? 'Online' : 'Offline'}</Badge>}
+      right={<Badge tone={online ? 'green' : ''} dot>{online ? tr('Online') : tr('Offline')}</Badge>}
+      top={<AlertsStrip alerts={alerts} what={tr('Get a sound and popup for every new delivery request, even when the phone is locked.')} />}
       tabs={[
         { to: '/', label: 'Deliver', icon: 'bike', badge: feed.data?.offers?.length || null },
         { to: '/earnings', label: 'Earnings', icon: 'wallet' },
@@ -71,7 +75,7 @@ function Shell() {
         <Route path="/" element={<Home feed={feed} fix={fix} />} />
         <Route path="/earnings" element={<Earnings />} />
         <Route path="/history" element={<History />} />
-        <Route path="/profile" element={<Profile online={online} />} />
+        <Route path="/profile" element={<Profile online={online} alerts={alerts} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </MobileShell>

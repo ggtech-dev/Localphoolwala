@@ -1,5 +1,6 @@
 import { EVENT_LABEL, fmtTime, fmtDateTime, money, qtyLabel, perUnit } from './format.js';
 import { Steps } from './ui.jsx';
+import { useT, tr } from './i18n.jsx';
 
 export function OrderItems({ items }) {
   return (
@@ -8,7 +9,7 @@ export function OrderItems({ items }) {
         <div key={it.product_id ?? `x${i}`} className="row between top">
           <div className="grow">
             <div className="strong">{it.product_name}</div>
-            <div className="muted small">{qtyLabel(it.quantity, it.unit_label, it.unit_grams)} · {money(it.unit_price)} {it.unit_grams ? perUnit(it.unit_label, it.unit_grams) : 'each'}{it.product_id == null ? ' · written by the team' : ''}</div>
+            <div className="muted small">{qtyLabel(it.quantity, it.unit_label, it.unit_grams)} · {money(it.unit_price)} {it.unit_grams ? perUnit(it.unit_label, it.unit_grams) : tr('each')}{it.product_id == null ? ` · ${tr('written by the team')}` : ''}</div>
           </div>
           <div className="strong num">{money(it.line_total)}</div>
         </div>
@@ -45,7 +46,7 @@ export function Timeline({ events }) {
       {events.map((e, i) => (
         <div key={i} className="row top small">
           <span className="muted num nowrap" style={{ width: 132, flex: '0 0 auto' }}>{fmtDateTime(e.created_at)}</span>
-          <span className="grow"><b>{EVENT_LABEL[e.event] || e.event}</b>{e.note ? <span className="muted"> — {e.note}</span> : null} <span className="faint tiny">({e.actor_type})</span></span>
+          <span className="grow"><b>{tr(EVENT_LABEL[e.event] || e.event)}</b>{e.note ? <span className="muted"> — {e.note}</span> : null} <span className="faint tiny">({tr(e.actor_type)})</span></span>
         </div>
       ))}
     </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { money } from '@phoolwala/shared/format.js';
+import { useT, tr } from '@phoolwala/shared/i18n.jsx';
 
 /** UPI payment link for the city's own account (any UPI app opens it) */
 export function upiLink({ upiId, name, amount, note }) {
@@ -19,17 +20,17 @@ export default function UpiQr({ upiId, name, amount, note }) {
   }, [link]);
 
   if (!upiId) {
-    return <div className="upi-card"><p className="small" style={{ margin: 0 }}>The city UPI ID is not set yet. Ask the customer to pay to the city QR at the shop counter, or collect cash.</p></div>;
+    return <div className="upi-card"><p className="small" style={{ margin: 0 }}>{tr('The city UPI ID is not set yet. Ask the customer to pay to the city QR at the shop counter, or collect cash.')}</p></div>;
   }
   return (
     <div className="upi-card">
       {src ? <img src={src} width="200" height="200" alt={`UPI QR to pay ${money(amount, { exact: true })} to ${name || upiId}`} /> : <div className="upi-qr-blank"><span className="spinner" /></div>}
       <div className="grow">
-        <div className="kicker">Customer scans &amp; pays</div>
+        <div className="kicker">{tr('Customer scans & pays')}</div>
         <div className="upi-amount">{money(amount, { exact: true })}</div>
         <div className="small"><b>{name || 'LocalPhoolwala'}</b></div>
         <div className="small muted mono">{upiId}</div>
-        <p className="tiny muted" style={{ margin: '.4rem 0 0' }}>Money goes straight to the city account. See the green “paid” screen on the customer’s phone before you tap delivered.</p>
+        <p className="tiny muted" style={{ margin: '.4rem 0 0' }}>{tr('Money goes straight to the city account. See the green “paid” screen on the customer’s phone before you tap delivered.')}</p>
       </div>
     </div>
   );

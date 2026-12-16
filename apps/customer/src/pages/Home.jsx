@@ -9,7 +9,7 @@ import { useData } from '@phoolwala/shared/hooks.js';
 import { api } from '../api.js';
 import { useStore, locQuery } from '../store.jsx';
 import { Icon } from '../site/icons.jsx';
-import { Spinner, Steps, ProductCard, CatIcon, Scroller, inr, perText, feeSlabs } from '../site/components.jsx';
+import { Spinner, Steps, ProductCard, CatIcon, Scroller, inr, perText, feeSlabs, PARTNER } from '../site/components.jsx';
 import { activeBanners } from '../site/banners.js';
 import { SubscribeAd } from './Subscribe.jsx';
 
@@ -26,8 +26,8 @@ export default function Home() {
   // The home page is the Flowers tab; fruits have their own tab (/fruits) and the green banner below
   const c = useMemo(() => (all ? {
     ...all,
-    categories: all.categories.filter((x) => x.department !== 'fruits'),
-    products: all.products.filter((p) => p.department !== 'fruits'),
+    categories: all.categories.filter((x) => (x.department || 'flowers') === 'flowers'),
+    products: all.products.filter((p) => (p.department || 'flowers') === 'flowers'),
   } : null), [all]);
   const fruitImages = (all?.products || []).filter((p) => p.department === 'fruits' && isPhotoUrl(p.image_url)).sort((a, b) => Number(b.shop_count) - Number(a.shop_count)).slice(0, 3);
   const isPhoto = (p) => isPhotoUrl(p.image_url);
@@ -54,8 +54,8 @@ export default function Home() {
               <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>
             </div>
             <ul className="hero-points">
-              <li><Icon name="chat" size={16} /> {t('hero_pt_chat')}</li>
-              <li><Icon name="clock" size={16} /> {t('hero_pt_time')}</li>
+              <li><Icon name="shield" size={16} /> {t('hero_pt_verified')}</li>
+              <li><Icon name="leaf" size={16} /> {t('hero_pt_fresh')}</li>
               <li><Icon name="wallet" size={16} /> {t('hero_pt_cash_upi')}</li>
             </ul>
           </div>
@@ -116,7 +116,7 @@ export default function Home() {
         {c && rowsOf(HOME_ROWS.slice(4))}
 
         <section className="how card pad">
-          <h2 className="h3">{t('how_it_works')}</h2>
+          <h2 className="section-title">{t('how_it_works')}</h2>
           <Steps current={1} />
         </section>
 
@@ -135,8 +135,38 @@ export default function Home() {
           <div className="t-swap"><span className="trust-icon"><Icon name="shield" /></span><strong>{t('trust_swap')}</strong><small>{t('trust_swap_sub')}</small></div>
           <div className="t-pay"><span className="trust-icon"><Icon name="wallet" /></span><strong>{t('trust_pay_upi')}</strong><small>{t('trust_pay_sub')}</small></div>
         </section>
+
+        <Grow />
       </div>
     </div>
+  );
+}
+
+/** "Grow with LocalPhoolwala": shops, riders and new towns can join */
+function Grow() {
+  const { t } = useStore();
+  const config = useData(() => api.get('/public/config'), []);
+  const town = PARTNER.town(config.data?.support_phone);
+  const cards = [
+    { k: 'shop', icon: 'store', href: PARTNER.shop, title: t('grow_shop'), sub: t('grow_shop_sub'), cta: t('grow_shop_cta') },
+    { k: 'rider', icon: 'bike', href: PARTNER.rider, title: t('grow_rider'), sub: t('grow_rider_sub'), cta: t('grow_rider_cta') },
+    ...(town ? [{ k: 'town', icon: 'pin', href: town, title: t('grow_town'), sub: t('grow_town_sub'), cta: t('grow_town_cta'), ext: true }] : []),
+  ];
+  return (
+    <section className="section grow" aria-labelledby="grow-title">
+      <h2 className="section-title" id="grow-title">{t('grow_title')}</h2>
+      <p className="grow-lead muted">{t('grow_lead')}</p>
+      <div className={`grow-grid n${cards.length}`}>
+        {cards.map((c) => (
+          <a key={c.k} href={c.href} className={`grow-card grow-${c.k}`} {...(c.ext ? { target: '_blank', rel: 'noreferrer' } : {})}>
+            <span className="grow-icon" aria-hidden="true"><Icon name={c.icon} size={24} /></span>
+            <strong>{c.title}</strong>
+            <span className="grow-sub">{c.sub}</span>
+            <span className="grow-cta">{c.cta} <Icon name="arrow" size={16} /></span>
+          </a>
+        ))}
+      </div>
+    </section>
   );
 }
 

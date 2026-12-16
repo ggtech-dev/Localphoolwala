@@ -49,6 +49,9 @@ after(async () => {
     await query(`DELETE FROM subscription_shop_payouts WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM subscriptions WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM orders WHERE franchise_id = ANY($1)`, [ids]);
+    await query(`DELETE FROM order_groups WHERE franchise_id = ANY($1)`, [ids]);
+    await query(`DELETE FROM products WHERE id IN (SELECT product_id FROM product_requests WHERE franchise_id = ANY($1) AND product_id IS NOT NULL) AND slug LIKE 'pooja-req-%'`, [ids]);
+    await query(`DELETE FROM product_requests WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM cash_deposits WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM payouts WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM audit_log WHERE franchise_id = ANY($1) OR (entity IN ('shop','agent') AND entity_id IN (SELECT id FROM shops WHERE franchise_id = ANY($1) UNION SELECT id FROM agents WHERE franchise_id = ANY($1)))`, [ids]);
@@ -1246,4 +1249,227 @@ test('28. busy moments: a rider\'s "no" is not forever; two riders accepting dif
       await ok(call('POST', `/api/agent/orders/${ord.id}/deliver`, { token: who.token, body: { otp: ord.delivery_otp, collected_via: 'cash' } }));
     }
   }
+});
+
+test('29. phone alerts: riders and shops can turn alerts on and off; a phone follows whoever signs in on it', async () => {
+  const k = await ok(call('GET', '/api/agent/push/key', { token: S.ag1.token }));
+  assert.equal(typeof k.enabled, 'boolean');
+  if (k.enabled) assert.match(k.key, /^[A-Za-z0-9_-]{80,}$/, 'public key for the browser');
+  await fails(call('GET', '/api/agent/push/key'), 401);
+  await fails(call('POST', '/api/agent/push/subscribe', { token: S.shopAT, body: {} }), 401, undefined);
+
+  const endpoint = `https://push.example.invalid/qat/${Date.now()}`;
+  const sub = { endpoint, keys: { p256dh: 'BTestKeyForQaOnly', auth: 'qa-auth' } };
+  await fails(call('POST', '/api/agent/push/subscribe', { token: S.ag1.token, body: { subscription: { ...sub, endpoint: 'http://not-secure.example/x' } } }), 400);
+  await fails(call('POST', '/api/agent/push/subscribe', { token: S.ag1.token, body: { subscription: { endpoint } } }), 400);
+
+  await ok(call('POST', '/api/agent/push/subscribe', { token: S.ag1.token, body: { subscription: sub, lang: 'te' } }));
+  let row = await one('SELECT role, owner_id, lang FROM push_subscriptions WHERE endpoint = $1', [endpoint]);
+  assert.deepEqual(row, { role: 'agent', owner_id: S.ag1.agent.id, lang: 'te' });
+
+  // same phone, now the shop owner signs in there: the alerts follow the shop, not the old rider
+  await ok(call('POST', '/api/shop/push/subscribe', { token: S.shopAT, body: { subscription: sub } }));
+  row = await one('SELECT role, owner_id, lang FROM push_subscriptions WHERE endpoint = $1', [endpoint]);
+  assert.deepEqual(row, { role: 'shop', owner_id: S.shopA.shop.id, lang: 'en' });
+
+  // someone else cannot remove it; the owner can
+  await ok(call('POST', '/api/agent/push/unsubscribe', { token: S.ag1.token, body: { endpoint } }));
+  assert.ok(await one('SELECT 1 AS x FROM push_subscriptions WHERE endpoint = $1', [endpoint]), 'rider cannot remove the shop\'s alerts');
+  await ok(call('POST', '/api/shop/push/unsubscribe', { token: S.shopAT, body: { endpoint } }));
+  assert.equal(await one('SELECT 1 AS x FROM push_subscriptions WHERE endpoint = $1', [endpoint]), null);
+
+  // every offer / order alerts once: a second claim of the same alert finds nothing
+  const claim = () => query(`INSERT INTO push_log (kind, ref_id) VALUES ('shop_order', -424242) ON CONFLICT DO NOTHING RETURNING ref_id`);
+  assert.equal((await claim()).rowCount, 1);
+  assert.equal((await claim()).rowCount, 0);
+  await query(`DELETE FROM push_log WHERE ref_id = -424242`);
+});
+
+test('30. pooja stores: their own item list with MRP, new items need the city team, one rider brings flowers + pooja items together', async () => {
+  // --- a pooja store signs up and sees only pooja items (100+), each with an MRP ----------------------------------
+  const reg = (i, loc) => call('POST', '/api/auth/shop/register', { body: {
+    shop_name: `QA Pooja ${i}`, shop_type: 'pooja', owner_name: `Pooja Owner ${i}`, phone: phone(50 + i), password: PW,
+    address_line: `${i} Temple Street, QA Town`, pincode: '500001', ...loc, opens_at: '00:00', closes_at: '23:59' } });
+  const ps = await ok(reg(1, near(0.0012, 0.0005)), 201);
+  const far = await ok(reg(2, near(0.045, 0.0)), 201);            // ~5 km from the flower shop: too far for one rider
+  const PT = ps.token;
+  assert.equal(ps.shop.shop_type, 'pooja');
+  for (const x of [ps, far]) await ok(call('POST', `/api/admin/shops/${x.shop.id}/review`, { token: S.adminT, body: { action: 'approve' } }));
+  const pcat = await ok(call('GET', '/api/shop/catalog', { token: PT }));
+  assert.equal(pcat.shop_type, 'pooja');
+  assert.ok(pcat.products.length >= 100, `all pooja items are offered (${pcat.products.length})`);
+  assert.ok(pcat.products.every((p) => p.department === 'pooja' && Number(p.mrp) > 0));
+  assert.ok(pcat.categories.some((c) => c.name === 'Vratham & Pooja Kits'));
+  const kumkum = pcat.products.find((p) => p.name === 'Kumkum');
+  const kit = pcat.products.find((p) => p.name === 'Satyanarayana Vratham Kit');
+  const camphor = pcat.products.find((p) => p.name === 'Camphor (Karpuram)');
+  assert.ok(kumkum && kit && camphor);
+
+  // flower shops sell flowers only, pooja stores pooja items only; no price above the MRP (checked in the database)
+  const set = (t, p, price, stock) => call('PUT', `/api/shop/catalog/${p.id}`, { token: t, body: { price, stock_qty: stock, is_available: true } });
+  await fails(set(S.shopAT, kumkum, 30, 5), 400, /flower shop/);
+  await fails(set(PT, S.rose, 100, 5), 400, /pooja store/);
+  await fails(set(PT, kumkum, n(kumkum.mrp) + 1, 5), 400, /MRP/);
+  await ok(set(PT, kumkum, n(kumkum.mrp), 20));
+  await ok(set(PT, camphor, 60, 20));
+  await ok(set(PT, kit, 650, 4));
+  await ok(call('POST', '/api/shop/me/open', { token: PT, body: { is_open: true } }));
+  await ok(set(far.token, kumkum, 30, 10));
+  await ok(call('POST', '/api/shop/me/open', { token: far.token, body: { is_open: true } }));
+  // head office cannot set an MRP below what a store already charges
+  const sup = await ok(call('GET', '/api/super/catalog', { token: S.superT }));
+  const kRow = sup.products.find((p) => p.id === kumkum.id);
+  await fails(call('PUT', `/api/super/products/${kumkum.id}`, { token: S.superT, body: { ...kRow, suggested_price: 10, mrp: 15, category_ids: kRow.category_ids } }), 400, /above/);
+
+  // --- an item that is not in the list: the store asks, the city team approves or rejects -----------------------
+  const ask = (t, b) => call('POST', '/api/shop/item-requests', { token: t, body: { sell_unit: 'pack', unit_label: '1 pack', stock_qty: 7, ...b } });
+  await fails(ask(S.shopAT, { name: `QA Thing ${uniq}`, mrp: 50, price: 40 }), 403, /Only pooja stores/);
+  await fails(ask(PT, { name: `QA Agarbatti ${uniq}`, mrp: 50, price: 60 }), 400, /MRP/);
+  await fails(ask(PT, { name: 'kumkum', mrp: 50, price: 40 }), 409, /already in the list/);
+  const r1 = await ok(ask(PT, { name: `QA Agarbatti ${uniq}`, name_te: 'అగరబత్తి', mrp: 80, price: 70, category_id: pcat.categories[0].id }), 201);
+  const r2 = await ok(ask(PT, { name: `QA Mystery ${uniq}`, mrp: 500, price: 450 }), 201);
+  await fails(ask(PT, { name: `QA Agarbatti ${uniq}`, mrp: 80, price: 70 }), 409, /already asked/);
+  assert.equal(r1.status, 'requested');
+  const loc = near(-0.004, 0.003);
+  const before = await ok(call('GET', `/api/public/catalog?lat=${loc.lat}&lng=${loc.lng}`));
+  assert.ok(!before.products.some((p) => p.name === r1.name), 'nothing shows before approval');
+  const queue = await ok(call('GET', '/api/admin/item-requests?status=requested', { token: S.adminT }));
+  assert.ok(queue.requests.some((r) => r.id === r1.id && r.shop_name === 'QA Pooja 1'));
+  assert.ok(queue.categories.length >= 10 && queue.categories.every((c) => c.id));
+  await fails(call('POST', `/api/admin/item-requests/${r2.id}/reject`, { token: S.adminT, body: { reason: '' } }), 400);
+  await ok(call('POST', `/api/admin/item-requests/${r2.id}/reject`, { token: S.adminT, body: { reason: 'Not a pooja item' } }));
+  const ap = await ok(call('POST', `/api/admin/item-requests/${r1.id}/approve`, { token: S.adminT, body: { mrp: 75 } }));
+  assert.equal(ap.status, 'approved');
+  await fails(call('POST', `/api/admin/item-requests/${r1.id}/approve`, { token: S.adminT, body: {} }), 409);
+  const mine = await ok(call('GET', '/api/shop/item-requests', { token: PT }));
+  assert.equal(mine.find((r) => r.id === r2.id).reason, 'Not a pooja item');
+  const newItem = (await ok(call('GET', '/api/shop/catalog', { token: PT }))).products.find((p) => p.id === ap.product_id);
+  assert.ok(newItem.listed && n(newItem.price) === 70 && n(newItem.mrp) === 75, 'approved item is on the store menu at its price, capped by the MRP');
+  const after = await ok(call('GET', `/api/public/catalog?lat=${loc.lat}&lng=${loc.lng}`));
+  assert.equal(after.products.find((p) => p.id === ap.product_id).department, 'pooja');
+  assert.ok((await ok(call('GET', '/api/shop/catalog', { token: far.token }))).products.some((p) => p.id === ap.product_id), 'every pooja store can now sell it');
+
+  // --- combined order: rose from the flower shop + kumkum and a kit from the pooja store, one rider ---------------
+  for (const a of [S.ag1, S.ag2]) await ok(call('POST', '/api/agent/status', { token: a.token, body: { online: true, ...near(0.006, 0.002) } }));
+  const carts = [{ shop_id: S.shopA.shop.id, items: [{ product_id: S.rose.id, quantity: 1 }] },
+                 { shop_id: ps.shop.id, items: [{ product_id: kumkum.id, quantity: 2 }, { product_id: kit.id, quantity: 1 }] }];
+  const q = await ok(call('POST', '/api/customer/quote-cart', { token: S.cust1.token, body: { carts, address_id: S.addr1.id } }));
+  assert.equal(q.shop_count, 2);
+  const itemsTotal = money(q.shops.reduce((s, x) => s + n(x.items_total), 0));
+  assert.equal(n(q.items_total), itemsTotal);
+  const { fee } = await one('SELECT fn_delivery_fee(delivery_fee_slabs, delivery_fee, $2) AS fee FROM franchises WHERE id = $1', [S.city.id, itemsTotal]);
+  assert.equal(n(q.delivery_fee), n(fee), 'one delivery charge, on the whole basket');
+  // limits: same shop twice, more than 3 shops, shops too far apart
+  await fails(call('POST', '/api/customer/quote-cart', { token: S.cust1.token, body: { carts: [carts[0], carts[0]], address_id: S.addr1.id } }), 400, /only once/);
+  const four = [carts[0], carts[1], { shop_id: far.shop.id, items: [{ product_id: kumkum.id, quantity: 1 }] }, { shop_id: 999999, items: [{ product_id: 1, quantity: 1 }] }];
+  await fails(call('POST', '/api/customer/quote-cart', { token: S.cust1.token, body: { carts: four, address_id: S.addr1.id } }), 400, /at most 3 shops/);
+  await fails(call('POST', '/api/customer/quote-cart', { token: S.cust1.token, body: { carts: [carts[0], { shop_id: far.shop.id, items: [{ product_id: kumkum.id, quantity: 1 }] }], address_id: S.addr1.id } }), 400, /too far/);
+
+  const riderBefore = (await ok(call('GET', '/api/agent/reports', { token: S.ag1.token }))).summary.deliveries;
+  const lead = await ok(call('POST', '/api/customer/orders', { token: S.cust1.token, body: { carts, address_id: S.addr1.id, payment_method: 'cod' } }), 201);
+  assert.equal(lead.group.size, 2);
+  assert.equal(n(lead.group.total), n(q.total));
+  const parts = (await query('SELECT * FROM orders WHERE group_id = $1 ORDER BY id', [lead.group_id])).rows;
+  assert.equal(new Set(parts.map((p) => p.delivery_otp)).size, 1, 'one OTP for the whole delivery');
+  assert.equal(parts.filter((p) => n(p.delivery_fee) > 0).length <= 1, true);
+  assert.equal(money(parts.reduce((s, p) => s + n(p.delivery_fee), 0)), n(q.delivery_fee));
+  const payout = n((await one('SELECT agent_payout FROM franchises WHERE id = $1', [S.city.id])).agent_payout);
+  assert.deepEqual(parts.filter((p) => n(p.agent_earning) > 0).map((p) => p.id), payout > 0 ? [lead.id] : [], 'rider pay only on the lead part');
+  const other = parts.find((p) => p.id !== lead.id);
+  const shopTok = (p) => (p.shop_id === ps.shop.id ? PT : S.shopAT);
+  // the customer sees it once; each shop sees only its own part (and that the rider also collects elsewhere)
+  const list = await ok(call('GET', '/api/customer/orders', { token: S.cust1.token }));
+  assert.equal(list.filter((o) => o.group_id === lead.group_id).length, 1);
+  const shopView = await ok(call('GET', `/api/shop/orders/${other.id}`, { token: shopTok(other) }));
+  assert.equal(shopView.group.size, 2);
+  assert.equal(shopView.group.parts, undefined);
+  assert.equal(shopView.delivery_otp, undefined);
+
+  // riders are asked only after BOTH shops accept, and only for the lead part
+  await ok(call('POST', `/api/shop/orders/${other.id}/accept`, { token: shopTok(other) }));
+  assert.equal((await one(`SELECT count(*)::int AS n FROM dispatch_offers WHERE order_id = ANY($1)`, [parts.map((p) => p.id)])).n, 0);
+  await ok(call('POST', `/api/shop/orders/${lead.id}/accept`, { token: shopTok(lead) }));
+  const offers = (await query(`SELECT order_id FROM dispatch_offers WHERE order_id = ANY($1) AND status = 'offered'`, [parts.map((p) => p.id)])).rows;
+  assert.ok(offers.length > 0 && offers.every((x) => x.order_id === lead.id));
+  const feedOffer = (await ok(call('GET', '/api/agent/feed', { token: S.ag1.token }))).offers.find((x) => x.order_id === lead.id);
+  assert.equal(feedOffer.pickups.length, 2);
+  assert.equal(n(feedOffer.cash_to_collect), n(q.total));
+  await ok(call('POST', `/api/agent/offers/${lead.id}/accept`, { token: S.ag1.token }));
+  assert.deepEqual((await query('SELECT DISTINCT agent_id FROM orders WHERE group_id = $1', [lead.group_id])).rows.map((r) => r.agent_id), [S.ag1.agent.id]);
+  const feed = await ok(call('GET', '/api/agent/feed', { token: S.ag1.token }));
+  assert.equal(feed.current.id, lead.id);
+  assert.equal(feed.current.group.parts.length, 2);
+  // one pickup is not enough: the rider must collect from every shop before handing over
+  await ok(call('POST', `/api/agent/orders/${lead.id}/pickup`, { token: S.ag1.token }));
+  await fails(call('POST', `/api/agent/orders/${lead.id}/deliver`, { token: S.ag1.token, body: { otp: lead.delivery_otp, collected_via: 'cash' } }), 409, /every shop/);
+  await ok(call('POST', `/api/agent/orders/${other.id}/pickup`, { token: S.ag1.token }));
+  await fails(call('POST', `/api/agent/orders/${lead.id}/deliver`, { token: S.ag1.token, body: { otp: '0000' === lead.delivery_otp ? '1111' : '0000', collected_via: 'cash' } }), 400, /OTP/);
+  await ok(call('POST', `/api/agent/orders/${lead.id}/deliver`, { token: S.ag1.token, body: { otp: lead.delivery_otp, collected_via: 'cash' } }));
+  assert.deepEqual((await query('SELECT DISTINCT status FROM orders WHERE group_id = $1', [lead.group_id])).rows.map((r) => r.status), ['delivered']);
+  const riderAfter = (await ok(call('GET', '/api/agent/reports', { token: S.ag1.token }))).summary.deliveries;
+  assert.equal(n(riderAfter) - n(riderBefore), 1, 'a combined order is one delivery for the rider');
+
+  // --- a shop says no: the rest still goes, the delivery charge is worked out again on what is left -------------
+  const g2 = await ok(call('POST', '/api/customer/orders', { token: S.cust1.token, body: { carts, address_id: S.addr1.id, payment_method: 'cod' } }), 201);
+  const p2 = (await query('SELECT * FROM orders WHERE group_id = $1 ORDER BY id', [g2.group_id])).rows;
+  const poojaPart = p2.find((p) => p.shop_id === ps.shop.id); const flowerPart = p2.find((p) => p.shop_id === S.shopA.shop.id);
+  await ok(call('POST', `/api/shop/orders/${poojaPart.id}/reject`, { token: PT, body: { reason: 'Kit sold out' } }));
+  const fp = await one('SELECT o.*, g.lead_order_id FROM orders o JOIN order_groups g ON g.id = o.group_id WHERE o.id = $1', [flowerPart.id]);
+  assert.equal(fp.lead_order_id, flowerPart.id, 'the part still going now carries the delivery charge');
+  const { fee: fee2 } = await one('SELECT fn_delivery_fee(delivery_fee_slabs, delivery_fee, $2) AS fee FROM franchises WHERE id = $1', [S.city.id, fp.items_total]);
+  assert.equal(n(fp.delivery_fee), n(fee2));
+  assert.equal(n(fp.total), money(n(fp.items_total) + n(fee2)));
+  await ok(call('POST', `/api/shop/orders/${flowerPart.id}/accept`, { token: S.shopAT }));
+  assert.ok((await one(`SELECT count(*)::int AS n FROM dispatch_offers WHERE order_id = $1 AND status = 'offered'`, [flowerPart.id])).n > 0);
+  await ok(call('POST', `/api/admin/orders/${flowerPart.id}/cancel`, { token: S.adminT, body: { reason: 'QA clean-up' } }));
+
+  // --- the customer cancels a combined order: all parts, stock back; not once a shop has accepted ---------------
+  const stockOf = async () => (await one('SELECT stock_qty FROM shop_products WHERE shop_id = $1 AND product_id = $2', [ps.shop.id, kit.id])).stock_qty;
+  const kitStock = await stockOf();
+  const g3 = await ok(call('POST', '/api/customer/orders', { token: S.cust1.token, body: { carts, address_id: S.addr1.id, payment_method: 'upi_on_delivery' } }), 201);
+  assert.equal(await stockOf(), kitStock - 1);
+  await ok(call('POST', `/api/customer/orders/${g3.id}/cancel`, { token: S.cust1.token, body: { reason: 'Plans changed' } }));
+  assert.deepEqual((await query('SELECT DISTINCT status FROM orders WHERE group_id = $1', [g3.group_id])).rows.map((r) => r.status), ['cancelled']);
+  assert.equal(await stockOf(), kitStock);
+  const g4 = await ok(call('POST', '/api/customer/orders', { token: S.cust1.token, body: { carts, address_id: S.addr1.id, payment_method: 'cod' } }), 201);
+  const p4 = (await query('SELECT * FROM orders WHERE group_id = $1 AND id <> $2', [g4.group_id, g4.id])).rows[0];
+  await ok(call('POST', `/api/shop/orders/${p4.id}/accept`, { token: shopTok(p4) }));
+  await fails(call('POST', `/api/customer/orders/${g4.id}/cancel`, { token: S.cust1.token, body: { reason: 'Plans changed' } }), 409, /already accepted/);
+  // a shop that never answers: its part is dropped, the rest goes ahead
+  await query(`UPDATE orders SET placed_at = now() - interval '11 minutes' WHERE id = $1`, [g4.id]);
+  await query('SELECT fn_dispatch_tick()');
+  const after4 = (await query('SELECT id, status FROM orders WHERE group_id = $1 ORDER BY id', [g4.group_id])).rows;
+  assert.equal(after4.find((x) => x.id === g4.id).status, 'cancelled');
+  assert.equal(after4.find((x) => x.id === p4.id).status, 'accepted');
+  assert.equal((await one('SELECT lead_order_id FROM order_groups WHERE id = $1', [g4.group_id])).lead_order_id, p4.id);
+  await ok(call('POST', `/api/admin/orders/${p4.id}/cancel`, { token: S.adminT, body: { reason: 'QA clean-up' } }));
+});
+
+test('31. test accounts: the city manager removes a shop or rider with no orders; one with orders must be suspended instead', async () => {
+  // a "(Test)" shop and rider that never took an order
+  const sh = await ok(call('POST', '/api/auth/shop/register', { body: {
+    shop_name: 'QA Demo Flowers (Test)', owner_name: 'Demo Owner', phone: phone(90), password: PW,
+    address_line: '90 Main Road, QA Town', pincode: '500001', ...near(0.003, 0.001), opens_at: '00:00', closes_at: '23:59' } }), 201);
+  await ok(call('POST', `/api/admin/shops/${sh.shop.id}/review`, { token: S.adminT, body: { action: 'approve' } }));
+  const someFlower = (await ok(call('GET', '/api/shop/catalog', { token: sh.token }))).products[0];
+  await ok(call('PUT', `/api/shop/catalog/${someFlower.id}`, { token: sh.token, body: { price: 20, stock_qty: 5, is_available: true } }));
+  const rd = await ok(call('POST', '/api/auth/agent/register', { body: {
+    name: 'QA Demo Rider (Test)', phone: phone(91), password: PW, vehicle_type: 'bike', vehicle_number: 'TS00QA9100', driving_licence_no: 'TS-QA-91', aadhaar_last4: '1234', ...near(0, 0) } }), 201);
+
+  // staff cannot; a reason is needed; another city cannot
+  await fails(call('DELETE', `/api/admin/shops/${sh.shop.id}`, { token: S.staffT, body: { reason: 'Test account' } }), 403);
+  await fails(call('DELETE', `/api/admin/shops/${sh.shop.id}`, { token: S.adminT, body: { reason: '' } }), 400);
+  // accounts with orders stay (the books must keep them)
+  await fails(call('DELETE', `/api/admin/shops/${S.shopA.shop.id}`, { token: S.adminT, body: { reason: 'Test account' } }), 409, /Suspend it instead/);
+  await fails(call('DELETE', `/api/admin/agents/${S.ag1.agent.id}`, { token: S.adminT, body: { reason: 'Test account' } }), 409, /Suspend it instead/);
+
+  await ok(call('DELETE', `/api/admin/shops/${sh.shop.id}`, { token: S.adminT, body: { reason: 'Test account — real shops have joined' } }));
+  await ok(call('DELETE', `/api/admin/agents/${rd.agent.id}`, { token: S.adminT, body: { reason: 'Test account — real riders have joined' } }));
+  assert.equal((await one('SELECT count(*)::int AS n FROM shops WHERE id = $1', [sh.shop.id])).n, 0);
+  assert.equal((await one('SELECT count(*)::int AS n FROM shop_products WHERE shop_id = $1', [sh.shop.id])).n, 0, 'its menu goes with it');
+  assert.equal((await one('SELECT count(*)::int AS n FROM agents WHERE id = $1', [rd.agent.id])).n, 0);
+  await fails(call('GET', '/api/shop/me', { token: sh.token }), 401);       // its sign-in no longer works
+  const log = await one(`SELECT details FROM audit_log WHERE action = 'removed' AND entity = 'shop' AND entity_id = $1`, [sh.shop.id]);
+  assert.equal(log.details.name, 'QA Demo Flowers (Test)');
+  assert.match(log.details.reason, /real shops/);
 });

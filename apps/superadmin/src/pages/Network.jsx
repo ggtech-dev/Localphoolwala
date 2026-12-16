@@ -29,7 +29,7 @@ export function Shops({ franchises }) {
   const cols = [
     { key: 'shop_name', label: 'Shop', render: (s) => <><b>{s.shop_name}</b> <span className="tiny muted">{s.code}</span><div className="tiny muted">{s.owner_name} · {s.phone}</div></> },
     { key: 'franchise_name', label: 'City' },
-    { key: 'shop_type', label: 'Sells', render: (s) => (s.shop_type === 'fruits' ? '🍎 Fruits' : '🌸 Flowers') },
+    { key: 'shop_type', label: 'Sells', render: (s) => ({ fruits: '🍎 Fruits', pooja: '🪔 Pooja' }[s.shop_type] || '🌸 Flowers') },
     { key: 'status', label: 'Status', render: (s) => <AccountStatus status={s.status} /> },
     { key: 'orders', label: 'Orders', num: true }, { key: 'delivered', label: 'Delivered', num: true },
     { key: 'items_total', label: 'Item sales', num: true, render: (s) => money(s.items_total, { exact: true }) },

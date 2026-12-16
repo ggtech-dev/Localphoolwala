@@ -32,9 +32,9 @@ export default function Shop() {
               <button className="back" onClick={() => nav(-1)} aria-label="Back"><Icon name="back" /></button>
             </div>
             <div className="shop-banner">
-              <div className="shop-cover" style={{ width: 84, height: 84 }}>{s.photo_url ? <img src={s.photo_url} alt="" /> : s.shop_type === 'fruits' ? '🍎' : '💐'}</div>
+              <div className="shop-cover" style={{ width: 84, height: 84 }}>{s.photo_url ? <img src={s.photo_url} alt="" /> : s.shop_type === 'fruits' ? '🍎' : s.shop_type === 'pooja' ? '🪔' : '💐'}</div>
               <div className="grow stack" style={{ gap: '.25rem' }}>
-                <div className="row wrap"><h1 style={{ margin: 0, fontSize: '1.3rem' }}>{s.shop_name}</h1><Badge tone={s.shop_type === 'fruits' ? 'green' : 'brand'}>{s.shop_type === 'fruits' ? '🍎 Fruit shop' : '🌸 Flower shop'}</Badge><Stars value={s.rating} count={s.rating_count} /></div>
+                <div className="row wrap"><h1 style={{ margin: 0, fontSize: '1.3rem' }}>{s.shop_name}</h1><Badge tone={s.shop_type === 'fruits' ? 'green' : s.shop_type === 'pooja' ? 'gold' : 'brand'}>{s.shop_type === 'fruits' ? '🍎 Fruit shop' : s.shop_type === 'pooja' ? '🪔 Pooja store' : '🌸 Flower shop'}</Badge><Stars value={s.rating} count={s.rating_count} /></div>
                 <div className="muted small">{s.address_line}{s.landmark ? `, ${s.landmark}` : ''}</div>
                 <div className="meta">
                   {s.accepting ? <Badge tone="green" dot>Open now</Badge> : <Badge tone="red" dot>Closed</Badge>}
@@ -62,7 +62,8 @@ export default function Shop() {
                     <div className="stack" style={{ gap: '.2rem' }}>
                       <b>{m.name}</b>
                       {m.name_te && <span className="te muted small">{m.name_te}</span>}
-                      <div><span className="strong" style={{ fontFamily: 'var(--font-display)' }}>{money(m.price)}</span> <span className="muted small">{perUnit(m.unit_label, m.unit_grams)}</span></div>
+                      <div><span className="strong" style={{ fontFamily: 'var(--font-display)' }}>{money(m.price)}</span> <span className="muted small">{perUnit(m.unit_label, m.unit_grams)}</span>{m.mrp && Number(m.mrp) > Number(m.price) && <> <s className="mrp">MRP {money(m.mrp)}</s></>}</div>
+                      {m.description?.startsWith('Includes:') && <span className="tiny muted kit-line">{m.description}</span>}
                       {!m.in_stock ? <span className="small" style={{ color: 'var(--red-700)' }}>Sold out today</span> : m.stock_qty <= 5 ? <span className="small" style={{ color: 'var(--gold-700)' }}>Only {m.stock_qty} left</span> : null}
                       {qty > 0 && m.unit_grams && <span className="tiny muted">In cart: {qtyLabel(qty, m.unit_label, m.unit_grams)}</span>}
                     </div>

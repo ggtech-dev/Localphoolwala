@@ -76,7 +76,8 @@ publicRouter.get('/catalog', async (req, res) => {
               FROM shop_products sp JOIN near ON near.id = sp.shop_id AND near.accepting
              WHERE sp.is_available AND sp.stock_qty > 0
              GROUP BY sp.product_id)
-     SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price,
+     SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.mrp,
+            CASE WHEN pr.department = 'pooja' THEN pr.description END AS description,
             offers.min_price, COALESCE(offers.shop_count, 0) AS shop_count,
             (SELECT array_agg(pc.category_id) FROM product_categories pc WHERE pc.product_id = pr.id) AS category_ids
        FROM products pr LEFT JOIN offers ON offers.product_id = pr.id
@@ -110,10 +111,10 @@ publicRouter.get('/products/:id', async (req, res) => {
   res.json({ franchise: f, product, shops });
 });
 
-/** Shops near me (?type=flowers|fruits for one kind of shop) */
+/** Shops near me (?type=flowers|fruits|pooja for one kind of shop) */
 publicRouter.get('/shops', async (req, res) => {
   const p = parse(point, req.query);
-  const type = ['flowers', 'fruits'].includes(req.query.type) ? req.query.type : null;
+  const type = ['flowers', 'fruits', 'pooja'].includes(req.query.type) ? req.query.type : null;
   const f = await franchiseAt(p);
   if (!f) return res.json({ franchise: null, shops: [] });
   const { rows } = await query(
@@ -140,7 +141,8 @@ publicRouter.get('/shops/:id', async (req, res) => {
   if (!shop) throw notFound('Shop not found');
   shop.delivers_here = shop.distance_km == null ? null : Number(shop.distance_km) <= Number(shop.shop_radius_km);
   const { rows: menu } = await query(
-    `SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.max_qty, pr.image_url,
+    `SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.max_qty, pr.image_url, pr.mrp,
+            CASE WHEN pr.department = 'pooja' THEN pr.description END AS description,
             sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_url END AS shop_photo_url, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_at END AS shop_photo_at, (sp.is_available AND sp.stock_qty > 0) AS in_stock,
             (SELECT array_agg(pc.category_id) FROM product_categories pc WHERE pc.product_id = pr.id) AS category_ids
        FROM shop_products sp JOIN products pr ON pr.id = sp.product_id AND pr.is_active

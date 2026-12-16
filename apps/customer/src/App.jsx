@@ -8,11 +8,12 @@ import { Header, BottomNav, Footer, InstallBanner, ContactFab } from './site/com
 import { Modal, Button } from '@phoolwala/shared/ui.jsx';
 import { Icon } from '@phoolwala/shared/icons.jsx';
 import { money } from '@phoolwala/shared/format.js';
-import { useStore } from './store.jsx';
+import { useStore, MAX_SHOPS } from './store.jsx';
 import { LocationModal, LocationWelcome } from './components/Location.jsx';
 import Home from './pages/Home.jsx';
 import Category from './pages/Category.jsx';
 import Fruits from './pages/Fruits.jsx';
+import Pooja from './pages/Pooja.jsx';
 import Product from './pages/Product.jsx';
 import Shops from './pages/Shops.jsx';
 import Shop from './pages/Shop.jsx';
@@ -39,8 +40,8 @@ export default function App() {
 
   const showCartBar = store.count > 0 && !['/cart', '/login'].includes(pathname) && !pathname.startsWith('/orders/');
   const home = pathname === '/';
-  // pages drawn in the original LocalPhoolwala look (pooja price talk, fruits, daily-flower subscription)
-  const lpPage = pathname.startsWith('/pooja/') || pathname.startsWith('/price-requests/') || pathname === '/fruits'
+  // pages drawn in the original LocalPhoolwala look (pooja stores, pooja price talk, fruits, daily-flower subscription)
+  const lpPage = pathname === '/pooja' || pathname.startsWith('/pooja/') || pathname.startsWith('/price-requests/') || pathname === '/fruits'
     || pathname === '/subscribe' || pathname.startsWith('/subscriptions/');
   return (
     <div className="app">
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="/pooja/:slug" element={<PoojaRequestPage />} />
           <Route path="/price-requests/:id" element={<PriceRequestPage />} />
           <Route path="/fruits" element={<Fruits />} />
+          <Route path="/pooja" element={<Pooja />} />
           <Route path="/subscribe" element={<SubscribePage />} />
           <Route path="/subscriptions/:id" element={<SubscriptionPage />} />
         </Routes>
@@ -83,7 +85,9 @@ export default function App() {
           <Icon name="bag" />
           <span className="grow">
             <b>{store.count} item{store.count > 1 ? 's' : ''} · {money(store.subtotal)}</b>
-            <span className="small" style={{ display: 'block', opacity: 0.85 }}>from {store.cart.shop?.name}</span>
+            <span className="small" style={{ display: 'block', opacity: 0.85 }}>
+              from {store.firstShop?.name}{store.shops.length > 1 ? ` + ${store.shops.length - 1} more · one delivery` : ''}
+            </span>
           </span>
           <span className="strong">View cart</span> <Icon name="chevron" size={16} />
         </Link>
@@ -91,13 +95,13 @@ export default function App() {
 
       <LocationModal open={locOpen} onClose={() => setLocOpen(false)} />
 
-      <Modal open={!!store.conflict} title="Start a new cart?" onClose={() => store.resolveConflict(false)}
+      <Modal open={!!store.conflict} title="Your cart has 3 shops" onClose={() => store.resolveConflict(false)}
         footer={<>
           <Button variant="secondary" onClick={() => store.resolveConflict(false)}>Keep current cart</Button>
           <Button onClick={() => store.resolveConflict(true)}>Start new cart</Button>
         </>}>
-        <p>Your cart has items from <b>{store.cart.shop?.name}</b>. One order comes from one shop so it reaches you fresh and fast (flowers and fruits come from different shops).</p>
-        <p className="muted">Start a new cart with <b>{store.conflict?.shop?.shop_name}</b>? Your current cart will be cleared.</p>
+        <p>One rider can collect from up to {MAX_SHOPS} shops: <b>{store.shops.map((s) => s.name).join(', ')}</b>.</p>
+        <p className="muted">Start a new cart with <b>{store.conflict?.shop?.shop_name}</b>? Your current cart will be cleared. Or keep it and remove a shop on the cart page first.</p>
       </Modal>
     </div>
   );

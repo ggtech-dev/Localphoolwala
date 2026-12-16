@@ -23,13 +23,13 @@ export default function Orders() {
             {list.map((o) => (
               <Link key={o.id} to={`/orders/${o.id}`} className="card" style={{ color: 'inherit' }}>
                 <div className="row between">
-                  <div className="row"><span className="shop-cover" style={{ width: 46, height: 46, fontSize: '1.3rem', borderRadius: 12 }}>💐</span>
-                    <div><b>{o.shop_name}</b><div className="muted small">{o.source === 'price_request' ? <>🪔 Pooja order · for {fmtDay(o.scheduled_for)}, {o.scheduled_slot}</> : fmtDateTime(o.placed_at)}</div></div></div>
+                  <div className="row"><span className="shop-cover" style={{ width: 46, height: 46, fontSize: '1.3rem', borderRadius: 12 }}>{o.group_id ? '🛵' : '💐'}</span>
+                    <div><b>{o.shop_name}</b><div className="muted small">{o.source === 'price_request' ? <>🪔 Pooja order · for {fmtDay(o.scheduled_for)}, {o.scheduled_slot}</> : o.group_id ? <>{o.group_size} shops, one delivery · {fmtDateTime(o.placed_at)}</> : fmtDateTime(o.placed_at)}</div></div></div>
                   <OrderStatus status={o.status} />
                 </div>
                 <hr className="divider" />
                 <div className="row between small">
-                  <span className="muted ellipsis grow">{o.item_names}</span>
+                  <span className="muted ellipsis grow">{o.group_id ? `${o.item_count} items` : o.item_names}</span>
                   <span className="strong">{money(o.total)}</span>
                   <Icon name="chevron" size={16} />
                 </div>

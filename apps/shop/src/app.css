@@ -16,6 +16,7 @@
 .menu-row { display: grid; grid-template-columns: 56px 1fr auto; gap: .8rem; align-items: center; padding: .8rem 1rem; border-bottom: 1px solid var(--line-2); background: #fff; }
 .menu-row:last-child { border-bottom: 0; }
 .menu-row.off { background: #fbf8f3; } .menu-row.off .thumb { filter: grayscale(.7); opacity: .7; }
+.menu-row.req-row { grid-template-columns: 56px 1fr; align-items: start; }
 
 .status-page .big { font-size: 3.2rem; text-align: center; }
 .doc-row { display: flex; align-items: center; gap: .8rem; padding: .75rem 0; border-bottom: 1px dashed var(--line); }

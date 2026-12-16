@@ -13,6 +13,7 @@
     "apps/superadmin"
   ],
   "scripts": {
+    "db:clear-test": "npm --workspace backend run clear-test --",
     "db:migrate": "npm --workspace backend run migrate",
     "db:catalog": "npm --workspace backend run seed:catalog",
     "db:demo": "npm --workspace backend run seed:demo --",
@@ -27,6 +28,7 @@
     "build": "npm --workspace apps/customer run build && npm --workspace apps/shop run build && npm --workspace apps/agent run build && npm --workspace apps/admin run build && npm --workspace apps/superadmin run build",
     "test:api": "npm --workspace backend run test:e2e",
     "test:ui": "node tests/ui/run-ui-tests.mjs",
+    "test:journeys": "node tests/ui/run-journeys.mjs",
     "test:smoke": "node tests/smoke/run-smoke.mjs",
     "test:devices": "node tests/devices/run-devices.mjs",
     "icons:apps": "node scripts/make-app-icons.mjs",

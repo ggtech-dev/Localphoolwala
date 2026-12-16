@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
+    "clear-test": "node scripts/clear-test-activity.js",
     "migrate": "node scripts/migrate.js",
     "seed:catalog": "node scripts/seed-catalog.js",
     "seed:demo": "node scripts/seed-demo.js",
@@ -26,6 +27,7 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
     "pg": "^8.16.3",
+    "web-push": "^4.0.0",
     "zod": "^4.1.12"
   },
   "engines": {

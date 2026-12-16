@@ -25,4 +25,11 @@ export const config = {
   schema,
   jwtSecret: required('JWT_SECRET'),
   dispatchTickSeconds: Number(process.env.DISPATCH_TICK_SECONDS || 10),
+  // Phone alerts (Web Push). Make keys once with: npx web-push generate-vapid-keys
+  vapid: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+    subject: process.env.VAPID_SUBJECT || 'mailto:support@localphoolwala.com',
+  },
+  pushTickSeconds: Number(process.env.PUSH_TICK_SECONDS || 2),
 };

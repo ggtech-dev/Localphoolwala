@@ -68,6 +68,7 @@ export default function Product() {
                   <div className="row wrap" style={{ gap: '.35rem' }}>{(p.categories || []).slice(0, 3).map((c) => <Link key={c.id} to={`/category/${c.slug}`}><Badge tone="brand">{c.name.replace(/\s*\(.*\)$/, '')}</Badge></Link>)}</div>
                   <h1 className="mt-s">{p.name}</h1>
                   {p.department === 'fruits' && <div className="small muted">🍎 Fruits · sold by fruit shops near you</div>}
+                  {p.department === 'pooja' && <div className="small muted">🪔 Pooja item · sold by pooja stores near you{p.mrp ? ` · MRP ${money(p.mrp)}` : ''}</div>}
                   {p.name_te && <div className="te muted" style={{ fontSize: '1.05rem' }}>{p.name_te}</div>}
                   <p className="muted mt-s">{p.description}</p>
                   <p className="small strong">Sold {p.unit_grams ? `by weight, in steps of ${gramsText(p.unit_grams)}` : `per ${p.unit_label}`}</p>
@@ -82,7 +83,7 @@ export default function Product() {
                     {franchise && <p className="muted small" style={{ margin: 0 }}>Delivery {feeRange(franchise.delivery_fee_slabs, franchise.delivery_fee)} per order{franchise.delivery_fee_slabs?.length ? ' (by order size)' : ''} · prices set by each shop</p>}
                   </div>
                   {!franchise && <Empty icon="📍" title="We are not in this area yet">Change the delivery location at the top of the screen.</Empty>}
-                  {franchise && !shops.length && <Empty icon={p.department === 'fruits' ? '🍎' : '🥀'} title="No shop near you sells this yet">Try a similar {p.department === 'fruits' ? 'fruit' : 'flower'}, or check again later.</Empty>}
+                  {franchise && !shops.length && <Empty icon={p.department === 'fruits' ? '🍎' : p.department === 'pooja' ? '🪔' : '🥀'} title="No shop near you sells this yet">Try a similar {p.department === 'fruits' ? 'fruit' : p.department === 'pooja' ? 'item' : 'flower'}, or check again later.</Empty>}
                   {live.map((s) => {
                     const qty = store.qtyOf(s.id, p.id);
                     const max = Math.min(p.max_qty, s.stock_qty);
@@ -99,7 +100,7 @@ export default function Product() {
                             <span><Icon name="clock" />{s.eta_minutes} min</span>
                             {s.stock_qty <= 5 && <span style={{ color: 'var(--red-700)' }}>Only {s.stock_qty} left</span>}
                           </div>
-                          <div><span className="price">{money(s.price)}</span> <span className="muted small">{perUnit(p.unit_label, p.unit_grams)}</span></div>
+                          <div><span className="price">{money(s.price)}</span> <span className="muted small">{perUnit(p.unit_label, p.unit_grams)}</span>{p.mrp && Number(p.mrp) > Number(s.price) && <> <s className="mrp">MRP {money(p.mrp)}</s></>}</div>
                         </Link>
                         <div className="stack" style={{ justifyItems: 'end', gap: '.3rem' }}>
                           {qty > 0 ? <QtyStepper value={qty} max={max} onChange={(v) => store.setQty(s, lineFor(s), v)} />

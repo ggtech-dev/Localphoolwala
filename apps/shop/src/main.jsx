@@ -8,8 +8,12 @@ import { SessionProvider } from '@phoolwala/shared/shell.jsx';
 import { api } from './api.js';
 import App from './App.jsx';
 import { registerServiceWorker } from '@phoolwala/shared/pwa.jsx';
+import { registerStrings } from '@phoolwala/shared/i18n.jsx';
+import { stopAlertsOnThisDevice } from '@phoolwala/shared/alerts.jsx';
+import { te as sharedTe } from '@phoolwala/shared/te.js';
 
 registerServiceWorker();
+registerStrings({ te: sharedTe });
 
 const loadMe = () => api.get('/shop/me');
 
@@ -17,7 +21,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <ToastProvider>
-        <SessionProvider api={api} loadMe={loadMe}>
+        <SessionProvider api={api} loadMe={loadMe} onSignOut={stopAlertsOnThisDevice}>
           <App />
         </SessionProvider>
       </ToastProvider>
