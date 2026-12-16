@@ -201,6 +201,42 @@ export function SubscribeAd({ compact = false, smart = false }) {
   );
 }
 
+/** Home page top: the monthly plan as a big action card (the customer's own plan when they have one) */
+export function SubscribeActionCard() {
+  const { location, lang } = useStore();
+  const { user } = useSession();
+  const tx = useSubTx();
+  const mine = useData(() => (user ? api.get('/customer/subscriptions') : Promise.resolve([])), [user?.id]);
+  const plan = pickPlan(mine.data || []);
+  const packs = useData(() => api.get(`/public/subscription-packs?${locQuery(location)}`), [location?.lat, location?.lng]);
+  const from = packs.data?.from_month;
+  const imgs = (packs.data?.packs || []).flatMap((p) => p.items).filter((i) => i.image_url)
+    .filter((i, k, a) => a.findIndex((x) => x.product_id === i.product_id) === k).slice(0, 3).map((i) => i.image_url);
+  return (
+    <Link to={plan ? `/subscriptions/${plan.id}` : '/subscribe'} className="act-card act-sub">
+      <span className="act-tag">{plan ? tx('ad_kicker').split('·').pop().trim() : tx('ad_kicker')}</span>
+      <ActPhotos imgs={imgs} />
+      <strong className="act-title">{tx('ad_title')}</strong>
+      <span className="act-sub-line">{from ? tx('ad_from', inr(from)) : tx('ad_sub')}</span>
+      <span className="act-btns"><span className="act-btn">{plan ? (lang === 'te' ? 'నా ప్లాన్ చూడండి' : 'See my plan') : tx('ad_cta').replace(' →', '')}</span></span>
+    </Link>
+  );
+}
+
+/** Round photos on the right of a home action card (a small festive display) */
+export function ActPhotos({ imgs }) {
+  if (!imgs?.length) return null;
+  return <span className="act-photos" aria-hidden="true">{imgs.slice(0, 3).map((src, i) => <img key={src} className={`ap ap-${i}`} src={src} alt="" />)}</span>;
+}
+
+/** Middle of the home page: the customer's own plan card, or nothing (the advert is already at the top) */
+export function MyPlanOnly() {
+  const { user } = useSession();
+  const mine = useData(() => (user ? api.get('/customer/subscriptions') : Promise.resolve([])), [user?.id]);
+  const plan = pickPlan(mine.data || []);
+  return plan ? <MyPlanCard s={plan} /> : null;
+}
+
 /** The plan to show on the home page: active first (ending soon → renew), then one waiting on the customer or the team */
 function pickPlan(list) {
   const active = list.find((x) => x.status === 'active');

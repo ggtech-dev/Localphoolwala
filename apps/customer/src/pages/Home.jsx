@@ -11,7 +11,7 @@ import { useStore, locQuery } from '../store.jsx';
 import { Icon } from '../site/icons.jsx';
 import { Spinner, Steps, ProductCard, CatIcon, Scroller, inr, perText, feeSlabs, PARTNER } from '../site/components.jsx';
 import { activeBanners } from '../site/banners.js';
-import { SubscribeAd } from './Subscribe.jsx';
+import { SubscribeActionCard, MyPlanOnly, ActPhotos } from './Subscribe.jsx';
 
 const isPhotoUrl = (u) => Boolean(u) && !u.endsWith('.svg');
 
@@ -53,40 +53,71 @@ export default function Home() {
   }, [inCat]);
   const rowsOf = (slugs) => slugs.filter((slug) => (homeRows[slug] || []).length >= 2)
     .map((slug) => <CategoryRow key={slug} cat={c.categories.find((x) => x.slug === slug)} products={homeRows[slug]} />);
-  const heroImages = (c?.products || []).filter((p) => isPhoto(p) && sells(p)).slice(0, 8);
+  // "Most popular" photo cards: a real photo of the best-selling item in each, nearby shops first
+  const popular = useMemo(() => {
+    const cats = all?.categories || []; const prods = all?.products || [];
+    const photo = (filter) => prods.filter((p) => isPhotoUrl(p.image_url) && filter(p)).sort((a, b) => Number(b.shop_count) - Number(a.shop_count))[0]?.image_url;
+    const inCatSlug = (slug) => { const k = cats.find((x) => x.slug === slug); return k ? (p) => p.category_ids?.includes(k.id) : () => false; };
+    const catImg = (slug) => cats.find((x) => x.slug === slug)?.image_url;
+    const catName = (slug, fb) => { const k = cats.find((x) => x.slug === slug); return k ? nameOf(k) : fb; };
+    return [
+      { k: 'loose', to: '/category/loose-flowers', title: t('pop_loose_title'), sub: t('pop_loose'), img: photo(inCatSlug('loose-flowers')) },
+      { k: 'garlands', to: '/category/garlands', title: t('pop_garlands_title'), sub: t('pop_garlands'), img: photo((p) => inCatSlug('garlands')(p) && p.slug !== 'jasmine-malle-string') || photo(inCatSlug('garlands')) },
+      { k: 'pooja', to: '/pooja', title: t('pooja_tab'), sub: t('pop_pooja'), img: photo((p) => p.department === 'pooja') || catImg('pooja-daily') },
+      { k: 'kits', to: '/pooja?tab=kits', title: t('pop_kits_title'), sub: t('pop_kits'), img: catImg('pooja-kits') },
+      { k: 'fruits', to: '/fruits', title: t('fruits'), sub: t('pop_fruits'), img: photo((p) => p.department === 'fruits') },
+      { k: 'bouquets', to: '/category/bouquets', title: catName('bouquets', 'Bouquets'), sub: t('pop_bouquets'), img: photo(inCatSlug('bouquets')) },
+    ];
+  }, [all, nameOf, t]);
 
   return (
     <div className="page page-home">
-      <section className="hero">
-        <div className="container hero-inner">
-          <div className="hero-copy">
-            <span className="hero-kicker"><Icon name="sparkle" size={16} /> {t('hero_kicker')}</span>
-            <h1>{t('hero_title')}</h1>
-            <p className="hero-sub">{t('hero_sub')}</p>
-            <div className="hero-ctas">
-              <a href="#purposes" className="btn btn-light btn-lg">{t('hero_cta')} <Icon name="arrow" size={18} /></a>
-              <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>
-              <Link to="/pooja" className="btn btn-glass btn-lg"><Icon name="temple" size={19} /> {t('pooja_tab')}</Link>
-            </div>
-            <ul className="hero-points">
-              <li><Icon name="shield" size={16} /> {t('hero_pt_verified')}</li>
-              <li><Icon name="leaf" size={16} /> {t('hero_pt_fresh')}</li>
-              <li><Icon name="wallet" size={16} /> {t('hero_pt_cash_upi')}</li>
-            </ul>
-          </div>
-          {heroImages.length >= 4 ? <HeroShowcase items={heroImages} /> : <HeroBloom />}
-        </div>
-      </section>
-
       <div className="container">
+        {/* Content first (no tall banner): greeting, two action cards, popular photo cards, one trust line */}
+        <section className="home-top">
+          <h1 className="home-hello">{greeting(lang)} <span aria-hidden="true">🙏</span></h1>
+          <p className="home-ask">{t('home_ask')}</p>
+          <div className="act-grid">
+            <SubscribeActionCard />
+            <div className="act-card act-combo">
+              <span className="act-tag">{t('combo_tag')}</span>
+              <ActPhotos imgs={[popular[1]?.img, popular[4]?.img, popular[2]?.img].filter(Boolean)} />
+              <strong className="act-title">{t('combo_title')}</strong>
+              <span className="act-sub-line">{t('combo_sub')}</span>
+              <span className="act-btns">
+                <a href="#popular" className="act-btn">{t('combo_cta')}</a>
+                <Link to="/shops" className="act-btn act-btn-ghost">{t('combo_shops')}</Link>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section className="section popular" id="popular">
+          <h2 className="home-h2">{t('popular_title')}</h2>
+          <div className="pop-grid">
+            {popular.map((x) => (
+              <Link key={x.k} to={x.to} className="pop-card">
+                <span className="pop-photo">{x.img ? <img src={x.img} alt="" loading="lazy" /> : <Icon name="flower" size={34} />}</span>
+                <span className="pop-text"><b>{x.title}</b><small>{x.sub}</small></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <div className="trust-line" aria-label="Why order with us">
+          <span><Icon name="shield" size={17} /> {t('hero_pt_verified')}</span>
+          <span><Icon name="leaf" size={17} /> {t('hero_pt_fresh')}</span>
+          <span><Icon name="wallet" size={17} /> {t('hero_pt_cash_upi')}</span>
+        </div>
+
         {c && !c.franchise && (
           <div className="alert alert-warn" style={{ marginTop: 16 }}>
             <span>📍 <b>We are not in this area yet.</b> LocalPhoolwala is coming to more cities soon. You can still look around the flowers.</span>
           </div>
         )}
 
-        <section className="section section-first" id="purposes">
-          <h2 className="section-title">{t('all_categories')}</h2>
+        <section className="section home-cats" id="purposes">
+          <h2 className="home-h2">{t('all_categories')}</h2>
           {!c ? <Spinner /> : (
             <div className="cat-grid">
               {c.categories.filter((x) => x.product_ids?.length).map((cat) => (
@@ -111,7 +142,7 @@ export default function Home() {
         {c && rowsOf(HOME_ROWS.slice(1, 2))}
 
         {/* Monthly daily-pooja-flower plan: the advert, or the customer's own plan when they have one */}
-        <SubscribeAd smart />
+        <MyPlanOnly />
 
         {c && rowsOf(HOME_ROWS.slice(2, 4))}
 
@@ -157,13 +188,6 @@ export default function Home() {
           </span>
           <span className="banner-cta"><Icon name="arrow" size={20} /></span>
         </Link>
-
-        <section className="trust" aria-label="Why order with us">
-          <div className="t-fresh"><span className="trust-icon"><Icon name="leaf" /></span><strong>{t('trust_fresh')}</strong><small>{t('trust_fresh_sub')}</small></div>
-          <div className="t-time"><span className="trust-icon"><Icon name="clock" /></span><strong>{t('trust_time')}</strong><small>{t('trust_time_sub')}</small></div>
-          <div className="t-swap"><span className="trust-icon"><Icon name="shield" /></span><strong>{t('trust_swap')}</strong><small>{t('trust_swap_sub')}</small></div>
-          <div className="t-pay"><span className="trust-icon"><Icon name="wallet" /></span><strong>{t('trust_pay_upi')}</strong><small>{t('trust_pay_sub')}</small></div>
-        </section>
 
         <Grow />
       </div>
@@ -358,4 +382,11 @@ function HeroBloom() {
       </svg>
     </div>
   );
+}
+
+/** "Good morning" by the time of day, in the customer's language */
+function greeting(lang) {
+  const h = new Date().getHours();
+  const i = h < 12 ? 0 : h < 17 ? 1 : 2;
+  return (lang === 'te' ? ['శుభోదయం', 'నమస్కారం', 'శుభ సాయంత్రం'] : ['Good morning', 'Good afternoon', 'Good evening'])[i];
 }
