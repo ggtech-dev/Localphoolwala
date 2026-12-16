@@ -150,15 +150,6 @@ export default function Home() {
 
         {c && rowsOf(HOME_ROWS.slice(4))}
 
-        <Link to="/category/functions" className="banner banner-event">
-          <span className="banner-media" aria-hidden="true"><span className="banner-icon"><Icon name="calendar" size={28} /></span></span>
-          <span className="banner-text">
-            <strong>{t('event_planner')}</strong>
-            <span>{t('event_planner_sub')}</span>
-          </span>
-          <span className="banner-cta"><Icon name="arrow" size={20} /></span>
-        </Link>
-
         <Grow />
       </div>
     </div>
