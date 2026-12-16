@@ -82,6 +82,28 @@ This creates two cities (Siddipet: delivery charge by order size ₹29 / ₹39 /
 
 ---
 
+## One app per server
+
+Every app has its own folder. A server clones the repository once and builds only the app it serves; the `shared/` folder (buttons, maps, Telugu texts) is used by all five apps, so keep the whole repository on each server.
+
+| App | Folder | Who uses it | Build on its server | Serve |
+|---|---|---|---|---|
+| API (backend) | `backend/` | all apps | `npm ci && npm run db:migrate` | `npm --workspace backend start` (port 6060), keep `backend/uploads/` |
+| Customer (user) site | `apps/customer/` | customers | `npm ci && npm run build -w apps/customer` | static files in `apps/customer/dist/` |
+| Shop app | `apps/shop/` | shop owners | `npm ci && npm run build -w apps/shop` | `apps/shop/dist/` |
+| Delivery partner (agent) app | `apps/agent/` | riders | `npm ci && npm run build -w apps/agent` | `apps/agent/dist/` |
+| City admin | `apps/admin/` | city managers and staff | `npm ci && npm run build -w apps/admin` | `apps/admin/dist/` |
+| Head office (super admin) | `apps/superadmin/` | head office | `npm ci && npm run build -w apps/superadmin` | `apps/superadmin/dist/` |
+
+```bash
+git clone https://github.com/ggtech-dev/Localphoolwala.git
+cd Localphoolwala
+npm ci
+npm run build -w apps/shop        # only the app this server serves
+```
+
+Each app's web server sends `/api` and `/uploads` to the API and every other unknown path to `index.html`. Full steps, https and phone-alert keys: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The old single-shop website is kept on the `old-website` branch.
+
 ## Tests
 
 | Command | What it checks | Needs |
