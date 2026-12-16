@@ -199,6 +199,9 @@ export function BargainGuide({ open = false }) {
 // ---------------------------------------------------------------------------
 // Cards: on the God's Seasonal Flowers page (pooja lists) and the functions / weddings pages (own list)
 // ---------------------------------------------------------------------------
+// God photos shown in place of the emoji on a pooja card (same picture as the home banner)
+const LIST_PHOTO = { 'ayyappa-padi-pooja': '/media/deity/lord-ayyappa.webp' };
+
 export function PoojaCards({ categorySlug, withCustom = false, heading }) {
   const { nameOf, lang } = useStore();
   const tx = useTx();
@@ -213,7 +216,9 @@ export function PoojaCards({ categorySlug, withCustom = false, heading }) {
         <div className="pooja-grid">
           {shown.map((l) => (
             <Link key={l.id} to={`/pooja/${l.slug}`} className="pooja-card">
-              <span className="pooja-icon" aria-hidden="true">{l.icon}</span>
+              <span className={`pooja-icon${LIST_PHOTO[l.slug] ? ' has-photo' : ''}`} aria-hidden="true">
+                {LIST_PHOTO[l.slug] ? <img src={LIST_PHOTO[l.slug]} alt="" loading="lazy" /> : l.icon}
+              </span>
               <span className="pooja-text">
                 <strong>{nameOf(l)}</strong>
                 {lang !== 'te' && l.name_te && <span className="pooja-te" lang="te">{l.name_te}</span>}
