@@ -424,3 +424,33 @@
   :is(.lp, #lp-scope#lp-scope) .strip-run .strip-item.strong ~ .strip-item.strong { display: none; }
   :is(.lp, #lp-scope#lp-scope) .strip-item.strong { padding: 0 12px; white-space: normal; text-align: center; }
 }
+
+/* Garland under the header: shown at the top of the page, fades out on scroll so it never covers content */
+:is(.lp, #lp-scope#lp-scope) .site-header .toran { transition: opacity .25s ease, transform .25s ease; }
+:is(.lp, #lp-scope#lp-scope) .site-header.is-scrolled .toran { opacity: 0; transform: translateY(-8px); }
+
+/* Phones: one small WhatsApp button only (calling stays in the footer and Account), so cards and prices stay clear */
+@media (max-width: 767px) {
+  :is(.lp, #lp-scope#lp-scope) .fab-call { display: none; }
+  :is(.lp, #lp-scope#lp-scope) .fab-wa { width: 48px; height: 48px; }
+  :is(.lp, #lp-scope#lp-scope) .fab-wa svg { width: 26px; height: 26px; }
+  :is(.lp, #lp-scope#lp-scope) .fab-ring { animation: none; opacity: 0; }
+}
+
+/* A category shown with a real photo: round crop with a soft ring, so it matches the drawn category pictures */
+:is(.lp, #lp-scope#lp-scope) .cat-img.cat-img-photo { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--brand-200); }
+
+/* Fruits + Pooja Samagri banners side by side on wide screens, stacked on phones */
+:is(.lp, #lp-scope#lp-scope) .banner-pair { display: grid; gap: 12px; margin: 22px 0; }
+:is(.lp, #lp-scope#lp-scope) .banner-pair > .banner { margin: 0; }
+@media (min-width: 900px) { :is(.lp, #lp-scope#lp-scope) .banner-pair { grid-template-columns: 1fr 1fr; } }
+:is(.lp, #lp-scope#lp-scope) .banner-pooja { background: linear-gradient(100deg, #fff1d6, #fff 75%); border-color: #fcd9a0; }
+:is(.lp, #lp-scope#lp-scope) .banner-pooja .banner-cta { background: var(--brand-700); }
+:is(.lp, #lp-scope#lp-scope) .banner-pooja .banner-icon { background: var(--brand-100); color: var(--brand-800); }
+/* Three hero buttons: flowers on its own line on phones, fruits + pooja side by side under it */
+@media (max-width: 640px) {
+  :is(.lp, #lp-scope#lp-scope) .hero-ctas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  :is(.lp, #lp-scope#lp-scope) .hero-ctas > :first-child { grid-column: 1 / -1; }
+  :is(.lp, #lp-scope#lp-scope) .hero-ctas .btn { justify-content: center; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+}
+:is(.lp, #lp-scope#lp-scope) .banner-pooja .banner-text strong { font-size: 1.1rem; font-weight: 800; color: var(--brand-800); }

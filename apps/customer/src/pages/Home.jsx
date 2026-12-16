@@ -16,7 +16,8 @@ import { SubscribeAd } from './Subscribe.jsx';
 const isPhotoUrl = (u) => Boolean(u) && !u.endsWith('.svg');
 
 // Main categories shown as product rows on the home page, in this order (same as the original shop)
-const HOME_ROWS = ['loose-flowers', 'garlands', 'pooja-leaves', 'daily-pooja', 'bouquets', 'god-seasonal-flowers'];
+// Each flower appears in ONE row only (the first row it belongs to), so the page never repeats itself.
+const HOME_ROWS = ['loose-flowers', 'garlands', 'pooja-leaves', 'daily-pooja', 'bouquets'];
 
 export default function Home() {
   const { t, nameOf, lang, location, setDept } = useStore();
@@ -29,7 +30,9 @@ export default function Home() {
     categories: all.categories.filter((x) => (x.department || 'flowers') === 'flowers'),
     products: all.products.filter((p) => (p.department || 'flowers') === 'flowers'),
   } : null), [all]);
-  const fruitImages = (all?.products || []).filter((p) => p.department === 'fruits' && isPhotoUrl(p.image_url)).sort((a, b) => Number(b.shop_count) - Number(a.shop_count)).slice(0, 3);
+  const topPhotos = (dept) => (all?.products || []).filter((p) => p.department === dept && isPhotoUrl(p.image_url)).sort((a, b) => Number(b.shop_count) - Number(a.shop_count)).slice(0, 3);
+  const fruitImages = topPhotos('fruits');
+  const poojaImages = topPhotos('pooja');
   const isPhoto = (p) => isPhotoUrl(p.image_url);
   const sells = (p) => Number(p.shop_count) > 0;
   // Products sold nearby first (the API already orders them), cheapest shop price on each
@@ -38,7 +41,18 @@ export default function Home() {
     for (const cat of c?.categories || []) m.set(cat.slug, (c.products || []).filter((p) => p.category_ids?.includes(cat.id)));
     return m;
   }, [c]);
-  const rowsOf = (slugs) => slugs.map((slug) => <CategoryRow key={slug} cat={c.categories.find((x) => x.slug === slug)} products={(inCat.get(slug) || []).slice(0, 12)} />);
+  // Rows in order; a flower already shown in an earlier row is left out of the later ones
+  const homeRows = useMemo(() => {
+    const seen = new Set(); const out = {};
+    for (const slug of HOME_ROWS) {
+      const list = (inCat.get(slug) || []).filter((p) => !seen.has(p.id)).slice(0, 12);
+      list.forEach((p) => seen.add(p.id));
+      out[slug] = list;
+    }
+    return out;
+  }, [inCat]);
+  const rowsOf = (slugs) => slugs.filter((slug) => (homeRows[slug] || []).length >= 2)
+    .map((slug) => <CategoryRow key={slug} cat={c.categories.find((x) => x.slug === slug)} products={homeRows[slug]} />);
   const heroImages = (c?.products || []).filter((p) => isPhoto(p) && sells(p)).slice(0, 8);
 
   return (
@@ -52,6 +66,7 @@ export default function Home() {
             <div className="hero-ctas">
               <a href="#purposes" className="btn btn-light btn-lg">{t('hero_cta')} <Icon name="arrow" size={18} /></a>
               <Link to="/fruits" className="btn btn-glass btn-lg"><Icon name="fruit" size={18} /> {t('hero_cta_fruits')}</Link>
+              <Link to="/pooja" className="btn btn-glass btn-lg"><Icon name="temple" size={19} /> {t('pooja_tab')}</Link>
             </div>
             <ul className="hero-points">
               <li><Icon name="shield" size={16} /> {t('hero_pt_verified')}</li>
@@ -100,6 +115,7 @@ export default function Home() {
 
         {c && rowsOf(HOME_ROWS.slice(2, 4))}
 
+        <div className="banner-pair">
         <Link to="/fruits" className="banner banner-fruits">
           <span className="banner-media" aria-hidden="true">
             {fruitImages.length
@@ -112,6 +128,19 @@ export default function Home() {
           </span>
           <span className="banner-cta"><Icon name="arrow" size={20} /></span>
         </Link>
+        <Link to="/pooja" className="banner banner-pooja">
+          <span className="banner-media" aria-hidden="true">
+            {poojaImages.length
+              ? poojaImages.map((p) => <img key={p.id} src={p.image_url} alt="" />)
+              : <span className="banner-icon"><Icon name="temple" size={28} /></span>}
+          </span>
+          <span className="banner-text">
+            <strong>{t('pooja_banner')}</strong>
+            <span>{t('pooja_banner_sub')}</span>
+          </span>
+          <span className="banner-cta"><Icon name="arrow" size={20} /></span>
+        </Link>
+        </div>
 
         {c && rowsOf(HOME_ROWS.slice(4))}
 

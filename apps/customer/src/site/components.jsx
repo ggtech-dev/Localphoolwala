@@ -114,9 +114,14 @@ export function Scroller({ children }) {
 }
 
 /** Category picture with the emoji as fallback */
+// Category pictures that ship with the site (a category without its own drawing), and categories whose picture
+// is a real photo (shown as a round crop so it sits well next to the drawn ones)
+const CAT_ART = { 'karthika-shiva-pooja': '/media/categories/karthika-shiva-pooja.svg' };
+const CAT_PHOTO = new Set(['god-seasonal-flowers']);
 export function CatIcon({ c, size = 40 }) {
   const [failed, setFailed] = useState(false);
-  if (c.image_url && !failed) return <img className="cat-img" src={c.image_url} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  const src = CAT_ART[c.slug] || c.image_url;
+  if (src && !failed) return <img className={`cat-img ${CAT_PHOTO.has(c.slug) ? 'cat-img-photo' : ''}`} src={src} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
   return c.icon || null;
 }
 
@@ -159,6 +164,13 @@ export function Header({ onLocation }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { onFlowers, onFruits, onPooja } = useDeptTab();
+  // The hanging garland is only for the top of the page: it fades away once you scroll, so it never sits over content
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 24);
+    on(); window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const submit = (e) => {
     e.preventDefault();
     if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
@@ -166,7 +178,7 @@ export function Header({ onLocation }) {
   return (
     <>
     <AnnounceStrip t={t} />
-    <header className="site-header">
+    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container header-row">
         <Link to="/" className="brand" aria-label="Home">
           <span className="brand-mark"><Logo size={36} /></span>

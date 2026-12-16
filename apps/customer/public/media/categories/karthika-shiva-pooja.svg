@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <defs>
+    <radialGradient id="stone" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#8a8f99"/><stop offset=".55" stop-color="#4b505a"/><stop offset="1" stop-color="#262a31"/></radialGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a7f88"/><stop offset="1" stop-color="#3a3e46"/></linearGradient>
+    <radialGradient id="leaf" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#86efac"/><stop offset=".6" stop-color="#22a04b"/><stop offset="1" stop-color="#14632f"/></radialGradient>
+    <radialGradient id="mari" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fde047"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#c2410c"/></radialGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#d4a017"/><stop offset="1" stop-color="#8a5a00"/></linearGradient>
+    <radialGradient id="flame" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff7cc"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c" stop-opacity=".9"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fde68a" stop-opacity=".75"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="96" cy="168" rx="72" ry="9" fill="#000" opacity=".12"/>
+  <!-- yoni base with spout -->
+  <path d="M30 142c0-11 29-19 66-19s66 8 66 19v8c0 11-29 19-66 19s-66-8-66-19z" fill="url(#base)"/>
+  <ellipse cx="96" cy="142" rx="66" ry="19" fill="#8d929b"/>
+  <path d="M150 138l26-4c5 0 6 6 1 8l-24 9z" fill="url(#base)"/>
+  <!-- lingam -->
+  <path d="M66 140V86c0-24 13-40 30-40s30 16 30 40v54z" fill="url(#stone)"/>
+  <ellipse cx="96" cy="140" rx="30" ry="8" fill="#3a3e46"/>
+  <!-- vibhuti lines + kumkum -->
+  <g stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round" opacity=".95"><path d="M74 84h44"/><path d="M72 94h48"/><path d="M72 104h48"/></g>
+  <circle cx="96" cy="94" r="5" fill="#dc2626"/>
+  <!-- bilva (three leaves) on top -->
+  <g transform="translate(96 46)">
+    <path d="M0 0c-6-10-6-22 0-30 6 8 6 20 0 30z" fill="url(#leaf)"/>
+    <path d="M0 0c-12-2-22-10-24-20 10-1 20 7 24 20z" fill="url(#leaf)"/>
+    <path d="M0 0c12-2 22-10 24-20-10-1-20 7-24 20z" fill="url(#leaf)"/>
+    <path d="M0 0v-26M0 0l-18-15M0 0l18-15" stroke="#14532d" stroke-width="1.2" fill="none" opacity=".6"/>
+  </g>
+  <!-- marigolds at the base -->
+  <g><circle cx="52" cy="146" r="11" fill="url(#mari)"/><circle cx="52" cy="146" r="4" fill="#b45309"/>
+     <circle cx="140" cy="149" r="10" fill="url(#mari)"/><circle cx="140" cy="149" r="3.6" fill="#b45309"/>
+     <circle cx="76" cy="155" r="8" fill="url(#mari)"/><circle cx="118" cy="156" r="8" fill="url(#mari)"/></g>
+  <!-- karthika deepam -->
+  <circle cx="160" cy="98" r="22" fill="url(#glow)"/>
+  <path d="M160 82c-6 8-7 13-3 17 3 3 7 3 9 0 3-4 1-9-6-17z" fill="url(#flame)"/>
+  <path d="M142 104c4 9 11 13 18 13s14-4 18-13z" fill="url(#brass)"/>
+  <ellipse cx="160" cy="104" rx="18" ry="4" fill="#fcd34d"/>
+</svg>

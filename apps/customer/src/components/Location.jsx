@@ -13,13 +13,22 @@ async function describe(p) {
   return r.franchise ? `Near ${r.franchise.name}` : 'Outside our cities';
 }
 
-/** First screen when no delivery location is chosen yet */
+/** First screen when no delivery location is chosen yet: a real shop front, not a bare form.
+ *  Visitors can share their location, pin it on the map, or just look around a city first. */
+const WELCOME_SLUGS = ['marigold-banti-loose', 'jasmine-malle-string', 'lotus-tamara', 'rose-petals-pack'];
 export function LocationWelcome() {
   const { setLocation } = useStore();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const [pick, setPick] = useState(false);
   const [point, setPoint] = useState(null);
+  const cities = useData(() => api.get('/public/franchises'), []);
+  const catalog = useData(() => api.get('/public/catalog'), []);
+  const photos = (() => {
+    const all = (catalog.data?.products || []).filter((p) => p.department === 'flowers' && /^\/uploads\//.test(p.image_url || ''));
+    const chosen = WELCOME_SLUGS.map((s) => all.find((p) => p.slug === s)).filter(Boolean);
+    return (chosen.length >= 3 ? chosen : all).slice(0, 4);
+  })();
 
   async function useGps() {
     setBusy(true); setErr(null);
@@ -28,29 +37,52 @@ export function LocationWelcome() {
       setLocation({ lat: p.lat, lng: p.lng, label: 'Current location', text: await describe(p) });
     } catch (e) { setErr(e); } finally { setBusy(false); }
   }
+  const browse = (c) => setLocation({ lat: Number(c.center_lat), lng: Number(c.center_lng), label: c.name, text: `${c.name} · tap to set yours`, browsing: true });
 
   return (
-    <div className="auth">
-      <div className="auth-card" style={{ width: 'min(480px, 100%)' }}>
-        <div className="brand" style={{ color: "var(--brand-700)" }}><img src="/logo.svg" alt="" /> LocalPhoolwala</div>
-        {!pick ? (
-          <>
-            <div style={{ fontSize: '4rem', textAlign: 'center', lineHeight: 1 }}>💐</div>
-            <h1 className="mt">Fresh flowers from shops near you</h1>
-            <p className="sub">Pooja flowers, garlands and bouquets from your local flower shops, delivered in about 30–45 minutes. <span className="te">మీ దగ్గరలోని పూల దుకాణాల నుండి.</span></p>
-            <div className="stack">
-              <Button size="lg" block loading={busy} onClick={useGps}><Icon name="location" /> Use my current location</Button>
-              <Button size="lg" variant="secondary" block onClick={() => setPick(true)}><Icon name="map" /> Choose on the map</Button>
-              <ErrorBox error={err} />
-              <p className="small muted center">Already have an account? <Link to="/login">Sign in</Link> to use a saved address.</p>
+    <div className="welcome">
+      <div className="welcome-toran" aria-hidden="true" />
+      <div className="welcome-inner">
+        <div className="welcome-copy">
+          <div className="welcome-brand"><img src="/logo.svg" alt="" /> LocalPhoolwala</div>
+          {!pick ? (
+            <>
+              <h1>Fresh flowers, fruits & pooja samagri from shops near you</h1>
+              <p className="welcome-te">మీ దగ్గరలోని దుకాణాల నుండి తాజా పూలు, పండ్లు, పూజ సామాగ్రి</p>
+              <ul className="welcome-points">
+                <li><Icon name="shield" size={16} /> Verified local shops</li>
+                <li><Icon name="flower" size={16} /> Fresh every morning</li>
+                <li><Icon name="wallet" size={16} /> Cash or UPI on delivery</li>
+              </ul>
+              <div className="welcome-actions">
+                <Button size="lg" block loading={busy} onClick={useGps}><Icon name="location" /> Use my current location</Button>
+                <Button size="lg" variant="secondary" block onClick={() => setPick(true)}><Icon name="map" /> Choose on the map</Button>
+                <ErrorBox error={err} />
+              </div>
+              {(cities.data || []).length > 0 && (
+                <div className="welcome-browse">
+                  <span>Just looking? See shops and prices in</span>
+                  <div className="welcome-cities">
+                    {[...cities.data].sort((a, b) => a.id - b.id).map((c) => (
+                      <button key={c.id} type="button" className="welcome-city" onClick={() => browse(c)}>{c.name} <Icon name="chevron" size={14} /></button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <p className="welcome-signin">Already have an account? <Link to="/login">Sign in</Link> to use a saved address.</p>
+            </>
+          ) : (
+            <div className="stack welcome-map">
+              <h2>Move the map to your area</h2>
+              <LocationPicker value={point} onChange={setPoint} />
+              <Button size="lg" block disabled={!point} onClick={async () => setLocation({ ...point, label: 'Pinned location', text: await describe(point) })}>Show shops here</Button>
+              <Button variant="ghost" onClick={() => setPick(false)}>Back</Button>
             </div>
-          </>
-        ) : (
-          <div className="stack">
-            <h2>Move the map to your area</h2>
-            <LocationPicker value={point} onChange={setPoint} />
-            <Button size="lg" block disabled={!point} onClick={async () => setLocation({ ...point, label: 'Pinned location', text: await describe(point) })}>Show shops here</Button>
-            <Button variant="ghost" onClick={() => setPick(false)}>Back</Button>
+          )}
+        </div>
+        {!pick && photos.length > 0 && (
+          <div className="welcome-photos" aria-hidden="true">
+            {photos.map((p, i) => <img key={p.id} className={`wp wp-${i}`} src={p.image_url} alt="" />)}
           </div>
         )}
       </div>
