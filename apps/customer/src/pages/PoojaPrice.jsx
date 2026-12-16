@@ -252,47 +252,28 @@ function SamagriBox({ listSlug, catalog }) {
   const prods = catalog?.products || [];
   const sold = (p) => p && Number(p.shop_count) > 0;
   const kit = prods.find((p) => p.slug === KIT_FOR[listSlug]);
-  const items = sold(kit) ? [] : ESSENTIALS.map((s) => prods.find((p) => p.slug === s)).filter(sold);
-  if (!sold(kit) && !items.length) return null;
+  const hasKit = sold(kit);
+  const items = hasKit ? [] : ESSENTIALS.map((s) => prods.find((p) => p.slug === s)).filter(sold);
+  if (!hasKit && !items.length) return null;
   const stores = (n) => (te ? `${n} షాపుల్లో` : `${n} store${Number(n) === 1 ? '' : 's'}`);
-  const inside = (kit?.description || '').replace(/^Includes:\s*/i, '');
+  const from = (p) => (te ? <><b>{inr(p.min_price ?? p.suggested_price)}</b> నుండి</> : <>from <b>{inr(p.min_price ?? p.suggested_price)}</b></>);
   return (
-    <section className="samagri-box" aria-label="Pooja samagri for this pooja">
-      <div className="samagri-head">
-        <span className="samagri-ico" aria-hidden="true">🛕</span>
-        <div>
-          <h2 className="h3"><Bi text={kit && sold(kit)
-            ? { en: 'Pooja samagri for this pooja', te: 'ఈ పూజకు పూజ సామాగ్రి' }
-            : { en: 'Pooja samagri you may need', te: 'మీకు కావలసిన పూజ సామాగ్రి' }} /></h2>
-          <p className="samagri-note"><Bi text={{
-            en: 'A separate order from a pooja store, at the store\'s price. Add it to your cart — your flowers come with the list above.',
-            te: 'ఇది పూజ షాప్ నుండి వేరే ఆర్డర్, షాప్ ధరకే. కార్ట్‌లో వేయండి — మీ పూలు పై లిస్ట్‌తో వస్తాయి.',
-          }} /></p>
-        </div>
-      </div>
-      {sold(kit) ? (
-        <Link to={`/product/${kit.id}`} className="samagri-kit">
-          <ProductImage src={kit.image_url} alt="" className="samagri-kit-img" />
-          <span className="samagri-kit-text">
-            <strong>{nameOf(kit)}</strong>
-            {inside && <small className="samagri-inside">{te ? 'లోపల: ' : 'Inside: '}{inside}</small>}
-            <span className="samagri-price">{te ? '' : 'from '}<b>{inr(kit.min_price ?? kit.suggested_price)}</b>{te ? ' నుండి' : ''} · {stores(kit.shop_count)}</span>
-          </span>
-          <span className="samagri-go">{te ? 'షాపులు పోల్చి కొనండి' : 'Compare stores & add'} →</span>
-        </Link>
-      ) : (
-        <div className="samagri-items">
-          {items.map((p) => (
-            <Link key={p.id} to={`/product/${p.id}`} className="samagri-item">
-              <ProductImage src={p.image_url} alt="" className="samagri-item-img" />
-              <strong>{nameOf(p)}</strong>
-              <small>{te ? '' : 'from '}<b>{inr(p.min_price ?? p.suggested_price)}</b>{te ? ' నుండి' : ''}</small>
-              <span className="samagri-item-go">{te ? 'పోల్చండి' : 'Compare'}</span>
-            </Link>
-          ))}
-        </div>
-      )}
-    </section>
+    <Link to={hasKit ? `/product/${kit.id}` : '/pooja'} className="samagri-strip" aria-label="Pooja samagri for this pooja">
+      <span className={`samagri-pics ${hasKit ? 'one' : ''}`} aria-hidden="true">
+        {hasKit
+          ? <ProductImage src={kit.image_url} alt="" className="sp-img" />
+          : items.map((p) => <ProductImage key={p.id} src={p.image_url} alt="" className="sp-img" />)}
+      </span>
+      <span className="samagri-copy">
+        <span className="samagri-kicker">🛕 {te ? 'ఈ పూజకు పూజ సామాగ్రి కూడా బుక్ చేసుకోవచ్చు' : 'You can also book the pooja samagri for this pooja'}</span>
+        <strong>{hasKit ? nameOf(kit) : items.map((p) => nameOf(p).replace(/\s*\(.*\)$/, '')).join(' · ')}</strong>
+        <small>
+          {hasKit ? <>{from(kit)} · {stores(kit.shop_count)} · </> : null}
+          {te ? 'షాప్ ధరకే వేరే ఆర్డర్' : "Separate order at the store's price"}
+        </small>
+      </span>
+      <span className="samagri-btn">{hasKit ? (te ? 'షాపులు పోల్చి కొనండి' : 'Compare stores & add') : (te ? 'వస్తువులు చూడండి' : 'See items')} →</span>
+    </Link>
   );
 }
 
@@ -400,6 +381,7 @@ export function PoojaRequestPage() {
               ? <Bi as="p" className="muted" text={{ en: 'Add flowers, garlands and decoration. Our team sends a price — you can bargain before you order.', te: 'పూలు, దండలు, డెకరేషన్ జోడించండి. మా టీమ్ ధర పంపుతుంది — ఆర్డర్ చేసే ముందు మీరు బేరం చేయవచ్చు.' }} />
               : <p className="muted">{tpl.description}</p>}
           </div>
+          <SamagriBox listSlug={slug} catalog={catalog.data} />
           <BargainGuide />
 
           {user === null && (
@@ -447,8 +429,6 @@ export function PoojaRequestPage() {
               <textarea rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder={tx(custom ? 'note_ph_custom' : 'note_ph_pooja')} />
             </label>
           </section>
-
-          <SamagriBox listSlug={slug} catalog={catalog.data} />
 
           <fieldset className="checkout-steps" disabled={!user}>
             <section className="card pad">
