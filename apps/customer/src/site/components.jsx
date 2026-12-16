@@ -144,6 +144,7 @@ function AnnounceStrip({ t }) {
     ['⚖️', 'Compare prices from all shops — pick your shop and order · అన్ని దుకాణాల ధరలు పోల్చండి — మీకు నచ్చిన దుకాణం ఎంచుకుని ఆర్డర్ చేయండి', true],
     ['🏷️', 'Exact prices will be updated soon · కచ్చితమైన ధరలు త్వరలో అప్‌డేట్ అవుతాయి', true],
     ['🛵', t('strip_combo')],
+    ['💵', t('strip_cod')],
   ];
   const row = (k) => items.map(([ico, text, strong], i) => (
     <span key={`${k}${i}`} className={`strip-item ${strong ? 'strong' : ''}`}><span aria-hidden="true">{ico}</span> {text}<span className="strip-dot" aria-hidden="true">✦</span></span>
