@@ -397,3 +397,30 @@
   :is(.lp, #lp-scope#lp-scope) .pooja-tab { flex: 1 1 0; justify-content: center; padding: 0 6px; gap: 4px; font-size: 0.84rem; white-space: normal; text-align: center; line-height: 1.15; }
   :is(.lp, #lp-scope#lp-scope) .pooja-tab-n { min-width: 18px; height: 18px; padding: 0 4px; font-size: 0.68rem; }
 }
+
+/* Moving announcement strip above the header (prices note, freshness, one delivery) */
+:is(.lp, #lp-scope#lp-scope) .announce-strip {
+  background: linear-gradient(90deg, #7c2d12, #b45309 55%, #9a3412); color: #fff7ed;
+  height: 34px; overflow: hidden; display: flex; align-items: center; font-size: 0.86rem; font-weight: 600;
+}
+:is(.lp, #lp-scope#lp-scope) .strip-track { display: flex; width: max-content; animation: lp-strip 38s linear infinite; }
+:is(.lp, #lp-scope#lp-scope) .announce-strip:hover .strip-track { animation-play-state: paused; }
+:is(.lp, #lp-scope#lp-scope) .strip-run { display: flex; flex: 0 0 auto; }
+:is(.lp, #lp-scope#lp-scope) .strip-item { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding-left: 28px; }
+:is(.lp, #lp-scope#lp-scope) .strip-item.strong { color: #fde68a; font-weight: 800; }
+:is(.lp, #lp-scope#lp-scope) .strip-dot { color: #fbbf24; margin-left: 28px; }
+@keyframes lp-strip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 640px) {
+  :is(.lp, #lp-scope#lp-scope) .announce-strip { height: 30px; font-size: 0.78rem; }
+  :is(.lp, #lp-scope#lp-scope) .strip-track { animation-duration: 30s; }
+}
+/* people who turn motion off see the price note standing still */
+@media (prefers-reduced-motion: reduce) {
+  :is(.lp, #lp-scope#lp-scope) .strip-track { animation: none; }
+  :is(.lp, #lp-scope#lp-scope) .strip-item:not(.strong), :is(.lp, #lp-scope#lp-scope) .strip-run[aria-hidden], :is(.lp, #lp-scope#lp-scope) .strip-dot { display: none; }
+  :is(.lp, #lp-scope#lp-scope) .announce-strip { justify-content: center; height: auto; min-height: 30px; padding: 5px 0; }
+  :is(.lp, #lp-scope#lp-scope) .strip-track { width: 100%; }
+  :is(.lp, #lp-scope#lp-scope) .strip-run { flex: 1 1 auto; justify-content: center; }
+  :is(.lp, #lp-scope#lp-scope) .strip-run .strip-item.strong ~ .strip-item.strong { display: none; }
+  :is(.lp, #lp-scope#lp-scope) .strip-item.strong { padding: 0 12px; white-space: normal; text-align: center; }
+}

@@ -132,6 +132,26 @@ export function feeSlabs(f) {
   });
 }
 
+/** Slim moving strip above the header (like the live site). The price note is always in both languages. */
+function AnnounceStrip({ t }) {
+  const items = [
+    ['🌸', t('strip_fresh')],
+    ['🏷️', 'Exact prices will be updated soon · కచ్చితమైన ధరలు త్వరలో అప్‌డేట్ అవుతాయి', true],
+    ['🛵', t('strip_combo')],
+  ];
+  const row = (k) => items.map(([ico, text, strong], i) => (
+    <span key={`${k}${i}`} className={`strip-item ${strong ? 'strong' : ''}`}><span aria-hidden="true">{ico}</span> {text}<span className="strip-dot" aria-hidden="true">✦</span></span>
+  ));
+  return (
+    <div className="announce-strip" role="region" aria-label="Announcements">
+      <div className="strip-track">
+        <div className="strip-run">{row('a')}{row('c')}</div>
+        <div className="strip-run" aria-hidden="true">{row('b')}{row('d')}</div>
+      </div>
+    </div>
+  );
+}
+
 export function Header({ onLocation }) {
   const { t, lang, setLang, count, location } = useStore();
   const { user } = useSession();
@@ -144,6 +164,8 @@ export function Header({ onLocation }) {
     if (q.trim()) navigate(`/search?q=${encodeURIComponent(q.trim())}`);
   };
   return (
+    <>
+    <AnnounceStrip t={t} />
     <header className="site-header">
       <div className="container header-row">
         <Link to="/" className="brand" aria-label="Home">
@@ -202,6 +224,7 @@ export function Header({ onLocation }) {
       </div>
       <div className="toran" aria-hidden="true" />
     </header>
+    </>
   );
 }
 
