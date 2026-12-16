@@ -9,7 +9,7 @@ import { useData } from '@phoolwala/shared/hooks.js';
 import { api } from '../api.js';
 import { useStore, locQuery } from '../store.jsx';
 import { Icon } from '../site/icons.jsx';
-import { Spinner, Steps, ProductCard, CatIcon, Scroller, inr, perText, feeSlabs, PARTNER } from '../site/components.jsx';
+import { Spinner, ProductCard, CatIcon, Scroller, inr, perText, feeSlabs, PARTNER } from '../site/components.jsx';
 import { activeBanners } from '../site/banners.js';
 import { SubscribeActionCard, MyPlanOnly, ActPhotos } from './Subscribe.jsx';
 
@@ -30,9 +30,6 @@ export default function Home() {
     categories: all.categories.filter((x) => (x.department || 'flowers') === 'flowers'),
     products: all.products.filter((p) => (p.department || 'flowers') === 'flowers'),
   } : null), [all]);
-  const topPhotos = (dept) => (all?.products || []).filter((p) => p.department === dept && isPhotoUrl(p.image_url)).sort((a, b) => Number(b.shop_count) - Number(a.shop_count)).slice(0, 3);
-  const fruitImages = topPhotos('fruits');
-  const poojaImages = topPhotos('pooja');
   const isPhoto = (p) => isPhotoUrl(p.image_url);
   const sells = (p) => Number(p.shop_count) > 0;
   // Products sold nearby first (the API already orders them), cheapest shop price on each
@@ -151,39 +148,7 @@ export default function Home() {
 
         {c && rowsOf(HOME_ROWS.slice(2, 4))}
 
-        <div className="banner-pair">
-        <Link to="/fruits" className="banner banner-fruits">
-          <span className="banner-media" aria-hidden="true">
-            {fruitImages.length
-              ? fruitImages.map((p) => <img key={p.id} src={p.image_url} alt="" />)
-              : <span className="banner-icon"><Icon name="fruit" size={28} /></span>}
-          </span>
-          <span className="banner-text">
-            <strong>{t('fruits_now')}</strong>
-            <span>{t('fruits_now_sub')}</span>
-          </span>
-          <span className="banner-cta"><Icon name="arrow" size={20} /></span>
-        </Link>
-        <Link to="/pooja" className="banner banner-pooja">
-          <span className="banner-media" aria-hidden="true">
-            {poojaImages.length
-              ? poojaImages.map((p) => <img key={p.id} src={p.image_url} alt="" />)
-              : <span className="banner-icon"><Icon name="temple" size={28} /></span>}
-          </span>
-          <span className="banner-text">
-            <strong>{t('pooja_banner')}</strong>
-            <span>{t('pooja_banner_sub')}</span>
-          </span>
-          <span className="banner-cta"><Icon name="arrow" size={20} /></span>
-        </Link>
-        </div>
-
         {c && rowsOf(HOME_ROWS.slice(4))}
-
-        <section className="how card pad">
-          <h2 className="section-title">{t('how_it_works')}</h2>
-          <Steps current={1} />
-        </section>
 
         <Link to="/category/functions" className="banner banner-event">
           <span className="banner-media" aria-hidden="true"><span className="banner-icon"><Icon name="calendar" size={28} /></span></span>
