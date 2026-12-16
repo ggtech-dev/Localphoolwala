@@ -403,7 +403,7 @@
   background: linear-gradient(90deg, #7c2d12, #b45309 55%, #9a3412); color: #fff7ed;
   height: 34px; overflow: hidden; display: flex; align-items: center; font-size: 0.86rem; font-weight: 600;
 }
-:is(.lp, #lp-scope#lp-scope) .strip-track { display: flex; width: max-content; animation: lp-strip 38s linear infinite; }
+:is(.lp, #lp-scope#lp-scope) .strip-track { display: flex; width: max-content; animation: lp-strip 50s linear infinite; }
 :is(.lp, #lp-scope#lp-scope) .announce-strip:hover .strip-track { animation-play-state: paused; }
 :is(.lp, #lp-scope#lp-scope) .strip-run { display: flex; flex: 0 0 auto; }
 :is(.lp, #lp-scope#lp-scope) .strip-item { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding-left: 28px; }
@@ -412,7 +412,7 @@
 @keyframes lp-strip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (max-width: 640px) {
   :is(.lp, #lp-scope#lp-scope) .announce-strip { height: 30px; font-size: 0.78rem; }
-  :is(.lp, #lp-scope#lp-scope) .strip-track { animation-duration: 30s; }
+  :is(.lp, #lp-scope#lp-scope) .strip-track { animation-duration: 40s; }
 }
 /* people who turn motion off see the price note standing still */
 @media (prefers-reduced-motion: reduce) {

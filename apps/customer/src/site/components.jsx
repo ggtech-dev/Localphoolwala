@@ -141,6 +141,7 @@ export function feeSlabs(f) {
 function AnnounceStrip({ t }) {
   const items = [
     ['🌸', t('strip_fresh')],
+    ['⚖️', t('strip_compare')],
     ['🏷️', 'Exact prices will be updated soon · కచ్చితమైన ధరలు త్వరలో అప్‌డేట్ అవుతాయి', true],
     ['🛵', t('strip_combo')],
   ];
