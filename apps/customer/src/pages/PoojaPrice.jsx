@@ -7,7 +7,7 @@ import { fmtDateTime, todayIST } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
 import { useStore, locQuery } from '../store.jsx';
 import { AddressForm } from '../components/AddressForm.jsx';
-import { inr, ProductImage, Spinner } from '../site/components.jsx';
+import { inr, ProductImage, Spinner, BackBtn } from '../site/components.jsx';
 
 /*
  * "Big pooja? Get your price" — same flow and look as the original LocalPhoolwala site, but the list goes to the
@@ -330,6 +330,7 @@ export function PoojaRequestPage() {
       <div className="lp">
         <div className="container page pooja-page">
           <nav className="crumbs" aria-label="Breadcrumb">
+            <BackBtn to={custom ? '/category/functions' : '/category/god-seasonal-flowers'} />
             {custom ? <Link to="/category/functions">Functions &amp; Ceremonies</Link> : <Link to="/category/god-seasonal-flowers">God&apos;s Seasonal Flowers</Link>} › <span>{custom ? tx('your_list') : nameOf(tpl)}</span>
           </nav>
           <div className="page-head">
@@ -560,7 +561,7 @@ export function PriceRequestPage() {
   return (
     <div className="lp">
       <div className="container page talk-page">
-        <nav className="crumbs" aria-label="Breadcrumb"><Link to="/orders">{tx('my_orders')}</Link> › <span>{r.request_no}</span></nav>
+        <nav className="crumbs" aria-label="Breadcrumb"><BackBtn to="/orders" /><Link to="/orders">{tx('my_orders')}</Link> › <span>{r.request_no}</span></nav>
         <div className="talk-head card pad">
           <div>
             <h1 className="h2">{r.icon || '🪔'} {r.title}</h1>

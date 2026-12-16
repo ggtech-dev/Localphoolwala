@@ -8,7 +8,7 @@ import { fmtDateTime, todayIST } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
 import { useStore, locQuery } from '../store.jsx';
 import { AddressForm } from '../components/AddressForm.jsx';
-import { inr, ProductImage, Spinner } from '../site/components.jsx';
+import { inr, ProductImage, Spinner, BackBtn } from '../site/components.jsx';
 import { qtyText } from './PoojaPrice.jsx';
 
 /*
@@ -348,7 +348,7 @@ export function SubscribePage() {
     <>
       <div className="lp">
         <div className="container page sub-page">
-          <nav className="crumbs" aria-label="Breadcrumb"><Link to="/category/daily-pooja">Daily Pooja</Link> › <span>{tx('page_title').replace('🌼 ', '')}</span></nav>
+          <nav className="crumbs" aria-label="Breadcrumb"><BackBtn to="/" /><Link to="/category/daily-pooja">Daily Pooja</Link> › <span>{tx('page_title').replace('🌼 ', '')}</span></nav>
           <div className="page-head">
             <h1>{tx('page_title')}</h1>
             <p className="muted">{tx('page_sub')}</p>
@@ -571,7 +571,7 @@ export function SubscriptionPage() {
   return (
     <div className="lp">
       <div className="container page talk-page sub-page">
-        <nav className="crumbs" aria-label="Breadcrumb"><Link to="/orders">{tx('my_orders')}</Link> › <span>{s.sub_no}</span></nav>
+        <nav className="crumbs" aria-label="Breadcrumb"><BackBtn to="/orders" /><Link to="/orders">{tx('my_orders')}</Link> › <span>{s.sub_no}</span></nav>
         <div className="talk-head card pad">
           <div>
             <h1 className="h2">{s.icon || '🌼'} {s.title}</h1>

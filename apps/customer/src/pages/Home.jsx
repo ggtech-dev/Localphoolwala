@@ -75,7 +75,7 @@ export default function Home() {
       <div className="container">
         {/* Content first (no tall banner): greeting, two action cards, popular photo cards, one trust line */}
         <section className="home-top">
-          <h1 className="home-hello">{greeting(lang)} <img className="hello-3d" src="/media/namaste-3d.png" alt="" aria-hidden="true" width="40" height="40" /></h1>
+          <h1 className="home-hello">{greeting(lang)} <img className="hello-3d" src="/media/namaste-3d-classic.png" alt="" aria-hidden="true" width="40" height="40" /></h1>
           <p className="home-ask">{t('home_ask')}</p>
           <div className="act-grid">
             <SubscribeActionCard />
@@ -104,11 +104,18 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="trust-line" aria-label="Why order with us">
-          <span><Icon name="shield" size={17} /> {t('hero_pt_verified')}</span>
-          <span><Icon name="leaf" size={17} /> {t('hero_pt_fresh')}</span>
-          <span><Icon name="wallet" size={17} /> {t('hero_pt_cash_upi')}</span>
-        </div>
+        {(() => {
+          const trust = (
+            <span className="trust-items">
+              <span><Icon name="shield" size={17} /> {t('hero_pt_verified')}</span>
+              <span><Icon name="leaf" size={17} /> {t('hero_pt_fresh')}</span>
+              <span><Icon name="wallet" size={17} /> {t('hero_pt_cash_upi')}</span>
+            </span>
+          );
+          return c?.franchise
+            ? <DeliveryCharges franchise={c.franchise} lang={lang} trust={trust} />
+            : <div className="info-strip info-plain" aria-label="Why order with us">{trust}</div>;
+        })()}
 
         {c && !c.franchise && (
           <div className="alert alert-warn" style={{ marginTop: 16 }}>
@@ -117,7 +124,7 @@ export default function Home() {
         )}
 
         <section className="section home-cats" id="purposes">
-          <h2 className="home-h2">{t('all_categories')}</h2>
+          <h2 className="home-h2">{t('home_cats_title')}</h2>
           {!c ? <Spinner /> : (
             <div className="cat-grid">
               {c.categories.filter((x) => x.product_ids?.length).map((cat) => (
@@ -130,8 +137,6 @@ export default function Home() {
           )}
         </section>
 
-        {/* Delivery charges: one slim line under the categories; tap to see the full table */}
-        {c?.franchise && <DeliveryCharges franchise={c.franchise} lang={lang} />}
 
         {/* Flowers first, adverts spaced out between the rows — never two big boxes back to back.
             One row per main category; each card shows the lowest price among nearby shops. */}
@@ -224,15 +229,16 @@ function Grow() {
 }
 
 /** Delivery charges as ONE slim line ("🛵 Delivery ₹29 – ₹69 by order size · See details"); tap to open the full table */
-function DeliveryCharges({ franchise, lang }) {
+function DeliveryCharges({ franchise, lang, trust }) {
   const rows = feeSlabs(franchise);
   if (!rows.length) return null;
   const te = lang === 'te';
   const fees = rows.map((r) => Number(r.fee));
   const lo = Math.min(...fees); const hi = Math.max(...fees);
   return (
-    <details className="fee-line">
+    <details className="fee-line info-strip">
       <summary>
+        {trust}
         <span className="fee-line-icon" aria-hidden="true">🛵</span>
         <span className="fee-line-text">
           {rows.length > 1

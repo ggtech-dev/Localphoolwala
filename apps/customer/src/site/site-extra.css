@@ -546,8 +546,53 @@
 }
 /* 3D namaste next to the greeting, with a soft glow and a gentle bow */
 :is(.lp, #lp-scope#lp-scope) .home-hello { display: flex; align-items: center; gap: 6px; }
-:is(.lp, #lp-scope#lp-scope) .hello-3d { width: 1.6em; height: 1.6em; filter: drop-shadow(0 6px 8px rgba(194, 65, 12, .28)); transform-origin: 50% 90%; }
+:is(.lp, #lp-scope#lp-scope) .hello-3d { width: 2.1em; height: 2.1em; margin: -.3em 0 -.3em -.1em; filter: drop-shadow(0 6px 8px rgba(80, 40, 160, .22)); transform-origin: 50% 90%; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.lp, #lp-scope#lp-scope) .hello-3d { animation: hello-bow 3.2s ease-in-out infinite; }
   @keyframes hello-bow { 0%, 70%, 100% { transform: rotate(0) translateY(0); } 80% { transform: rotate(-8deg) translateY(1px); } 90% { transform: rotate(4deg); } }
 }
+
+/* ===== Home polish 2: one info strip, a festive category band, even labels, back button ===== */
+/* 1) trust points + delivery charge in ONE strip */
+:is(.lp, #lp-scope#lp-scope) .info-strip { margin: 18px 0 0; border-radius: 16px; background: #fff; border: 1px solid var(--line-2, var(--line)); box-shadow: var(--sh-1); }
+:is(.lp, #lp-scope#lp-scope) .info-strip > summary, :is(.lp, #lp-scope#lp-scope) .info-plain { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; }
+:is(.lp, #lp-scope#lp-scope) .info-plain { justify-content: center; }
+:is(.lp, #lp-scope#lp-scope) .trust-items { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .84rem; font-weight: 600; color: #3f3a36; }
+:is(.lp, #lp-scope#lp-scope) .trust-items > span { display: inline-flex; align-items: center; gap: 6px; }
+:is(.lp, #lp-scope#lp-scope) .trust-items svg { color: #15803d; }
+:is(.lp, #lp-scope#lp-scope) .info-strip .fee-line-icon { margin-left: auto; padding-left: 16px; border-left: 1px solid var(--line-2, var(--line)); }
+:is(.lp, #lp-scope#lp-scope) .info-strip .fee-line-text { flex: 0 1 auto; }
+@media (max-width: 899px) {
+  :is(.lp, #lp-scope#lp-scope) .trust-items { width: 100%; justify-content: center; padding-bottom: 10px; border-bottom: 1px dashed var(--line-2, var(--line)); font-size: .8rem; gap: 6px 14px; }
+  :is(.lp, #lp-scope#lp-scope) .info-strip .fee-line-icon { margin-left: 0; padding-left: 0; border-left: 0; }
+  :is(.lp, #lp-scope#lp-scope) .info-strip .fee-line-text { flex: 1; }
+}
+
+/* 2) categories on their own festive band across the full width, with a faint muggu pattern */
+:is(.lp, #lp-scope#lp-scope).lp-home, .lp-home { overflow-x: clip; }
+:is(.lp, #lp-scope#lp-scope) .home-cats { position: relative; isolation: isolate; margin-top: 26px; padding: 24px 0 22px; }
+:is(.lp, #lp-scope#lp-scope) .home-cats::before {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background:
+    radial-gradient(rgba(194, 65, 12, .10) 1.3px, transparent 1.6px) 0 0 / 24px 24px,
+    radial-gradient(700px 220px at 15% 0%, rgba(253, 186, 116, .45), transparent 70%),
+    radial-gradient(700px 220px at 90% 100%, rgba(252, 211, 77, .35), transparent 70%),
+    linear-gradient(180deg, #ffedd5, #fff7ed);
+  border-top: 1px solid #fed7aa; border-bottom: 1px solid #fed7aa;
+}
+:is(.lp, #lp-scope#lp-scope) .home-cats .home-h2 { display: flex; align-items: center; gap: 8px; }
+:is(.lp, #lp-scope#lp-scope) .home-cats .cat-tile-icon { border-color: #fff; box-shadow: 0 8px 18px -8px rgba(154, 52, 18, .5), 0 0 0 3px rgba(255, 255, 255, .7); }
+/* 3) every label at most two lines, so the row stays even */
+:is(.lp, #lp-scope#lp-scope) .home-cats .cat-tile-name { -webkit-line-clamp: 2; line-clamp: 2; min-height: 2.5em; color: #4a2410; }
+/* 5) a little more air before the next section, so the band reads as its own block */
+:is(.lp, #lp-scope#lp-scope) .home-cats + * { margin-top: 26px; }
+
+/* Back button at the start of a breadcrumb */
+:is(.lp, #lp-scope#lp-scope) .crumb-back {
+  display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; padding: 5px 12px 5px 8px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--brand-200); background: #fff; color: var(--brand-800); font: 700 .82rem var(--font-display); vertical-align: middle;
+}
+:is(.lp, #lp-scope#lp-scope) .crumb-back svg { transform: rotate(180deg); }
+:is(.lp, #lp-scope#lp-scope) .crumb-back:hover { background: var(--brand-50); }
+/* Room under the hanging garland for the breadcrumb + Back button */
+:is(.lp, #lp-scope#lp-scope) .crumbs:has(.crumb-back) { padding-top: 16px; }

@@ -1,4 +1,4 @@
-namaste-3d.png: "Folded hands" 3D (medium skin tone) from Microsoft Fluent UI Emoji, sleeves recoloured to saffron. https://github.com/microsoft/fluentui-emoji
+namaste-3d-classic.png: "Folded hands" 3D (default colours, unchanged) from Microsoft Fluent UI Emoji. https://github.com/microsoft/fluentui-emoji
 
     MIT License
 

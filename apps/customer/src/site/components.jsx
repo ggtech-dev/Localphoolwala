@@ -433,3 +433,15 @@ export function WaGlyph({ size = 22 }) {
     </svg>
   );
 }
+
+/** "← Back" at the start of a page's breadcrumb: goes back in the browser history, or to `to` when the page was opened directly */
+export function BackBtn({ to = '/' }) {
+  const navigate = useNavigate();
+  const { lang } = useStore();
+  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(to));
+  return (
+    <button type="button" className="crumb-back" onClick={back} aria-label="Back">
+      <Icon name="arrow" size={16} stroke={2.4} /> {lang === 'te' ? 'వెనక్కి' : 'Back'}
+    </button>
+  );
+}
