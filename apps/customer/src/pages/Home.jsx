@@ -75,7 +75,7 @@ export default function Home() {
       <div className="container">
         {/* Content first (no tall banner): greeting, two action cards, popular photo cards, one trust line */}
         <section className="home-top">
-          <h1 className="home-hello">{greeting(lang)} <span aria-hidden="true">🙏</span></h1>
+          <h1 className="home-hello">{greeting(lang)} <img className="hello-3d" src="/media/namaste-3d.png" alt="" aria-hidden="true" width="40" height="40" /></h1>
           <p className="home-ask">{t('home_ask')}</p>
           <div className="act-grid">
             <SubscribeActionCard />

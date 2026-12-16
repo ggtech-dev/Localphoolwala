@@ -544,3 +544,10 @@
   :is(.lp, #lp-scope#lp-scope) .act-photos .ap-1 { animation-delay: -2s; } :is(.lp, #lp-scope#lp-scope) .act-photos .ap-2 { animation-delay: -4s; }
   @keyframes ap-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 }
+/* 3D namaste next to the greeting, with a soft glow and a gentle bow */
+:is(.lp, #lp-scope#lp-scope) .home-hello { display: flex; align-items: center; gap: 6px; }
+:is(.lp, #lp-scope#lp-scope) .hello-3d { width: 1.6em; height: 1.6em; filter: drop-shadow(0 6px 8px rgba(194, 65, 12, .28)); transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.lp, #lp-scope#lp-scope) .hello-3d { animation: hello-bow 3.2s ease-in-out infinite; }
+  @keyframes hello-bow { 0%, 70%, 100% { transform: rotate(0) translateY(0); } 80% { transform: rotate(-8deg) translateY(1px); } 90% { transform: rotate(4deg); } }
+}
