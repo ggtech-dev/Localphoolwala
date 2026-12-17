@@ -306,6 +306,7 @@ a.list-item:hover, button.list-item:hover { background: #fffaf3; }
 /* charts */
 .chart { position: relative; } .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart .axis text { font-size: 11px; fill: var(--muted); font-family: var(--font); } .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .chart-empty { font-size: 14px; fill: var(--muted); font-family: var(--font); }
 .chart .bar { transition: opacity .12s; } .chart .hit:hover + .bar, .chart .bar.dim { opacity: .55; }
 .chart-tip { position: absolute; pointer-events: none; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .7rem; font-size: .8rem; box-shadow: var(--sh-2); white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); z-index: 5; }
 .chart-tip b { font-family: var(--font-display); }

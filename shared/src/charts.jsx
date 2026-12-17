@@ -4,11 +4,19 @@ import { compact, fmtDay, money } from './format.js';
 // Chart rules (shared by every report): one axis, thin columns (≤24px) with 4px rounded tops anchored to the baseline,
 // hairline recessive grid, hover tooltip on every mark, a single series needs no legend, text never wears the series colour.
 
-function niceMax(v) {
-  if (v <= 0) return 1;
+// Whole-number axis steps (1, 2, 5, 10, 20, 25, 50 …) so labels never round to repeats like "1, 1, 1, 0, 0"
+function niceStep(v) {
+  if (v <= 1) return 1;
   const p = 10 ** Math.floor(Math.log10(v));
   const f = v / p;
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 && p >= 10 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function axis(maxValue) {
+  const step = niceStep(maxValue / 4);
+  const max = Math.max(step, Math.ceil(maxValue / step) * step);
+  const ticks = [];
+  for (let t = 0; t <= max + step / 2; t += step) ticks.push(t);
+  return { max, ticks };
 }
 
 /**
@@ -19,8 +27,10 @@ export function ColumnChart({ data, format = (v) => String(v), color = 'var(--se
   const wrap = useRef(null);
   const [tip, setTip] = useState(null);
   const W = 720, H = height, padL = 46, padR = 8, padT = 12, padB = 28;
-  const max = useMemo(() => niceMax(Math.max(0, ...data.map((d) => Number(d.value) || 0))), [data]);
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max);
+  const top = Math.max(0, ...data.map((d) => Number(d.value) || 0));
+  const empty = top === 0;
+  // nothing yet: a single zero baseline and a plain note, not a made-up scale
+  const { max, ticks } = useMemo(() => (empty ? { max: 1, ticks: [0] } : axis(top)), [top, empty]);
   const band = (W - padL - padR) / Math.max(data.length, 1);
   const bw = Math.min(24, band * 0.62);
   const y = (v) => padT + (H - padT - padB) * (1 - v / max);
@@ -40,6 +50,7 @@ export function ColumnChart({ data, format = (v) => String(v), color = 'var(--se
             <text key={d.day} x={padL + band * i + band / 2} y={H - 8} textAnchor="middle">{fmtDay(d.day)}</text>
           ))}
         </g>
+        {empty && <text className="chart-empty" x={(padL + W - padR) / 2} y={(padT + H - padB) / 2} textAnchor="middle">No {label.toLowerCase()} yet in these days</text>}
         {data.map((d, i) => {
           const v = Number(d.value) || 0;
           const x = padL + band * i + (band - bw) / 2;
