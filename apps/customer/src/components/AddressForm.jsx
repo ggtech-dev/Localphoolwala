@@ -27,7 +27,7 @@ export function AddressForm({ initial, start, onSaved, onCancel }) {
   return (
     <form className="stack" onSubmit={save}>
       <div className="small strong">📍 Put the pin exactly on your house — the delivery partner's Google Maps goes straight to it</div>
-      <LocationPicker value={pt} onChange={(p) => { setPt(p); if (initial && pt && (Math.abs(p.lat - pt.lat) > 1e-5 || Math.abs(p.lng - pt.lng) > 1e-5)) setSure(false); }} className="tall" autoLocate={!initial && !start} />
+      <LocationPicker value={pt} onChange={(p) => { setPt(p); if (initial && pt && (Math.abs(p.lat - pt.lat) > 1e-5 || Math.abs(p.lng - pt.lng) > 1e-5)) setSure(false); }} className="tall" autoLocate={!initial && (!start || start.browsing || start.label === 'Current location')} />
       <label className="row small" style={{ gap: '.5rem', alignItems: 'flex-start', cursor: 'pointer' }}>
         <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} required style={{ marginTop: 3, width: 18, height: 18 }} />
         <span><b>The pin is exactly on my house / gate</b> (zoom in to check) · <span lang="te">పిన్ సరిగ్గా నా ఇంటి దగ్గర ఉంది</span></span>

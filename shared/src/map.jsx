@@ -79,7 +79,7 @@ export function LocationPicker({ value, onChange, className = 'tall', autoLocate
       cb.current({ lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6) });
     });
     if (!value?.lat) cb.current({ lat: start[0], lng: start[1] });
-    if (autoLocate && !value?.lat) locate();
+    if (autoLocate) locate();   // a new address starts at the phone's GPS, not the city centre
     return () => { const m = map.current; map.current = null; m.off(); m.stop(); m.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -110,4 +110,4 @@ export function LocationPicker({ value, onChange, className = 'tall', autoLocate
 }
 
 /** Google Maps directions link (opens the phone's maps app) */
-export const directionsUrl = (lat, lng) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=two-wheeler`;
+export const directionsUrl = (lat, lng) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=two-wheeler&dir_action=navigate`;
