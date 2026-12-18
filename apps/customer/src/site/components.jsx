@@ -274,7 +274,7 @@ const appUrl = (envUrl, port, domain) => envUrl
   || (import.meta.env.DEV ? `${window.location.protocol}//${window.location.hostname}:${port}` : `https://${domain}`);
 export const PARTNER = {
   shop: `${appUrl(import.meta.env.VITE_SHOP_APP_URL, 6102, 'shop.localphoolwala.com')}/?join=1`,
-  rider: `${appUrl(import.meta.env.VITE_RIDER_APP_URL, 6103, 'partner.localphoolwala.com')}/?join=1`,
+  rider: `${appUrl(import.meta.env.VITE_RIDER_APP_URL, 6103, 'agent.localphoolwala.com')}/?join=1`,
   town: (phone) => (phone ? `https://wa.me/${waNumber(phone)}?text=${encodeURIComponent('Hello LocalPhoolwala, I would like to open LocalPhoolwala in my town.')}` : null),
 };
 
