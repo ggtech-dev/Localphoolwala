@@ -15,6 +15,8 @@ adminRouter.use(requireAuth('admin'));
 
 const fid = (req) => req.user.franchise_id;
 const act = (req) => ({ franchiseId: fid(req), actorType: 'admin', actorId: req.user.id });
+// a shop's item that is live but not yet looked at by the city admin (new item, new price, new photo, or fixed after being hidden)
+const TO_CHECK = `(sp.submitted_at IS NOT NULL AND (sp.reviewed_at IS NULL OR sp.reviewed_at < sp.submitted_at) AND sp.review_status = 'approved')`;
 
 adminRouter.get('/me', async (req, res) => {
   const f = await one('SELECT * FROM franchises WHERE id = $1', [fid(req)]);
@@ -47,7 +49,7 @@ adminRouter.get('/dashboard', async (req, res) => {
            (SELECT count(*) FROM orders WHERE franchise_id = $1 AND dispatch_status = 'no_agent' AND status IN ('accepted','ready')) AS orders_no_partner,
            ((SELECT count(*) FROM product_requests WHERE franchise_id = $1 AND status = 'requested')
             + (SELECT count(*) FROM shop_products sp JOIN shops s ON s.id = sp.shop_id
-                WHERE s.franchise_id = $1 AND s.status <> 'rejected' AND (sp.review_status = 'pending' OR sp.photo_status = 'pending'))) AS item_requests_waiting,
+                WHERE s.franchise_id = $1 AND s.status <> 'rejected' AND ${TO_CHECK})) AS item_requests_waiting,
            (SELECT count(*) FROM price_requests WHERE franchise_id = $1 AND status IN ('new','countered')) AS price_requests_waiting,
            (SELECT count(*) FROM subscriptions WHERE franchise_id = $1 AND status IN ('requested','payment_review')) AS subscriptions_waiting,
            (SELECT count(*) FROM subscriptions WHERE franchise_id = $1 AND status = 'active') AS subscriptions_active,
@@ -572,7 +574,7 @@ adminRouter.post('/item-requests/:id/reject', async (req, res) => {
 // ---------------------------------------------------------------------------
 adminRouter.get('/item-approvals', async (req, res) => {
   const { rows } = await query(
-    `SELECT sp.shop_id, sp.product_id, sp.price, sp.stock_qty, sp.is_available, sp.photo_url, sp.photo_at, sp.review_status, sp.photo_status, sp.submitted_at, sp.updated_at,
+    `SELECT sp.shop_id, sp.product_id, sp.price, sp.stock_qty, sp.is_available, sp.photo_url, sp.photo_at, sp.review_status, sp.photo_status, sp.submitted_at, sp.reviewed_at, sp.updated_at,
             s.shop_name, s.code AS shop_code, s.phone AS shop_phone, s.shop_type, s.status AS shop_status,
             pr.name, pr.name_te, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.mrp,
             (SELECT round(avg(x.price), 2) FROM shop_products x JOIN shops xs ON xs.id = x.shop_id
@@ -580,7 +582,7 @@ adminRouter.get('/item-approvals', async (req, res) => {
             (SELECT count(*)::int FROM shop_products x JOIN shops xs ON xs.id = x.shop_id
               WHERE x.product_id = sp.product_id AND x.review_status = 'approved' AND xs.franchise_id = s.franchise_id AND x.shop_id <> sp.shop_id) AS city_shops
        FROM shop_products sp JOIN shops s ON s.id = sp.shop_id JOIN products pr ON pr.id = sp.product_id
-      WHERE s.franchise_id = $1 AND s.status <> 'rejected' AND (sp.review_status = 'pending' OR sp.photo_status = 'pending')
+      WHERE s.franchise_id = $1 AND s.status <> 'rejected' AND ${TO_CHECK}
       ORDER BY COALESCE(sp.submitted_at, sp.updated_at), s.shop_name, pr.name LIMIT 300`,
     [fid(req)],
   );
@@ -589,7 +591,7 @@ adminRouter.get('/item-approvals', async (req, res) => {
 
 adminRouter.post('/item-approvals/:shopId/:productId', async (req, res) => {
   const b = parse(z.object({
-    action: z.enum(['approve', 'reject']),
+    action: z.enum(['approve', 'hide', 'remove_photo', 'reject']),   // approve = "looks fine"; reject = old name of hide
     note: zOptText(300),
     price: z.coerce.number().positive().max(100000).optional(),   // the admin may correct the price while approving
   }), req.body);
@@ -606,14 +608,14 @@ adminRouter.post('/item-approvals/:shopId/:productId', async (req, res) => {
       [shopId, productId, b.price ?? null, req.user.id]);
   } else {
     if (!b.note) throw badRequest('Write what the shop should fix');
-    // a new item is turned down; for an approved item only the new photo is removed
-    row = cur.review_status === 'approved'
+    // hide the item from customers, or only remove the shop's photo (the item stays on sale)
+    row = b.action === 'remove_photo'
       ? await one(`UPDATE shop_products SET photo_url = NULL, photo_at = NULL, photo_status = 'approved', review_note = $3, reviewed_at = now(), reviewed_by = $4, updated_at = now()
                     WHERE shop_id = $1 AND product_id = $2 RETURNING *`, [shopId, productId, b.note, req.user.id])
       : await one(`UPDATE shop_products SET review_status = 'rejected', photo_status = 'approved', review_note = $3, reviewed_at = now(), reviewed_by = $4, updated_at = now()
                     WHERE shop_id = $1 AND product_id = $2 RETURNING *`, [shopId, productId, b.note, req.user.id]);
   }
-  await audit({ ...act(req), action: b.action === 'approve' ? 'shop_item_approved' : 'shop_item_rejected', entity: 'shop', entityId: shopId,
+  await audit({ ...act(req), action: { approve: 'shop_item_checked', remove_photo: 'shop_item_photo_removed' }[b.action] || 'shop_item_hidden', entity: 'shop', entityId: shopId,
     details: { product_id: productId, price: row.price, note: b.note || undefined } });
   res.json(row);
 });

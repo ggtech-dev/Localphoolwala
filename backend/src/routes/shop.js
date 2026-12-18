@@ -120,13 +120,14 @@ shopRouter.put('/catalog/:productId', async (req, res) => {
   const pid = Number(req.params.productId) || 0;
   const p = await one('SELECT id FROM products WHERE id = $1 AND is_active', [pid]);
   if (!p) throw notFound('Product not found');
-  // a new item (or one the city admin turned down and the shop sends again) waits for approval;
-  // price / stock / on-off changes of an approved item are instant
+  // live straight away ("open by default"); a new item, a new price or an item the city admin hid and the shop fixed
+  // goes on the city admin's "to check" list (submitted_at newer than reviewed_at). Stock / on-off changes are not listed.
   const row = await one(
-    `INSERT INTO shop_products (shop_id, product_id, price, stock_qty, is_available, review_status, submitted_at) VALUES ($1,$2,$3,$4,$5,'pending',now())
+    `INSERT INTO shop_products (shop_id, product_id, price, stock_qty, is_available, review_status, submitted_at) VALUES ($1,$2,$3,$4,$5,'approved',now())
      ON CONFLICT (shop_id, product_id) DO UPDATE SET price = EXCLUDED.price, stock_qty = EXCLUDED.stock_qty, is_available = EXCLUDED.is_available, updated_at = now(),
-       review_status = CASE WHEN shop_products.review_status = 'rejected' THEN 'pending' ELSE shop_products.review_status END,
-       submitted_at = CASE WHEN shop_products.review_status = 'rejected' THEN now() ELSE shop_products.submitted_at END
+       submitted_at = CASE WHEN shop_products.review_status <> 'approved' OR shop_products.price IS DISTINCT FROM EXCLUDED.price THEN now() ELSE shop_products.submitted_at END,
+       review_note = CASE WHEN shop_products.review_status <> 'approved' THEN NULL ELSE shop_products.review_note END,
+       review_status = 'approved'
      RETURNING *`,
     [req.user.id, pid, b.price, b.stock_qty, b.is_available],
   );
@@ -139,9 +140,9 @@ shopRouter.post('/catalog/:productId/photo', upload.single('file'), async (req, 
   const listed = await one('SELECT 1 FROM shop_products WHERE shop_id = $1 AND product_id = $2', [req.user.id, pid]);
   if (!listed) throw notFound('Add this item to your menu first, then add its photo');
   const url = saveUpload(req.file, 'public');
-  // a new photo waits for the city admin (customers see the sample photo meanwhile)
-  const row = await one(`UPDATE shop_products SET photo_url = $3, photo_at = now(), photo_status = 'pending', updated_at = now(),
-                            review_status = CASE WHEN review_status = 'rejected' THEN 'pending' ELSE review_status END
+  // live straight away; the city admin sees it on the "to check" list and can remove it with a note
+  const row = await one(`UPDATE shop_products SET photo_url = $3, photo_at = now(), photo_status = 'approved', updated_at = now(), submitted_at = now(), review_note = NULL,
+                            review_status = 'approved'
                           WHERE shop_id = $1 AND product_id = $2 RETURNING *`, [req.user.id, pid, url]);
   res.json(row);
 });

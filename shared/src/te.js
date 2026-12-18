@@ -408,6 +408,15 @@ export const te = {
   'Platform commission': 'ప్లాట్‌ఫామ్ కమిషన్',
   'Call rider': 'రైడర్‌కు కాల్',
   'Call': 'కాల్',   // shop order card: call the rider
+  // shop items are live by default; the city team can hide one with a note
+  '{n} hidden by the city team': '{n} సిటీ టీమ్ దాచింది',
+  'Pick an item you sell, enter YOUR price and upload YOUR photo — customers see it straight away. The city team checks new items and may hide one with a note.': 'మీరు అమ్మే వస్తువును ఎంచుకోండి, మీ ధర పెట్టి మీ ఫోటో అప్‌లోడ్ చేయండి — కస్టమర్లకు వెంటనే కనిపిస్తుంది. సిటీ టీమ్ కొత్త వస్తువులను చెక్ చేసి, అవసరమైతే కారణంతో దాచవచ్చు.',
+  'Hidden by the city team': 'సిటీ టీమ్ దాచింది',
+  'fix it and save to show it again': 'సరిచేసి సేవ్ చేస్తే మళ్లీ కనిపిస్తుంది',
+  'Added — customers can see it now': 'చేర్చబడింది — కస్టమర్లకు ఇప్పుడే కనిపిస్తుంది',
+  'Saved — customers can see it again': 'సేవ్ అయింది — కస్టమర్లకు మళ్లీ కనిపిస్తుంది',
+  'Add to my menu': 'నా మెనూలో చేర్చు',
+  'Photo saved — customers can see it now': 'ఫోటో సేవ్ అయింది — కస్టమర్లకు ఇప్పుడే కనిపిస్తుంది',
   'Timeline': 'జరిగిన క్రమం',
   // menu
   'flowers': 'పూలు',

@@ -7,40 +7,41 @@ import { api } from '../api.js';
 
 /*
  * Pooja stores pick their items from the company list. When an item is missing they send it here;
- * it reaches customers only after the city team approves it (as a new item, or as an item that is already in the list).
+ * it reaches customers only after the city team approves it. A shop's own items / prices / photos are live straight away
+ * ("open by default"); the city team checks them on the first tab and can hide an item or remove a photo with a note.
  */
 const STATUS = { requested: ['Waiting', 'gold'], approved: ['Approved', 'green'], rejected: ['Not added', 'red'] };
 
 export default function ItemRequests({ onChange }) {
-  useTitle('Item approvals');
+  useTitle('Shop items');
   const [view, setView] = useState('menu');
   return (
     <div className="stack">
-      <Segmented value={view} onChange={setView} options={[{ value: 'menu', label: 'Shop items to approve' }, { value: 'new', label: 'New item requests' }]} />
+      <Segmented value={view} onChange={setView} options={[{ value: 'menu', label: 'Shop items to check' }, { value: 'new', label: 'New item requests' }]} />
       {view === 'menu' ? <MenuApprovals onChange={onChange} /> : <NewItemRequests onChange={onChange} />}
     </div>
   );
 }
 
-/** Items shops put on their menu (own price + photo) and new photos: approve before customers see them */
+/** New / changed shop items (own price + photo) — already live; the city team checks them and can hide one */
 function MenuApprovals({ onChange }) {
   const st = useData(() => api.get('/admin/item-approvals'), [], { pollMs: 30000 });
-  const [reject, setReject] = useState(null);
+  const [reject, setReject] = useState(null);   // { r, action: 'hide' | 'remove_photo' }
   const [price, setPrice] = useState({});
   const [run, busy] = useAction();
   const key = (r) => `${r.shop_id}-${r.product_id}`;
   const done = () => { st.reload(); onChange?.(); };
-  const approve = (r) => run(() => api.post(`/admin/item-approvals/${r.shop_id}/${r.product_id}`, { action: 'approve', ...(price[key(r)] ? { price: Number(price[key(r)]) } : {}) }), 'Approved — customers can see it now').then(done).catch(() => {});
+  const approve = (r) => run(() => api.post(`/admin/item-approvals/${r.shop_id}/${r.product_id}`, { action: 'approve', ...(price[key(r)] ? { price: Number(price[key(r)]) } : {}) }), price[key(r)] ? 'Price corrected — marked as checked' : 'Marked as checked').then(done).catch(() => {});
   return (
     <div className="stack">
-      <div className="alert"><span>✅</span><div>Shops add items with <b>their own price and photo</b>. Nothing reaches customers until you approve it here.
-        Check the photo is real and clear and the price is fair (compare with other shops in the city). You can correct the price before approving.
-        Price changes on items you already approved go live directly.</div></div>
+      <div className="alert"><span>✅</span><div>Shops add items with <b>their own price and photo</b> and customers see them <b>straight away</b>.
+        New items, new prices and new photos show here so you can check them: is the photo real and clear, is the price fair (compare with other shops in the city)?
+        If something is wrong, <b>hide the item</b> or <b>remove the photo</b> with a note — the shop sees your note, fixes it and saves again.</div></div>
       <Async state={st}>
         {(rows) => (rows.length ? (
           <div className="req-grid">
             {rows.map((r) => {
-              const newItem = r.review_status === 'pending';
+              const newItem = !r.reviewed_at;
               const avg = r.city_avg_price ? Number(r.city_avg_price) : null;
               const far = avg && (Number(r.price) > avg * 1.5 || Number(r.price) < avg * 0.5);
               return (
@@ -51,7 +52,7 @@ function MenuApprovals({ onChange }) {
                     <div className="grow" style={{ minWidth: 0 }}>
                       <div className="row between" style={{ alignItems: 'flex-start' }}>
                         <div><b>{r.name}</b>{r.name_te && <div className="muted small">{r.name_te}</div>}</div>
-                        <Badge tone="gold" dot>{newItem ? 'New item' : 'New photo'}</Badge>
+                        <Badge tone="green" dot>{newItem ? 'Live · new' : 'Live · changed'}</Badge>
                       </div>
                       <div className="small mt-s"><b>{money(r.price)}</b> <span className="muted">/ {r.unit_label}{r.mrp ? ` · MRP ${money(r.mrp)}` : ''}</span></div>
                       <div className="small" style={far ? { color: 'var(--red-700)', fontWeight: 600 } : undefined}>
@@ -61,20 +62,21 @@ function MenuApprovals({ onChange }) {
                     </div>
                   </div>
                   <div className="row" style={{ justifyContent: 'flex-end', gap: '.4rem' }}>
-                    {newItem && <Input className="grow" aria-label="Correct the price (optional)" placeholder={`Price ₹ (keep ${Number(r.price)})`} type="number" step="any" value={price[key(r)] || ''} onChange={(e) => setPrice((p) => ({ ...p, [key(r)]: e.target.value }))} />}
-                    <Button size="sm" variant="danger secondary" onClick={() => setReject(r)}>{newItem ? 'Reject' : 'Remove photo'}</Button>
-                    <Button size="sm" loading={busy} onClick={() => approve(r)}>Approve</Button>
+                    {<Input className="grow" aria-label="Correct the price (optional)" placeholder="Fix price ₹" type="number" step="any" value={price[key(r)] || ''} onChange={(e) => setPrice((p) => ({ ...p, [key(r)]: e.target.value }))} />}
+                    {r.photo_url && <Button size="sm" variant="danger secondary" onClick={() => setReject({ r, action: 'remove_photo' })}>Remove photo</Button>}
+                    <Button size="sm" variant="danger secondary" onClick={() => setReject({ r, action: 'hide' })}>Hide item</Button>
+                    <Button size="sm" loading={busy} onClick={() => approve(r)}>Looks fine</Button>
                   </div>
                 </div>
               );
             })}
           </div>
-        ) : <Empty icon="✅" title="Nothing to approve">New shop items and photos show here.</Empty>)}
+        ) : <Empty icon="✅" title="All checked">New shop items, prices and photos show here.</Empty>)}
       </Async>
-      <ReasonDialog open={!!reject} title={reject?.review_status === 'pending' ? `Reject “${reject?.name}” from ${reject?.shop_name}?` : `Remove the new photo of “${reject?.name}”?`}
-        confirmText={reject?.review_status === 'pending' ? 'Reject item' : 'Remove photo'} onClose={() => setReject(null)}
+      <ReasonDialog open={!!reject} title={reject?.action === 'hide' ? `Hide “${reject?.r.name}” of ${reject?.r.shop_name} from customers?` : `Remove the photo of “${reject?.r.name}”? (the item stays on sale)`}
+        confirmText={reject?.action === 'hide' ? 'Hide item' : 'Remove photo'} onClose={() => setReject(null)}
         presets={['Price is too high — please check', 'Please upload a clear photo of your own stock', 'Photo is not of this item', 'Wrong item — pick the right one from the list']}
-        onConfirm={(note) => run(() => api.post(`/admin/item-approvals/${reject.shop_id}/${reject.product_id}`, { action: 'reject', note }), 'Done — the shop sees your note').then(() => { setReject(null); done(); })} />
+        onConfirm={(note) => run(() => api.post(`/admin/item-approvals/${reject.r.shop_id}/${reject.r.product_id}`, { action: reject.action, note }), 'Done — the shop sees your note').then(() => { setReject(null); done(); })} />
     </div>
   );
 }

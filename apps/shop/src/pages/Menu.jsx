@@ -30,7 +30,6 @@ export default function Menu() {
         const low = 0;   // stock no longer hides items
         const out = mine.filter((p) => !p.is_available).length;
         const noPhoto = mine.filter((p) => !p.photo_url).length;
-        const waiting = mine.filter((p) => p.review_status === 'pending' || p.photo_status === 'pending').length;
         const turnedDown = mine.filter((p) => p.review_status === 'rejected').length;
         const warned = mine.filter((p) => p.photo_warning);
         return (
@@ -43,8 +42,7 @@ export default function Menu() {
             {tab === 'mine' && mine.length > 0 && (
               <div className="row wrap small">
                 <Badge tone="green">{tr('{n} selling', { n: mine.filter((p) => p.review_status === 'approved' && p.is_available).length })}</Badge>
-                {waiting > 0 && <Badge tone="gold">⏳ {tr('{n} waiting for approval', { n: waiting })}</Badge>}
-                {turnedDown > 0 && <Badge tone="red">{tr('{n} not approved', { n: turnedDown })}</Badge>}
+                {turnedDown > 0 && <Badge tone="red">{tr('{n} hidden by the city team', { n: turnedDown })}</Badge>}
                 {low > 0 && <Badge tone="gold">{tr('{n} running low', { n: low })}</Badge>}
                 {out > 0 && <Badge tone="red">{tr('{n} sold out / hidden', { n: out })}</Badge>}
                 {noPhoto > 0 && <Badge tone="gold">📷 {tr('{n} without your photo', { n: noPhoto })}</Badge>}
@@ -65,7 +63,7 @@ export default function Menu() {
               </div>
             )}
             {tab === 'mine' && noPhoto > 0 && <div className="alert small"><span>📷</span><div><b>{tr('Add a photo of your own {what}.', { what: word })}</b> {tr('Customers see each shop’s real photo when they compare prices, so a fresh, clear photo wins orders.')} {tr('Tap')} <b>{tr('Edit')}</b> → <b>{tr('Take / upload photo')}</b>.</div></div>}
-            {tab === 'add' && <div className="alert small"><span>💡</span><div>{fruits ? tr('You are a fruit shop: here are all the fruits on LocalPhoolwala.') : pooja ? tr('You are a pooja store: here are all the pooja items on LocalPhoolwala.') : tr('You are a flower shop: here are all the flowers on LocalPhoolwala.')} {tr('Pick an item you sell, enter YOUR price and upload YOUR photo. The city team checks it and approves — then customers see it.')} {tr('Item not in the list?')} <button type="button" className="link-btn" onClick={() => setTab('ask')}>{tr('Send a new item request')}</button>.</div></div>}
+            {tab === 'add' && <div className="alert small"><span>💡</span><div>{fruits ? tr('You are a fruit shop: here are all the fruits on LocalPhoolwala.') : pooja ? tr('You are a pooja store: here are all the pooja items on LocalPhoolwala.') : tr('You are a flower shop: here are all the flowers on LocalPhoolwala.')} {tr('Pick an item you sell, enter YOUR price and upload YOUR photo — customers see it straight away. The city team checks new items and may hide one with a note.')} {tr('Item not in the list?')} <button type="button" className="link-btn" onClick={() => setTab('ask')}>{tr('Send a new item request')}</button>.</div></div>}
             {rows.length === 0 ? (
               <div className="card"><Empty icon={fruits ? '🍎' : pooja ? '🪔' : '🌼'} title={tab === 'mine' ? tr('No items on your menu yet') : tr('No more items to add')} action={tab === 'mine' && <Button className="mt" onClick={() => setTab('add')}>{tr('Pick your {what} from the list', { what: word })}</Button>} /></div>
             ) : (
@@ -76,15 +74,14 @@ export default function Menu() {
                     <div key={p.id} className={`menu-row ${off ? 'off' : ''}`}>
                       <div className="thumb-wrap">
                         {p.photo_url || p.image_url ? <img className="thumb" src={p.photo_url || p.image_url} alt="" loading="lazy" /> : <div className="thumb" />}
-                        {p.listed && (p.photo_warning ? <span className="thumb-tag warned">{tr('Replace photo')}</span> : p.photo_status === 'pending' ? <span className="thumb-tag">⏳ {tr('Photo in review')}</span> : p.photo_url ? <span className="thumb-tag mine">{tr('Your photo')}</span> : <span className="thumb-tag">{tr('No photo')}</span>)}
+                        {p.listed && (p.photo_warning ? <span className="thumb-tag warned">{tr('Replace photo')}</span> : p.photo_url ? <span className="thumb-tag mine">{tr('Your photo')}</span> : <span className="thumb-tag">{tr('No photo')}</span>)}
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <div className="strong ellipsis">{nm(p)}{getLang() === 'te' && p.name_te ? <span className="muted small" style={{ fontWeight: 400 }}> · {p.name}</span> : null}</div>
                         {p.listed ? (
                           <div className="small"><b>{money(p.price)}</b> <span className="muted">{perUnit(p.unit_label, p.unit_grams)}</span> · <span className="muted">{tr('stock')} {p.unit_grams ? qtyLabel(p.stock_qty, p.unit_label, p.unit_grams) : p.stock_qty}</span>{!p.is_available && <> · <span style={{ color: 'var(--red-700)' }}>{tr('hidden')}</span></>}</div>
                         ) : <div className="small muted">{p.unit_grams ? tr('sold per {g}', { g: gramsText(p.unit_grams) }) : p.unit_label}</div>}
-                        {p.listed && p.review_status === 'pending' && <div className="mt-s"><Badge tone="gold">⏳ {tr('Waiting for city team approval')}</Badge></div>}
-                        {p.listed && p.review_status === 'rejected' && <div className="small" style={{ color: 'var(--red-700)' }}>✕ {tr('Not approved')}{p.review_note ? `: ${p.review_note}` : ''} — {tr('edit and save to send again')}</div>}
+                        {p.listed && p.review_status === 'rejected' && <div className="small" style={{ color: 'var(--red-700)' }}>✕ {tr('Hidden by the city team')}{p.review_note ? `: ${p.review_note}` : ''} — {tr('fix it and save to show it again')}</div>}
                         {p.listed && p.review_status === 'approved' && p.review_note && <div className="small" style={{ color: 'var(--red-700)' }}>📷 {tr('City team:')} {p.review_note}</div>}
                       </div>
                       <div className="row" style={{ gap: '.4rem' }}>
@@ -117,7 +114,7 @@ function EditItem({ p, onClose, onSaved, onPhoto }) {
     await run(async () => {
       await api.put(`/shop/catalog/${p.id}`, { price: Number(f.price), stock_qty: Number(f.stock_qty) || 0, is_available: f.is_available });
       if (file) await api.upload(`/shop/catalog/${p.id}/photo`, file);
-    }, isNew || p.review_status === 'rejected' ? tr('Sent to the city team — customers see it after approval') : tr('Saved'));
+    }, isNew ? tr('Added — customers can see it now') : p.review_status === 'rejected' ? tr('Saved — customers can see it again') : tr('Saved'));
     onSaved();
   }
   const stockText = p.unit_grams ? ` = ${qtyLabel(Number(f.stock_qty) || 0, p.unit_label, p.unit_grams)}` : '';
@@ -126,7 +123,7 @@ function EditItem({ p, onClose, onSaved, onPhoto }) {
       footer={<>
         {p.listed && <Button variant="danger secondary" onClick={() => window.confirm(tr('Remove this item from your menu?')) && run(() => api.del(`/shop/catalog/${p.id}`), tr('Removed from menu')).then(onSaved)}>{tr('Remove')}</Button>}
         <div className="grow" />
-        <Button loading={busy} disabled={!(Number(f.price) > 0)} onClick={() => save().catch(() => {})}>{isNew ? tr('Send for approval') : tr('Save')}</Button>
+        <Button loading={busy} disabled={!(Number(f.price) > 0)} onClick={() => save().catch(() => {})}>{isNew ? tr('Add to my menu') : tr('Save')}</Button>
       </>}>
       <div className="stack">
         <div className="row">{p.image_url && <img className="thumb lg" src={p.image_url} alt="" />}<div><b>{p.name}</b>{p.name_te && <div className="te muted">{p.name_te}</div>}<div className="small muted">{p.unit_grams ? tr('Sold in steps of {g}', { g: gramsText(p.unit_grams) }) : tr('One unit = {u}', { u: p.unit_label })}</div></div></div>
@@ -154,11 +151,10 @@ function ItemPhoto({ p, onChanged }) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    try { onChanged(await run(() => api.upload(`/shop/catalog/${p.id}/photo`, file), tr('Photo sent to the city team — customers see it after approval'))); } catch { /* shown */ }
+    try { onChanged(await run(() => api.upload(`/shop/catalog/${p.id}/photo`, file), tr('Photo saved — customers can see it now'))); } catch { /* shown */ }
   };
   return (
     <div className="item-photo">
-      {p.photo_status === 'pending' && <div className="small" style={{ color: 'var(--gold-700)', fontWeight: 600 }}>⏳ {tr('This photo is waiting for city team approval.')}</div>}
       {p.photo_warning && <div className="item-photo-warn">⚠️ <b>{tr('City team:')}</b> {p.photo_warning}. {tr('This photo is hidden from customers — please upload a fresh, clear photo of today’s stock.')}</div>}
       <div className="item-photo-pic">
         {p.photo_url ? <img src={p.photo_url} alt={`${tr('Your photo')}: ${p.name}`} /> : <div className="none"><Icon name="camera" size={26} /><span>{tr('No photo yet')}</span></div>}

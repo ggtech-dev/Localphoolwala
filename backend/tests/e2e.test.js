@@ -1552,7 +1552,7 @@ test('33. sign-up has no format rules: odd bank details, no pincode / address / 
   assert.equal(ag.lat, null, 'no guessed location: the live one comes when the rider goes online');
 });
 
-test('34. shop items need city admin approval: own price + photo → waiting → approved → customers see it', async () => {
+test('34. shop items are live by default: own price + photo show at once; the city admin checks, hides with a note or removes a photo', async () => {
   AUTO_APPROVE = false;
   try {
     const t = S.shopAT;   // shop A (C was rejected in test 3, B suspended in test 20)
@@ -1560,38 +1560,51 @@ test('34. shop items need city admin approval: own price + photo → waiting →
     const cat = await ok(call('GET', '/api/shop/catalog', { token: t }));
     assert.ok(cat.products.every((p) => !('suggested_price' in p) && !('mrp' in p)), 'the shop does not see company prices or MRP');
     const item = cat.products.find((p) => !p.listed);
-    const added = await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 999.5, stock_qty: 5, is_available: true } }));
-    assert.equal(added.review_status, 'pending');
     const pub = () => ok(call('GET', `/api/public/products/${item.id}?lat=${near(0, 0).lat}&lng=${near(0, 0).lng}`));
-    assert.ok(!(await pub()).shops.some((x) => x.id === shopId), 'a waiting item is not shown to customers');
-    // the city admin sees it with the city's average price, rejects with a note
-    const list = await ok(call('GET', '/api/admin/item-approvals', { token: S.adminT }));
-    const w = list.find((r) => r.shop_id === shopId && r.product_id === item.id);
-    assert.ok(w && w.review_status === 'pending');
-    await fails(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'reject' } }), 400, /what the shop should fix/);
-    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'reject', note: 'Price is too high — please check' } }));
+    const shown = async () => (await pub()).shops.find((x) => x.id === shopId);
+    const toCheck = async () => (await ok(call('GET', '/api/admin/item-approvals', { token: S.adminT }))).find((r) => r.shop_id === shopId && r.product_id === item.id);
+    // added → live at once, and on the admin's "to check" list
+    const added = await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 99.5, stock_qty: 5, is_available: true } }));
+    assert.equal(added.review_status, 'approved');
+    assert.equal(n((await shown())?.price), 99.5, 'a new item is shown to customers straight away');
+    assert.ok(await toCheck(), 'and the city admin sees it to check');
+    // "looks fine" (with a price correction) takes it off the list
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve', price: 55 } }));
+    assert.equal(n((await shown()).price), 55);
+    assert.ok(!(await toCheck()), 'checked items leave the list');
+    // a stock change is not listed again, a price change is
+    await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 55, stock_qty: 9, is_available: true } }));
+    assert.ok(!(await toCheck()), 'stock changes are not re-checked');
+    await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 58, stock_qty: 9, is_available: true } }));
+    assert.equal(n((await shown()).price), 58, 'a new price is live at once');
+    assert.ok(await toCheck(), 'and listed for the admin');
+    // the admin hides it with a note → hidden; the shop sees the note, fixes and saves → shown again and listed again
+    await fails(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'hide' } }), 400, /what the shop should fix/);
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'hide', note: 'Price is too high — please check' } }));
+    assert.ok(!(await shown()), 'hidden from customers');
     let mine = (await ok(call('GET', '/api/shop/catalog', { token: t }))).products.find((p) => p.id === item.id);
     assert.equal(mine.review_status, 'rejected');
     assert.match(mine.review_note, /too high/);
-    // the shop changes the price → waiting again → the admin approves (and corrects the price)
-    assert.equal((await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 60, stock_qty: 5, is_available: true } }))).review_status, 'pending');
-    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve', price: 55 } }));
-    const shown = (await pub()).shops.find((x) => x.id === shopId);
-    assert.ok(shown, 'approved item is shown');
-    assert.equal(n(shown.price), 55);
-    // after approval a price change is instant
-    await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 58, stock_qty: 5, is_available: true } }));
-    assert.equal(n((await pub()).shops.find((x) => x.id === shopId).price), 58);
-    // a new photo waits: customers see no shop photo until it is approved
+    await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 50, stock_qty: 9, is_available: true } }));
+    assert.equal(n((await shown()).price), 50, 'fixed by the shop → shown again');
+    mine = (await ok(call('GET', '/api/shop/catalog', { token: t }))).products.find((p) => p.id === item.id);
+    assert.equal(mine.review_note, null);
+    assert.ok(await toCheck(), 'and back on the admin list');
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve' } }));
+    // a new photo is shown at once; the admin can remove it with a note, the item stays on sale
     const fs = await import('node:fs');
     const webp = fs.readFileSync(new URL('../seed/images/products/flowers-loose/loose-desi-roses.webp', import.meta.url));
     const fd = new FormData(); fd.append('file', new Blob([webp], { type: 'image/webp' }), 'photo');
     const up = await fetch(`${API}/api/shop/catalog/${item.id}/photo`, { method: 'POST', headers: { authorization: `Bearer ${t}` }, body: fd });
     assert.equal(up.status, 200);
-    assert.equal((await pub()).shops.find((x) => x.id === shopId).item_photo_url, null, 'photo hidden while waiting');
-    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve' } }));
-    assert.ok((await pub()).shops.find((x) => x.id === shopId).item_photo_url, 'photo shown after approval');
-    // a new-item request from a FLOWER shop (not only pooja stores), no MRP
+    assert.ok((await shown()).item_photo_url, 'the shop photo is shown straight away');
+    assert.ok(await toCheck(), 'and listed for the admin');
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'remove_photo', note: 'Blurry photo — please take a clear one' } }));
+    const after = await shown();
+    assert.ok(after && !after.item_photo_url, 'photo removed, item still on sale');
+    mine = (await ok(call('GET', '/api/shop/catalog', { token: t }))).products.find((p) => p.id === item.id);
+    assert.match(mine.review_note, /Blurry/);
+    // a new-item request (an item not in the list) still goes to the city team; any shop type may ask
     const fd2 = new FormData(); fd2.append('name', 'QA Special Garland'); fd2.append('price', '250');
     const rq = await fetch(`${API}/api/shop/item-requests`, { method: 'POST', headers: { authorization: `Bearer ${t}` }, body: fd2 });
     assert.equal(rq.status, 201, await rq.text());

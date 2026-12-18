@@ -22,7 +22,7 @@ export default function Dashboard({ dash }) {
             <Link to="/price-requests" className={`alert-tile ${c.price_requests_waiting ? 'hot' : ''}`}><span className="n">{c.price_requests_waiting}</span><div><b>🪔 Pooja price requests</b><div className="small muted">call shops, send the customer a price</div></div></Link>
             <Link to="/subscriptions" className={`alert-tile ${c.subscriptions_waiting ? 'hot' : ''}`}><span className="n">{c.subscriptions_waiting}</span><div><b>🌼 Daily flower plans to handle</b><div className="small muted">{c.subscriptions_active} active · {c.subscription_drops_left} packs still to deliver today</div></div></Link>
             <Link to="/partners" className={`alert-tile ${c.agents_pending ? 'hot' : ''}`}><span className="n">{c.agents_pending}</span><div><b>Partners to approve</b><div className="small muted">{c.agents_approved} approved · {c.agents_online} online</div></div></Link>
-            {c.item_requests_waiting > 0 && <Link to="/item-requests" className="alert-tile hot"><span className="n">{c.item_requests_waiting}</span><div><b>✅ Shop items to approve</b><div className="small muted">shop prices, photos and new items · live after you approve</div></div></Link>}
+            {c.item_requests_waiting > 0 && <Link to="/item-requests" className="alert-tile hot"><span className="n">{c.item_requests_waiting}</span><div><b>✅ Shop items to check</b><div className="small muted">new shop items, prices and photos · already live, hide if wrong</div></div></Link>}
           </div>
 
           <div className="stats">
