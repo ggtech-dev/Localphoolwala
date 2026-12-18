@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Async, DataTable, Segmented, AccountStatus, Avatar, Badge } from '@phoolwala/shared/ui.jsx';
+import { Link } from 'react-router-dom';
+import { Async, DataTable, Segmented, AccountStatus, Avatar, Badge, useAction } from '@phoolwala/shared/ui.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
 import { useTitle } from '@phoolwala/shared/shell.jsx';
 import { money, fmtDate } from '@phoolwala/shared/format.js';
@@ -17,6 +18,10 @@ export default function Shops({ onChange }) {
   const [type, setType] = useState('');
   const [open, setOpen] = useState(null);
   const st = useData(() => api.get(`/admin/shops?status=${status}`), [status], { pollMs: 30000 });
+  const areas = useData(() => api.get('/admin/areas'), []);
+  const [run] = useAction();
+  const areaList = (areas.data?.areas || []).filter((a) => a.is_active);
+  const noArea = (st.data || []).filter((s) => !s.area_id && s.status !== 'rejected').length;
   return (
     <div className="stack">
       <div className="row wrap between">
@@ -26,6 +31,7 @@ export default function Shops({ onChange }) {
         </div>
         <span className="small muted">Sales and orders are for the last 30 days</span>
       </div>
+      {noArea > 0 && <div className="alert warn small"><span>📍</span><div><b>{noArea} shop(s) have no area.</b> Their location came from a map pin, which can be wrong. Choose each shop's area in the <b>Area</b> column — customers' distance is then measured from that area. <Link to="/areas">Manage areas</Link></div></div>}
       <Async state={st}>
         {(all) => {
           const rows = type ? all.filter((s) => s.shop_type === type) : all;
@@ -34,6 +40,16 @@ export default function Shops({ onChange }) {
             { key: 'shop_name', label: 'Shop', render: (s) => <div className="row"><Avatar name={s.shop_name} src={s.photo_url} square /><div><b>{s.shop_name}</b><div className="tiny muted">{s.code} · {s.owner_name}</div></div></div> },
             { key: 'shop_type', label: 'Sells', render: (s) => ({ fruits: '🍎 Fruits', pooja: '🪔 Pooja' }[s.shop_type] || '🌸 Flowers') },
             { key: 'phone', label: 'Phone' },
+            { key: 'area_name', label: 'Area', render: (s) => (
+              <span onClick={(e) => e.stopPropagation()} role="presentation">
+                <select className={`input input-sm ${s.area_id ? '' : 'invalid'}`} value={s.area_id || ''} aria-label={`Area of ${s.shop_name}`}
+                  onChange={(e) => e.target.value && run(() => api.put(`/admin/shops/${s.id}/area`, { area_id: Number(e.target.value) }), 'Shop area saved').then(st.reload)}>
+                  <option value="">Choose area</option>
+                  {areaList.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  {s.area_id && !areaList.some((a) => a.id === s.area_id) && <option value={s.area_id}>{s.area_name}</option>}
+                </select>
+              </span>
+            ) },
             { key: 'status', label: 'Status', render: (s) => <AccountStatus status={s.status} /> },
             { key: 'accepting', label: 'Now', render: (s) => (s.status === 'approved' ? <Badge tone={s.accepting ? 'green' : ''}>{s.accepting ? 'Taking orders' : 'Closed'}</Badge> : '–') },
             { key: 'menu_items', label: 'Menu', num: true },

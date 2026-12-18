@@ -61,17 +61,18 @@ export function MapView({ markers = [], className = '', route = false, center, z
  * Drag the map under a fixed centre pin to choose a point. "Use my location" jumps to GPS.
  * value: { lat, lng } | null — onChange({ lat, lng })
  */
-export function LocationPicker({ value, onChange, className = 'tall', autoLocate = false }) {
+export function LocationPicker({ value, onChange, className = 'tall', autoLocate = false, zoom }) {
   const el = useRef(null);
   const map = useRef(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [acc, setAcc] = useState(null);   // GPS accuracy in metres after "Use my location"
   const cb = useRef(onChange);
   cb.current = onChange;
 
   useEffect(() => {
     const start = value?.lat ? [value.lat, value.lng] : [18.1018, 78.852];
-    map.current = L.map(el.current, { zoomControl: true, scrollWheelZoom: true }).setView(start, value?.lat ? 17 : 14);
+    map.current = L.map(el.current, { zoomControl: true, scrollWheelZoom: true }).setView(start, zoom ?? (value?.lat ? 17 : 14));
     L.tileLayer(TILES, { attribution: ATTR, maxZoom: 19 }).addTo(map.current);
     map.current.on('moveend', () => {
       const c = map.current.getCenter();
@@ -87,7 +88,8 @@ export function LocationPicker({ value, onChange, className = 'tall', autoLocate
     setBusy(true); setErr('');
     try {
       const p = await getPosition();
-      map.current?.setView([p.lat, p.lng], 17);
+      setAcc(p.accuracy ?? null);
+      map.current?.setView([p.lat, p.lng], p.accuracy > 300 ? 15 : 18);
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 
@@ -100,7 +102,9 @@ export function LocationPicker({ value, onChange, className = 'tall', autoLocate
           {busy ? <span className="spinner sm" /> : <Icon name="location" size={16} />} {tr('Use my location')}
         </button>
       </div>
-      {err ? <div className="small" style={{ color: 'var(--red-700)' }}>{err}</div> : <div className="hint small muted">{tr('Move the map so the pin sits exactly on the door.')}</div>}
+      {err ? <div className="small" style={{ color: 'var(--red-700)' }}>{err}</div>
+        : acc > 100 ? <div className="small" style={{ color: 'var(--gold-700)', fontWeight: 600 }}>⚠️ {tr('Your location is only approximate (±{m} m). Zoom in and move the map so the pin sits exactly on your door.', { m: Math.round(acc) })}</div>
+        : <div className="hint small muted">{tr('Move the map so the pin sits exactly on the door.')}</div>}
     </div>
   );
 }

@@ -15,7 +15,7 @@ export async function loadOrder(orderId, viewer) {
   const col = SCOPE_COLUMN[viewer.role];
   const o = await one(
     `SELECT o.*, s.shop_name, s.phone AS shop_phone, s.address_line AS shop_address, s.landmark AS shop_landmark,
-            s.lat AS shop_lat, s.lng AS shop_lng, s.code AS shop_code,
+            s.lat AS shop_lat, s.lng AS shop_lng, (s.pin_at IS NOT NULL) AS shop_pin_exact, (SELECT a.name FROM areas a WHERE a.id = s.area_id) AS shop_area, (SELECT f2.name FROM franchises f2 WHERE f2.id = s.franchise_id) AS shop_city, s.code AS shop_code,
             c.name AS customer_name, c.phone AS customer_phone,
             a.name AS agent_name, a.phone AS agent_phone, a.vehicle_type AS agent_vehicle, a.vehicle_number AS agent_vehicle_number,
             a.lat AS agent_lat, a.lng AS agent_lng, a.location_at AS agent_location_at, a.code AS agent_code,
@@ -61,7 +61,7 @@ async function loadGroup(o, role) {
   const { rows: parts } = await query(
     `SELECT x.id, x.order_no, x.status, x.shop_id, x.items_total, x.delivery_fee, x.total, x.accepted_at, x.ready_at, x.picked_up_at,
             x.cancel_reason, (x.id = g.lead_order_id) AS is_lead,
-            s.shop_name, s.shop_type, s.phone AS shop_phone, s.address_line AS shop_address, s.landmark AS shop_landmark, s.lat AS shop_lat, s.lng AS shop_lng,
+            s.shop_name, s.shop_type, s.phone AS shop_phone, s.address_line AS shop_address, s.landmark AS shop_landmark, s.lat AS shop_lat, s.lng AS shop_lng, (s.pin_at IS NOT NULL) AS shop_pin_exact, (SELECT a.name FROM areas a WHERE a.id = s.area_id) AS shop_area, (SELECT f2.name FROM franchises f2 WHERE f2.id = s.franchise_id) AS shop_city,
             COALESCE((SELECT json_agg(json_build_object('product_id', oi.product_id, 'product_name', oi.product_name, 'unit_label', oi.unit_label, 'unit_grams', oi.unit_grams, 'quantity', oi.quantity,
                                                         'unit_price', oi.unit_price, 'line_total', oi.line_total) ORDER BY oi.id)
                         FROM order_items oi WHERE oi.order_id = x.id), '[]') AS items

@@ -27,8 +27,8 @@ export default function Menu() {
         const base = tab === 'mine' ? mine : products.filter((p) => !p.listed);
         const words = q.toLowerCase().split(/\s+/).filter(Boolean);
         const rows = base.filter((p) => (!cat || p.category_ids?.includes(cat)) && words.every((w) => `${p.name} ${p.name_te || ''}`.toLowerCase().includes(w)));
-        const low = mine.filter((p) => p.is_available && p.stock_qty > 0 && p.stock_qty <= 5).length;
-        const out = mine.filter((p) => !p.is_available || p.stock_qty === 0).length;
+        const low = 0;   // stock no longer hides items
+        const out = mine.filter((p) => !p.is_available).length;
         const noPhoto = mine.filter((p) => !p.photo_url).length;
         const warned = mine.filter((p) => p.photo_warning);
         return (
@@ -68,7 +68,7 @@ export default function Menu() {
             ) : (
               <div className="card pad-0">
                 {rows.map((p) => {
-                  const off = p.listed && (!p.is_available || p.stock_qty === 0);
+                  const off = p.listed && !p.is_available;
                   return (
                     <div key={p.id} className={`menu-row ${off ? 'off' : ''}`}>
                       <div className="thumb-wrap">
@@ -78,11 +78,11 @@ export default function Menu() {
                       <div style={{ minWidth: 0 }}>
                         <div className="strong ellipsis">{nm(p)}{getLang() === 'te' && p.name_te ? <span className="muted small" style={{ fontWeight: 400 }}> · {p.name}</span> : null}</div>
                         {p.listed ? (
-                          <div className="small"><b>{money(p.price)}</b> <span className="muted">{perUnit(p.unit_label, p.unit_grams)}</span> · {p.stock_qty === 0 ? <span style={{ color: 'var(--red-700)' }}>{tr('out of stock')}</span> : <span className={p.stock_qty <= 5 ? '' : 'muted'} style={p.stock_qty <= 5 ? { color: 'var(--gold-700)', fontWeight: 600 } : undefined}>{tr('stock')} {p.unit_grams ? qtyLabel(p.stock_qty, p.unit_label, p.unit_grams) : p.stock_qty}</span>}{!p.is_available && <> · <span style={{ color: 'var(--red-700)' }}>{tr('hidden')}</span></>}{p.mrp ? <span className="muted"> · MRP {money(p.mrp)}</span> : null}</div>
+                          <div className="small"><b>{money(p.price)}</b> <span className="muted">{perUnit(p.unit_label, p.unit_grams)}</span> · <span className="muted">{tr('stock')} {p.unit_grams ? qtyLabel(p.stock_qty, p.unit_label, p.unit_grams) : p.stock_qty}</span>{!p.is_available && <> · <span style={{ color: 'var(--red-700)' }}>{tr('hidden')}</span></>}{p.mrp ? <span className="muted"> · MRP {money(p.mrp)}</span> : null}</div>
                         ) : <div className="small muted">{p.unit_grams ? tr('sold per {g}', { g: gramsText(p.unit_grams) }) : p.unit_label}{p.suggested_price ? ` · ${tr('usual price {amount}', { amount: money(p.suggested_price) })}` : ''}{p.mrp ? ` · MRP ${money(p.mrp)}` : ''}</div>}
                       </div>
                       <div className="row" style={{ gap: '.4rem' }}>
-                        {p.listed && <Switch checked={p.is_available && p.stock_qty > 0} disabled={p.stock_qty === 0} onChange={(v) => run(() => api.put(`/shop/catalog/${p.id}`, { price: p.price, stock_qty: p.stock_qty, is_available: v }), v ? tr('Now selling') : tr('Hidden from customers')).then(data.reload)} />}
+                        {p.listed && <Switch checked={p.is_available} onChange={(v) => run(() => api.put(`/shop/catalog/${p.id}`, { price: p.price, stock_qty: p.stock_qty, is_available: v }), v ? tr('Now selling') : tr('Hidden from customers')).then(data.reload)} />}
                         <Button size="sm" variant={p.listed ? 'secondary' : 'soft'} onClick={() => setEdit(p)}>{p.listed ? tr('Edit') : tr('Add')}</Button>
                       </div>
                     </div>

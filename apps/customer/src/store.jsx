@@ -28,7 +28,7 @@ function upgrade(c) {
 const line = (product) => ({
   name: product.name, name_te: product.name_te || null, price: product.price, unit_label: product.unit_label, unit_grams: product.unit_grams,
   image_url: product.image_url, department: product.department || null,
-  max_qty: Math.min(product.max_qty || 50, product.stock_qty ?? 999),
+  max_qty: product.max_qty || 50,   // stock does not limit orders (only the shop's on/off switch)
 });
 
 export function StoreProvider({ children }) {

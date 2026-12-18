@@ -162,7 +162,7 @@ adminRouter.get('/shops', async (req, res) => {
   const { from, to } = dateRange({ from: todayIST(-29) });
   const { rows } = await query(
     `SELECT s.id, s.code, s.shop_name, s.shop_type, s.owner_name, s.phone, s.address_line, s.pincode, s.status, s.status_reason, s.is_open, s.created_at, s.reviewed_at,
-            s.photo_url, s.lat, s.lng, fn_shop_accepting(s.id) AS accepting,
+            s.photo_url, s.lat, s.lng, fn_shop_accepting(s.id) AS accepting, s.area_id, (SELECT a.name FROM areas a WHERE a.id = s.area_id) AS area_name, s.pin_at,
             (SELECT count(*) FROM shop_products sp WHERE sp.shop_id = s.id) AS menu_items,
             r.orders AS orders_30d, r.delivered AS delivered_30d, r.items_total AS sales_30d, r.rating, r.balance_due
        FROM shops s JOIN fn_report_shops($1, $2, $3) r ON r.shop_id = s.id
@@ -171,6 +171,76 @@ adminRouter.get('/shops', async (req, res) => {
     [fid(req), from, to, status],
   );
   res.json(rows);
+});
+
+// ---------------------------------------------------------------------------
+// Areas: the list shops pick from when they sign up (no map). Position = where customers' distance is measured from.
+// ---------------------------------------------------------------------------
+const AREA = z.object({
+  name: zText(80).min(2, 'enter the area name'),
+  name_te: zOptText(80),
+  pincode: z.string().trim().regex(/^[1-9]\d{5}$/, 'enter a 6-digit pincode').optional().or(z.literal('')),
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  is_active: z.boolean().optional(),
+});
+async function checkInCity(req, lat, lng) {
+  const f = await one('SELECT fn_distance_km(center_lat, center_lng, $2, $3) AS d, service_radius_km FROM franchises WHERE id = $1', [fid(req), lat, lng]);
+  if (Number(f.d) > Number(f.service_radius_km)) throw badRequest(`This point is ${Number(f.d).toFixed(1)} km from the city centre — outside the city service area (${Number(f.service_radius_km)} km)`);
+}
+
+adminRouter.get('/areas', async (req, res) => {
+  const { rows } = await query(
+    `SELECT a.*, (SELECT count(*)::int FROM shops s WHERE s.area_id = a.id) AS shops
+       FROM areas a WHERE a.franchise_id = $1 ORDER BY a.is_active DESC, a.sort_order, a.name`, [fid(req)]);
+  const city = await one('SELECT name, center_lat, center_lng, service_radius_km FROM franchises WHERE id = $1', [fid(req)]);
+  res.json({ city, areas: rows });
+});
+
+adminRouter.post('/areas', async (req, res) => {
+  const b = parse(AREA, req.body);
+  await checkInCity(req, b.lat, b.lng);
+  const dup = await one('SELECT id FROM areas WHERE franchise_id = $1 AND lower(trim(name)) = lower(trim($2))', [fid(req), b.name]);
+  if (dup) throw conflict('An area with this name is already in the list');
+  const row = await one(
+    `INSERT INTO areas (franchise_id, name, name_te, pincode, lat, lng, sort_order)
+     VALUES ($1, $2, $3, $4, $5, $6, COALESCE((SELECT max(sort_order) FROM areas WHERE franchise_id = $1), 0) + 10) RETURNING *`,
+    [fid(req), b.name, b.name_te, b.pincode || null, b.lat, b.lng]);
+  await audit({ ...act(req), action: 'area_added', entity: 'area', entityId: row.id, details: { name: row.name } });
+  res.status(201).json(row);
+});
+
+adminRouter.put('/areas/:id', async (req, res) => {
+  const b = parse(AREA, req.body);
+  await checkInCity(req, b.lat, b.lng);
+  const dup = await one('SELECT id FROM areas WHERE franchise_id = $1 AND lower(trim(name)) = lower(trim($2)) AND id <> $3', [fid(req), b.name, Number(req.params.id) || 0]);
+  if (dup) throw conflict('An area with this name is already in the list');
+  const row = await tx(async (c) => {
+    const { rows: [a] } = await c.query(
+      `UPDATE areas SET name = $3, name_te = $4, pincode = $5, lat = $6, lng = $7, is_active = COALESCE($8, is_active), updated_at = now()
+        WHERE id = $1 AND franchise_id = $2 RETURNING *`,
+      [Number(req.params.id) || 0, fid(req), b.name, b.name_te, b.pincode || null, b.lat, b.lng, b.is_active ?? null]);
+    if (!a) throw notFound('Area not found');
+    // shops of this area move with it
+    await c.query('UPDATE shops SET lat = $2, lng = $3, updated_at = now() WHERE area_id = $1 AND pin_at IS NULL', [a.id, a.lat, a.lng]);
+    return a;
+  });
+  await audit({ ...act(req), action: 'area_updated', entity: 'area', entityId: row.id, details: { name: row.name, is_active: row.is_active } });
+  res.json(row);
+});
+
+/** Put a shop in an area (fixes a shop whose map pin was wrong) */
+adminRouter.put('/shops/:id/area', async (req, res) => {
+  const b = parse(z.object({ area_id: zId }), req.body);
+  const a = await one('SELECT * FROM areas WHERE id = $1 AND franchise_id = $2', [b.area_id, fid(req)]);
+  if (!a) throw notFound('Area not found');
+  // a shop that saved its exact GPS position keeps it; otherwise it moves to the area
+  const row = await one(`UPDATE shops SET area_id = $2, lat = CASE WHEN pin_at IS NULL THEN $3 ELSE lat END, lng = CASE WHEN pin_at IS NULL THEN $4 ELSE lng END, updated_at = now()
+                          WHERE id = $1 AND franchise_id = $5 RETURNING id, area_id, lat, lng, pin_at`,
+    [Number(req.params.id) || 0, a.id, a.lat, a.lng, fid(req)]);
+  if (!row) throw notFound('Shop not found');
+  await audit({ ...act(req), action: 'shop_area_set', entity: 'shop', entityId: row.id, details: { area: a.name } });
+  res.json({ ...row, area_name: a.name });
 });
 
 /** Warn a shop about one item photo (damaged flowers, blurry, wrong flower…). Hidden from customers until replaced. */

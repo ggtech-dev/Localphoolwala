@@ -6,6 +6,7 @@ import { Icon } from '@phoolwala/shared/icons.jsx';
 import { Timeline } from '@phoolwala/shared/orders.jsx';
 import { money, fmtTime, fmtDateTime, fmtDay, qtyLabel, km, VEHICLES } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
+import { ShopPin } from '../components/ShopPin.jsx';
 import { useT, tr } from '@phoolwala/shared/i18n.jsx';
 
 const TABS = [
@@ -39,6 +40,7 @@ export default function Orders({ onChange }) {
 
   return (
     <div className="stack">
+      {user.status === 'approved' && <ShopPin compact />}
       <div className={`open-bar ${user.is_open ? 'on' : ''}`}>
         <div style={{ fontSize: '1.8rem' }}>{user.is_open ? '🟢' : '🔴'}</div>
         <div className="grow">

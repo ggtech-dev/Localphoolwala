@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { Button, Input, UploadButton, useAction, Badge, Modal, AccountStatus } from '@phoolwala/shared/ui.jsx';
-import { LocationPicker } from '@phoolwala/shared/map.jsx';
+import { useEffect, useState } from 'react';
+import { Button, Input, UploadButton, useAction, Badge, Modal, AccountStatus, Select } from '@phoolwala/shared/ui.jsx';
 import { useSession } from '@phoolwala/shared/shell.jsx';
 import { Icon } from '@phoolwala/shared/icons.jsx';
 import { money , feeRange } from '@phoolwala/shared/format.js';
 import { AlertsSetting } from '@phoolwala/shared/alerts.jsx';
 import { api } from '../api.js';
+import { ShopPin } from '../components/ShopPin.jsx';
 import { useT, tr } from '@phoolwala/shared/i18n.jsx';
 
 const DOCS = [
@@ -46,7 +46,8 @@ export function Documents() {
 export default function Profile({ alerts }) {
   const { user, setUser, signOut, refresh } = useSession();
   const [f, setF] = useState(() => ({ ...user, opens_at: user.opens_at?.slice(0, 5), closes_at: user.closes_at?.slice(0, 5) }));
-  const [pt, setPt] = useState({ lat: Number(user.lat), lng: Number(user.lng) });
+  const [areas, setAreas] = useState([]);
+  useEffect(() => { api.get('/shop/areas').then(setAreas).catch(() => {}); }, []);
   const [pw, setPw] = useState(null);
   const [run, busy] = useAction();
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -55,7 +56,7 @@ export default function Profile({ alerts }) {
     e.preventDefault();
     const s = await run(() => api.put('/shop/me', {
       shop_name: f.shop_name, owner_name: f.owner_name, email: f.email || '', address_line: f.address_line, landmark: f.landmark, pincode: f.pincode,
-      lat: pt.lat, lng: pt.lng, opens_at: f.opens_at, closes_at: f.closes_at, prep_minutes: Number(f.prep_minutes),
+      area_id: Number(f.area_id), opens_at: f.opens_at, closes_at: f.closes_at, prep_minutes: Number(f.prep_minutes),
       gstin: f.gstin, trade_licence_no: f.trade_licence_no, bank_account_name: f.bank_account_name, bank_account_no: f.bank_account_no || '', bank_ifsc: f.bank_ifsc || '', upi_id: f.upi_id,
     }), tr('Shop details saved'));
     setUser({ ...user, ...s });
@@ -89,8 +90,10 @@ export default function Profile({ alerts }) {
           <Input label={tr('Closes at')} type="time" value={f.closes_at} onChange={set('closes_at')} />
           <Input label={tr('Packing time (minutes)')} type="number" min="1" max="240" value={f.prep_minutes} onChange={set('prep_minutes')} hint={tr('Used for the delivery time customers see')} />
         </div>
-        <div className="label">{tr('Shop location')}</div>
-        <LocationPicker value={pt} onChange={setPt} className="short" />
+        <Select label={tr('Area')} required value={f.area_id ? String(f.area_id) : ''} onChange={set('area_id')}
+          hint={tr('Your area is not in the list? Call the city team to add it.')}
+          options={[{ value: '', label: tr('Choose area') }, ...areas.map((a) => ({ value: String(a.id), label: a.name_te ? `${a.name} · ${a.name_te}` : a.name }))]} />
+        {user.status === 'approved' && <ShopPin />}
         <Input label={tr('Address')} value={f.address_line} onChange={set('address_line')} required />
         <div className="form-grid">
           <Input label={tr('Landmark')} value={f.landmark || ''} onChange={set('landmark')} />

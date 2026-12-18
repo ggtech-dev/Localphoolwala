@@ -267,7 +267,7 @@ async function dropsFor(where, params) {
   const { rows } = await query(
     `SELECT d.id, d.day, d.status, d.packed_at, d.delivered_at, d.note, d.shop_amount, d.shop_id, d.agent_id,
             s.id AS subscription_id, s.sub_no, s.title, s.items, s.time_slot, s.address, s.drop_lat, s.drop_lng,
-            c.name AS customer_name, c.phone AS customer_phone, sh.shop_name, sh.address_line AS shop_address, sh.lat AS shop_lat, sh.lng AS shop_lng,
+            c.name AS customer_name, c.phone AS customer_phone, sh.shop_name, sh.address_line AS shop_address, sh.lat AS shop_lat, sh.lng AS shop_lng, (sh.pin_at IS NOT NULL) AS shop_pin_exact, sh.landmark AS shop_landmark, (SELECT a.name FROM areas a WHERE a.id = sh.area_id) AS shop_area,
             a.name AS agent_name, f.code AS franchise_code
        FROM subscription_deliveries d JOIN subscriptions s ON s.id = d.subscription_id
        JOIN customers c ON c.id = s.customer_id JOIN shops sh ON sh.id = d.shop_id JOIN franchises f ON f.id = s.franchise_id

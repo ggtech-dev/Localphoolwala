@@ -418,3 +418,4 @@ html[lang="te"] body { line-height: 1.55; }
 .topbar-inner .brand { min-width: 0; flex: 0 1 auto; }
 .topbar-inner .brand > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 400px) { .topbar-inner .brand { font-size: .95rem; gap: .4rem; } .topbar-inner .brand img { width: 30px; height: 30px; } }
+.input.input-sm { padding: .3rem .5rem; min-height: 34px; font-size: .85rem; min-width: 150px; max-width: 200px; }

@@ -40,6 +40,14 @@ const money = (v) => Math.round(Number(v) * 100) / 100;
 
 const S = {};   // shared state between steps
 
+// Shops sign up by AREA (no map): the city admin's area list. Creates (once) an area at this point and returns its id.
+const areaIds = new Map();
+async function areaAt(loc) {
+  const k = `${loc.lat},${loc.lng}`;
+  if (!areaIds.has(k)) areaIds.set(k, (await ok(call('POST', '/api/admin/areas', { token: S.adminT, body: { name: `QA Area ${k}`, pincode: '500001', ...loc } }), 201)).id);
+  return areaIds.get(k);
+}
+
 after(async () => {
   // Remove everything the test created (QAT and QAU cities)
   const ids = (await query(`SELECT id FROM franchises WHERE code IN ('QAT','QAU')`)).rows.map((r) => r.id);
@@ -56,6 +64,7 @@ after(async () => {
     await query(`DELETE FROM payouts WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM audit_log WHERE franchise_id = ANY($1) OR (entity IN ('shop','agent') AND entity_id IN (SELECT id FROM shops WHERE franchise_id = ANY($1) UNION SELECT id FROM agents WHERE franchise_id = ANY($1)))`, [ids]);
     await query(`DELETE FROM shops WHERE franchise_id = ANY($1)`, [ids]);
+    await query(`DELETE FROM areas WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM agents WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM admins WHERE franchise_id = ANY($1)`, [ids]);
     await query(`DELETE FROM franchises WHERE id = ANY($1)`, [ids]);
@@ -88,15 +97,25 @@ test('2. head office creates the city admins (manager + staff)', async () => {
 });
 
 test('3. shops sign up in the shop app and are reviewed by the city admin', async () => {
-  const shop = (i, loc, extra = {}) => call('POST', '/api/auth/shop/register', { body: {
+  const shop = async (i, loc, extra = {}) => call('POST', '/api/auth/shop/register', { body: {
     shop_name: `QA Flowers ${i}`, owner_name: `Owner ${i}`, phone: phone(10 + i), password: PW,
-    address_line: `${i} Main Road, QA Town`, pincode: '500001', ...loc, opens_at: '00:00', closes_at: '23:59', ...extra } });
-  await fails(shop(9, { lat: 12.97, lng: 77.59 }), 400, /not started in this area/);           // Bengaluru: no city there
+    address_line: `${i} Main Road, QA Town`, pincode: '500001', area_id: await areaAt(loc), opens_at: '00:00', closes_at: '23:59', ...extra } });
+  // no area → refused; an area must be inside the city; a hidden area cannot be picked
+  await fails(call('POST', '/api/auth/shop/register', { body: { shop_name: 'No Area', owner_name: 'Nobody', phone: phone(19), password: PW, address_line: '9 Main Road, QA Town', pincode: '500001' } }), 400);
+  await fails(call('POST', '/api/admin/areas', { token: S.adminT, body: { name: 'Bengaluru', lat: 12.97, lng: 77.59 } }), 400, /outside the city/);
+  const hidden = await areaAt(near(0.03, 0.03));
+  const h = (await ok(call('GET', '/api/admin/areas', { token: S.adminT }))).areas.find((a) => a.id === hidden);
+  await ok(call('PUT', `/api/admin/areas/${hidden}`, { token: S.adminT, body: { name: h.name, lat: h.lat, lng: h.lng, is_active: false } }));
+  await fails(shop(9, near(0.03, 0.03)), 400, /choose your area/);
+  assert.ok(!(await ok(call('GET', '/api/public/areas'))).cities.find((c) => c.code === 'QAT').areas.some((a) => a.id === hidden), 'hidden area is not offered');
   S.shopA = await ok(shop(1, near(0.002, 0.002)), 201);
   S.shopB = await ok(shop(2, near(0.010, -0.004)), 201);
   S.shopC = await ok(shop(3, near(-0.006, 0.006)), 201);
   assert.match(S.shopA.shop.code, /^QAT-S\d{3}$/);
-  await fails(call('POST', '/api/auth/shop/register', { body: { shop_name: 'Dup', owner_name: 'Dup', phone: phone(11), password: PW, address_line: 'Somewhere 1', pincode: '500001', ...near(0, 0) } }), 409, /already registered/);
+  await fails(call('POST', '/api/auth/shop/register', { body: { shop_name: 'Dup', owner_name: 'Dup', phone: phone(11), password: PW, address_line: 'Somewhere 1', pincode: '500001', area_id: await areaAt(near(0.002, 0.002)) } }), 409, /already registered/);
+  assert.equal(n(S.shopA.shop.id) > 0, true);
+  const pos = await one('SELECT lat, lng, area_id FROM shops WHERE id = $1', [S.shopA.shop.id]);
+  assert.deepEqual([n(pos.lat), n(pos.lng)], [near(0.002, 0.002).lat, near(0.002, 0.002).lng], 'shop sits at its area');
   S.shopAT = S.shopA.token; S.shopBT = S.shopB.token; S.shopCT = S.shopC.token;
 
   // pending shops cannot work yet
@@ -185,7 +204,7 @@ test('7. "Rose Bouquet" shows every nearby shop with price, distance and time', 
   assert.equal(far.shops.length, 0);
 });
 
-test('8. cart quote, minimum order and stock limits', async () => {
+test('8. cart quote, minimum order; stock never blocks (only the shop on/off switch)', async () => {
   const t = S.cust1.token;
   const q = await ok(call('POST', '/api/customer/quote', { token: t, body: { shop_id: S.shopA.shop.id, address_id: S.addr1.id,
     items: [{ product_id: S.rose.id, quantity: 2 }, { product_id: S.jasmine.id, quantity: 4 }] } }));
@@ -194,8 +213,10 @@ test('8. cart quote, minimum order and stock limits', async () => {
   assert.equal(n(q.total), 1190);
   await fails(call('POST', '/api/customer/orders', { token: t, body: { shop_id: S.shopA.shop.id, address_id: S.addr1.id, payment_method: 'cod',
     items: [{ product_id: S.jasmine.id, quantity: 1 }] } }), 400, /Minimum order/);
-  await fails(call('POST', '/api/customer/quote', { token: t, body: { shop_id: S.shopA.shop.id, address_id: S.addr1.id,
-    items: [{ product_id: S.rose.id, quantity: 11 }] } }), 400, /Only 10 left/);
+  // more than the stock number is fine now: flowers are cut fresh, the shop's on/off switch is what stops an item
+  const big = await ok(call('POST', '/api/customer/quote', { token: t, body: { shop_id: S.shopA.shop.id, address_id: S.addr1.id,
+    items: [{ product_id: S.rose.id, quantity: 11 }] } }));
+  assert.equal(n(big.lines[0].quantity), 11);
   await fails(call('POST', '/api/customer/quote', { token: t, body: { shop_id: S.shopC.shop.id, address_id: S.addr1.id,
     items: [{ product_id: S.rose.id, quantity: 1 }] } }), 400, /not taking orders/);
   await fails(call('POST', '/api/customer/orders', { token: t, body: { shop_id: S.shopA.shop.id, address_id: S.addr2.id, payment_method: 'cod',
@@ -357,18 +378,22 @@ test('14. nobody online → "no partner" alert; admin cancels after the shop acc
   for (const a of [S.ag1, S.ag2]) await ok(call('POST', '/api/agent/status', { token: a.token, body: { online: true, ...near(0.006, 0.002) } }));
 });
 
-test('15. race: two customers buy the last bunch at the same moment → only one succeeds', async () => {
+test('15. two customers buy the last bunch at the same moment → both succeed (stock never blocks)', async () => {
   await ok(call('PUT', `/api/shop/catalog/${S.rose.id}`, { token: S.shopBT, body: { price: 520, stock_qty: 1, is_available: true } }));
   const body = (addr) => ({ shop_id: S.shopB.shop.id, address_id: addr, payment_method: 'cod', items: [{ product_id: S.rose.id, quantity: 1 }] });
   const [r1, r2] = await Promise.all([
     call('POST', '/api/customer/orders', { token: S.cust1.token, body: body(S.addr1.id) }),
     call('POST', '/api/customer/orders', { token: S.cust2.token, body: body(S.addr2.id) }),
   ]);
-  const codes = [r1.status, r2.status].sort();
-  assert.deepEqual(codes, [201, 400], JSON.stringify([r1.data, r2.data]));
-  S.raceOrder = r1.status === 201 ? r1.data : r2.data;
-  const cat = await ok(call('GET', '/api/shop/catalog', { token: S.shopBT }));
+  // stock no longer limits orders: both customers get the rose, the stock number stops at 0
+  assert.deepEqual([r1.status, r2.status], [201, 201], JSON.stringify([r1.data, r2.data]));
+  S.raceOrder = r1.data;
+  let cat = await ok(call('GET', '/api/shop/catalog', { token: S.shopBT }));
   assert.equal(cat.products.find((p) => p.id === S.rose.id).stock_qty, 0);
+  // the rose stays visible to customers at stock 0 (hidden only when the shop turns it off)
+  const pub = await ok(call('GET', `/api/public/products/${S.rose.id}?lat=${near(0,0).lat}&lng=${near(0,0).lng}`));
+  assert.equal(pub.shops.find((x) => x.id === S.shopB.shop.id)?.in_stock, true);
+  await ok(call('POST', `/api/customer/orders/${r2.data.id}/cancel`, { token: S.cust2.token, body: { reason: 'test: second order' } }));
 });
 
 test('16. race: two riders accept the same order at the same moment → only one gets it', async () => {
@@ -445,7 +470,7 @@ test('18. reports for every role add up to the rupee', async () => {
   assert.ok(expect.cash_collected > 0 && expect.upi_collected > 0, 'both cash and UPI deliveries happened');
   assert.equal(money(expect.cash_collected + expect.upi_collected), expect.gross_sales);
   // this test placed 8 orders: 4 delivered, 3 cancelled (customer, shop timeout, admin), 1 rejected by the shop
-  assert.deepEqual([expect.orders, expect.delivered, expect.cancelled, expect.rejected], [8, 4, 3, 1]);
+  assert.deepEqual([expect.orders, expect.delivered, expect.cancelled, expect.rejected], [9, 4, 4, 1]);   // incl. the second "last bunch" order (cancelled) from step 15
 
   const today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   const range = `from=${today}&to=${today}`;
@@ -930,9 +955,9 @@ test('25. "Get your price": the city team quotes after calling shops, the custom
 
 test('26. fruits: a fruit shop signs up, sees only fruits, the customer buys fruits from it', async () => {
   // sign-up asks what the shop sells; only flowers / fruits are accepted
-  const reg = (i, type) => call('POST', '/api/auth/shop/register', { body: {
+  const reg = async (i, type) => call('POST', '/api/auth/shop/register', { body: {
     shop_name: `QA Fruits ${i}`, shop_type: type, owner_name: `Fruit Owner ${i}`, phone: phone(40 + i), password: PW,
-    address_line: `${i} Market Road, QA Town`, pincode: '500001', ...near(0.001, 0.004), opens_at: '00:00', closes_at: '23:59' } });
+    address_line: `${i} Market Road, QA Town`, pincode: '500001', area_id: await areaAt(near(0.001, 0.004)), opens_at: '00:00', closes_at: '23:59' } });
   await fails(reg(9, 'vegetables'), 400);
   const fs = await ok(reg(1, 'fruits'), 201);
   assert.equal(fs.shop.shop_type, 'fruits');
@@ -1287,9 +1312,9 @@ test('29. phone alerts: riders and shops can turn alerts on and off; a phone fol
 
 test('30. pooja stores: their own item list with MRP, new items need the city team, one rider brings flowers + pooja items together', async () => {
   // --- a pooja store signs up and sees only pooja items (100+), each with an MRP ----------------------------------
-  const reg = (i, loc) => call('POST', '/api/auth/shop/register', { body: {
+  const reg = async (i, loc) => call('POST', '/api/auth/shop/register', { body: {
     shop_name: `QA Pooja ${i}`, shop_type: 'pooja', owner_name: `Pooja Owner ${i}`, phone: phone(50 + i), password: PW,
-    address_line: `${i} Temple Street, QA Town`, pincode: '500001', ...loc, opens_at: '00:00', closes_at: '23:59' } });
+    address_line: `${i} Temple Street, QA Town`, pincode: '500001', area_id: await areaAt(loc), opens_at: '00:00', closes_at: '23:59' } });
   const ps = await ok(reg(1, near(0.0012, 0.0005)), 201);
   const far = await ok(reg(2, near(0.045, 0.0)), 201);            // ~5 km from the flower shop: too far for one rider
   const PT = ps.token;
@@ -1449,7 +1474,7 @@ test('31. test accounts: the city manager removes a shop or rider with no orders
   // a "(Test)" shop and rider that never took an order
   const sh = await ok(call('POST', '/api/auth/shop/register', { body: {
     shop_name: 'QA Demo Flowers (Test)', owner_name: 'Demo Owner', phone: phone(90), password: PW,
-    address_line: '90 Main Road, QA Town', pincode: '500001', ...near(0.003, 0.001), opens_at: '00:00', closes_at: '23:59' } }), 201);
+    address_line: '90 Main Road, QA Town', pincode: '500001', area_id: await areaAt(near(0.003, 0.001)), opens_at: '00:00', closes_at: '23:59' } }), 201);
   await ok(call('POST', `/api/admin/shops/${sh.shop.id}/review`, { token: S.adminT, body: { action: 'approve' } }));
   const someFlower = (await ok(call('GET', '/api/shop/catalog', { token: sh.token }))).products[0];
   await ok(call('PUT', `/api/shop/catalog/${someFlower.id}`, { token: sh.token, body: { price: 20, stock_qty: 5, is_available: true } }));
@@ -1472,4 +1497,32 @@ test('31. test accounts: the city manager removes a shop or rider with no orders
   const log = await one(`SELECT details FROM audit_log WHERE action = 'removed' AND entity = 'shop' AND entity_id = $1`, [sh.shop.id]);
   assert.equal(log.details.name, 'QA Demo Flowers (Test)');
   assert.match(log.details.reason, /real shops/);
+});
+
+test('32. exact shop pin: the owner saves the phone GPS at the shop; riders get the shop area + exact flag; area moves skip pinned shops', async () => {
+  const t = S.shopAT;
+  const at = near(0.0023, 0.0019);
+  await fails(call('POST', '/api/shop/me/pin', { token: t, body: { ...at, accuracy: 900 } }), 400, /not exact yet/);
+  await fails(call('POST', '/api/shop/me/pin', { token: t, body: { lat: 12.97, lng: 77.59, accuracy: 10 } }), 400, /outside the city/);
+  await fails(call('POST', '/api/shop/me/pin', { token: t, body: { ...near(0.08, 0.0), accuracy: 10 } }), 400, /km from/);
+  const me = await ok(call('POST', '/api/shop/me/pin', { token: t, body: { ...at, accuracy: 12 } }));
+  assert.ok(me.pin_at);
+  assert.deepEqual([n(me.lat), n(me.lng)], [at.lat, at.lng]);
+  // the order the rider sees carries the shop's area and the exact flag
+  const o = await one('SELECT id FROM orders WHERE shop_id = $1 ORDER BY id DESC LIMIT 1', [S.shopA.shop.id]);
+  const d = await ok(call('GET', `/api/admin/orders/${o.id}`, { token: S.adminT }));
+  assert.equal(d.shop_pin_exact, true);
+  assert.match(String(d.shop_area), /^QA Area/);
+  // moving the area does not move a shop that saved its exact pin
+  const areaId = (await one('SELECT area_id FROM shops WHERE id = $1', [S.shopA.shop.id])).area_id;
+  const ar = (await ok(call('GET', '/api/admin/areas', { token: S.adminT }))).areas.find((x) => x.id === areaId);
+  await ok(call('PUT', `/api/admin/areas/${areaId}`, { token: S.adminT, body: { name: ar.name, lat: n(ar.lat) + 0.001, lng: ar.lng } }));
+  const pos = await one('SELECT lat, lng FROM shops WHERE id = $1', [S.shopA.shop.id]);
+  assert.deepEqual([n(pos.lat), n(pos.lng)], [at.lat, at.lng]);
+  // the profile save keeps the exact pin too
+  const p = await ok(call('GET', '/api/shop/me', { token: t }));
+  await ok(call('PUT', '/api/shop/me', { token: t, body: { shop_name: p.shop_name, owner_name: p.owner_name, address_line: p.address_line, pincode: p.pincode, area_id: areaId,
+    opens_at: p.opens_at.slice(0, 5), closes_at: p.closes_at.slice(0, 5), prep_minutes: p.prep_minutes } }));
+  const pos2 = await one('SELECT lat, lng FROM shops WHERE id = $1', [S.shopA.shop.id]);
+  assert.deepEqual([n(pos2.lat), n(pos2.lng)], [at.lat, at.lng]);
 });

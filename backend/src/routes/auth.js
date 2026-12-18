@@ -49,9 +49,7 @@ const shopSignup = z.object({
   address_line: zText(200).min(5, 'enter the shop address'),
   landmark: zOptText(120),
   pincode: zPincode,
-  lat: zLat,
-  lng: zLng,
-  franchise_id: zId.optional(),
+  area_id: zId,   // shops pick their area from the city admin's list (no map)
   gstin: zOptText(20),
   trade_licence_no: zOptText(40),
   bank_account_name: zOptText(80),
@@ -73,14 +71,19 @@ async function franchiseFor(lat, lng, requested) {
 
 authRouter.post('/shop/register', async (req, res) => {
   const b = parse(shopSignup, req.body);
-  const fid = await franchiseFor(b.lat, b.lng, b.franchise_id);
+  const area = await one(
+    `SELECT a.id, a.franchise_id, a.lat, a.lng, f.status FROM areas a JOIN franchises f ON f.id = a.franchise_id WHERE a.id = $1 AND a.is_active`, [b.area_id]);
+  if (!area) throw badRequest('Please choose your area from the list');
+  if (area.status !== 'active') throw badRequest('This city is not taking new partners right now');
+  const fid = area.franchise_id;
+  b.lat = area.lat; b.lng = area.lng;
   const row = await one(
     `INSERT INTO shops (franchise_id, code, shop_name, owner_name, phone, email, password_hash, address_line, landmark, pincode, lat, lng,
-                        gstin, trade_licence_no, bank_account_name, bank_account_no, bank_ifsc, upi_id, opens_at, closes_at, shop_type)
-     VALUES ($1, fn_next_code($1,'S'), $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17, COALESCE($18::time,'06:00'), COALESCE($19::time,'21:00'), $20)
+                        gstin, trade_licence_no, bank_account_name, bank_account_no, bank_ifsc, upi_id, opens_at, closes_at, shop_type, area_id)
+     VALUES ($1, fn_next_code($1,'S'), $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17, COALESCE($18::time,'06:00'), COALESCE($19::time,'21:00'), $20, $21)
      RETURNING id, franchise_id, code, shop_type`,
     [fid, b.shop_name, b.owner_name, b.phone, b.email || null, await hash(b.password), b.address_line, b.landmark, b.pincode, b.lat, b.lng,
-     b.gstin, b.trade_licence_no, b.bank_account_name, b.bank_account_no || null, b.bank_ifsc || null, b.upi_id, b.opens_at || null, b.closes_at || null, b.shop_type],
+     b.gstin, b.trade_licence_no, b.bank_account_name, b.bank_account_no || null, b.bank_ifsc || null, b.upi_id, b.opens_at || null, b.closes_at || null, b.shop_type, area.id],
   );
   await audit({ franchiseId: fid, actorType: 'shop', actorId: row.id, action: 'registered', entity: 'shop', entityId: row.id });
   res.status(201).json({ token: signToken('shop', row.id), shop: row });

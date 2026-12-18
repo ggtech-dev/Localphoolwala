@@ -564,4 +564,23 @@ export const te = {
   'Packing': 'ప్యాక్ చేస్తున్నారు',
   'Picked up — next shop': 'తీసుకున్నారు — తర్వాతి షాప్',
   'all {n} shops together': '{n} షాపులకు కలిపి',
+  // shop area dropdown (Dec 18, 2026)
+  'Area': 'ప్రాంతం',
+  'Choose city': 'పట్టణం ఎంచుకోండి',
+  'Choose area': 'ప్రాంతం ఎంచుకోండి',
+  'Choose city first': 'ముందు పట్టణం ఎంచుకోండి',
+  'Choose your city and area': 'మీ పట్టణం, ప్రాంతం ఎంచుకోండి',
+  'Loading…': 'లోడ్ అవుతోంది…',
+  'Choose your city and the area your shop is in. Your area is not in the list? Choose the nearest one and call the city team to add it.': 'మీ పట్టణం, మీ షాప్ ఉన్న ప్రాంతం ఎంచుకోండి. మీ ప్రాంతం లిస్ట్‌లో లేదా? దగ్గరలోని ప్రాంతం ఎంచుకుని, జోడించమని సిటీ టీమ్‌కు ఫోన్ చేయండి.',
+  'Your area is not in the list? Call the city team to add it.': 'మీ ప్రాంతం లిస్ట్‌లో లేదా? జోడించమని సిటీ టీమ్‌కు ఫోన్ చేయండి.',
+  // exact pins (Dec 18, 2026)
+  'Exact shop location saved — riders will come straight to your shop': 'షాప్ సరైన లొకేషన్ సేవ్ అయింది — రైడర్లు నేరుగా మీ షాప్‌కు వస్తారు',
+  'Exact shop location saved.': 'షాప్ సరైన లొకేషన్ సేవ్ అయింది.',
+  'Riders navigate straight to your shop.': 'రైడర్లు నేరుగా మీ షాప్‌కు దారి చూసుకుంటారు.',
+  'Help riders find your shop:': 'రైడర్లు మీ షాప్ కనుక్కోవడానికి సహాయం చేయండి:',
+  'stand inside or at the door of your shop with this phone, turn on location (GPS), and tap the button once.': 'ఈ ఫోన్‌తో మీ షాప్ లోపల లేదా గుమ్మం దగ్గర నిలబడి, లొకేషన్ (GPS) ఆన్ చేసి, ఈ బటన్ ఒక్కసారి నొక్కండి.',
+  'Save again (I am at my shop)': 'మళ్ళీ సేవ్ చేయండి (నేను షాప్ దగ్గర ఉన్నాను)',
+  'I am at my shop — save exact location': 'నేను షాప్ దగ్గర ఉన్నాను — సరైన లొకేషన్ సేవ్ చేయండి',
+  'Map shows the area only — call the shop for the exact place': 'మ్యాప్‌లో ప్రాంతం మాత్రమే ఉంది — సరైన చోటు కోసం షాప్‌కు ఫోన్ చేయండి',
+  'Your location is only approximate (±{m} m). Zoom in and move the map so the pin sits exactly on your door.': 'మీ లొకేషన్ సుమారుగా మాత్రమే ఉంది (±{m} మీ). జూమ్ చేసి, పిన్ సరిగ్గా మీ ఇంటి గుమ్మం మీద ఉండేలా మ్యాప్ జరపండి.',
 };

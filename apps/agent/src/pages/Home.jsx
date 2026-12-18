@@ -155,7 +155,7 @@ function CurrentTrip({ o, reload }) {
           return (
             <div key={s.id} className={`trip-step ${got ? 'dim' : ''}`}>
               <div className="kicker">{g ? t('Step 1 · Pick up {k} of {n}', { k: k + 1, n: stops.length }) : t('Step 1 · Pick up')}{got && <> · ✓ {t('Collected')}</>}</div>
-              <div className="row top"><Avatar name={s.shop_name} square /><div className="grow"><b>{s.shop_name}</b><div className="small muted">{s.shop_address}{s.shop_landmark ? `, ${s.shop_landmark}` : ''}</div></div>{g && !got && <Badge tone={s.status === 'ready' ? 'green' : 'gold'}>{s.status === 'ready' ? t('Packed') : t('Packing')}</Badge>}</div>
+              <div className="row top"><Avatar name={s.shop_name} square /><div className="grow"><b>{s.shop_name}</b><div className="small muted">{s.shop_address}{s.shop_landmark ? `, ${s.shop_landmark}` : ''}{s.shop_area ? ` · ${s.shop_area}` : ''}</div>{!s.shop_pin_exact && <div className="tiny" style={{ color: 'var(--gold-700)', fontWeight: 600 }}>📍 {t('Map shows the area only — call the shop for the exact place')}</div>}</div>{g && !got && <Badge tone={s.status === 'ready' ? 'green' : 'gold'}>{s.status === 'ready' ? t('Packed') : t('Packing')}</Badge>}</div>
               <div className="small" style={{ background: 'var(--fill)', borderRadius: 12, padding: '.6rem .8rem' }}>
                 {s.items.map((i, n) => <div key={i.product_id ?? n}>• {qtyLabel(i.quantity, i.unit_label, i.unit_grams)} {i.product_name}</div>)}
               </div>

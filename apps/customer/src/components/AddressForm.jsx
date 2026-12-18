@@ -9,6 +9,7 @@ export function AddressForm({ initial, start, onSaved, onCancel }) {
   const { user } = useSession();
   const [f, setF] = useState(() => initial || { label: 'Home', contact_name: user?.name || '', contact_phone: user?.phone || '', line1: '', landmark: '', city: '', pincode: '' });
   const [pt, setPt] = useState(initial ? { lat: Number(initial.lat), lng: Number(initial.lng) } : start || null);
+  const [sure, setSure] = useState(!!initial);   // customer confirms the pin is on their door
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -25,7 +26,12 @@ export function AddressForm({ initial, start, onSaved, onCancel }) {
 
   return (
     <form className="stack" onSubmit={save}>
-      <LocationPicker value={pt} onChange={setPt} className="short" autoLocate={!initial && !start} />
+      <div className="small strong">📍 Put the pin exactly on your house — the delivery partner's Google Maps goes straight to it</div>
+      <LocationPicker value={pt} onChange={(p) => { setPt(p); if (initial && pt && (Math.abs(p.lat - pt.lat) > 1e-5 || Math.abs(p.lng - pt.lng) > 1e-5)) setSure(false); }} className="tall" autoLocate={!initial && !start} />
+      <label className="row small" style={{ gap: '.5rem', alignItems: 'flex-start', cursor: 'pointer' }}>
+        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} required style={{ marginTop: 3, width: 18, height: 18 }} />
+        <span><b>The pin is exactly on my house / gate</b> (zoom in to check) · <span lang="te">పిన్ సరిగ్గా నా ఇంటి దగ్గర ఉంది</span></span>
+      </label>
       <div className="chips">
         {['Home', 'Work', 'Parents', 'Temple', 'Other'].map((l) => <button type="button" key={l} className={`chip ${f.label === l ? 'active' : ''}`} onClick={() => setF((x) => ({ ...x, label: l }))}>{l}</button>)}
       </div>
@@ -42,7 +48,7 @@ export function AddressForm({ initial, start, onSaved, onCancel }) {
       <ErrorBox error={err} />
       <div className="row">
         {onCancel && <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>}
-        <Button type="submit" className="grow" loading={busy} disabled={!pt}>Save address</Button>
+        <Button type="submit" className="grow" loading={busy} disabled={!pt || !sure}>Save address</Button>
       </div>
     </form>
   );

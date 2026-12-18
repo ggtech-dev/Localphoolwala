@@ -28,7 +28,7 @@ async function franchiseAt(p) {
 // Shops near a point that are approved (open or closed); $1 lat, $2 lng, $3 franchise id
 const NEARBY_SHOPS = `
   SELECT s.id, s.code, s.shop_name, s.shop_type, s.address_line, s.landmark, s.photo_url, s.prep_minutes, s.opens_at, s.closes_at,
-         s.lat, s.lng,
+         s.lat, s.lng, s.is_open,
          fn_distance_km(s.lat, s.lng, $1, $2) AS distance_km,
          fn_shop_accepting(s.id) AS accepting,
          fn_eta_minutes(s.prep_minutes, fn_distance_km(s.lat, s.lng, $1, $2)) AS eta_minutes,
@@ -49,6 +49,17 @@ publicRouter.get('/locate', async (req, res) => {
   const f = await franchiseAt(p);
   const { rows: cities } = await query(`SELECT name, district FROM franchises WHERE status = 'active' ORDER BY name`);
   res.json({ franchise: f, cities });
+});
+
+/** Areas of every active city, for the shop sign-up dropdown (managed by the city admin) */
+publicRouter.get('/areas', async (_req, res) => {
+  const { rows } = await query(
+    `SELECT f.id, f.name, f.code,
+            COALESCE((SELECT json_agg(json_build_object('id', a.id, 'name', a.name, 'name_te', a.name_te, 'pincode', a.pincode) ORDER BY a.sort_order, a.name)
+                        FROM areas a WHERE a.franchise_id = f.id AND a.is_active), '[]') AS areas
+       FROM franchises f WHERE f.status = 'active' ORDER BY f.name`,
+  );
+  res.json({ cities: rows });
 });
 
 /** List of active franchises (for shop / partner sign-up) */
@@ -73,8 +84,9 @@ publicRouter.get('/catalog', async (req, res) => {
     `WITH near AS (${f ? NEARBY_SHOPS : 'SELECT NULL::int AS id, NULL::boolean AS accepting WHERE false'}),
           offers AS (
             SELECT sp.product_id, min(sp.price) AS min_price, count(*) AS shop_count
-              FROM shop_products sp JOIN near ON near.id = sp.shop_id AND near.accepting
-             WHERE sp.is_available AND sp.stock_qty > 0
+              -- shown unless the shop owner turned the item off or closed the shop (stock and shop hours do not hide items)
+              FROM shop_products sp JOIN near ON near.id = sp.shop_id AND near.is_open
+             WHERE sp.is_available
              GROUP BY sp.product_id)
      SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.mrp,
             CASE WHEN pr.department = 'pooja' THEN pr.description END AS description,
@@ -102,9 +114,9 @@ publicRouter.get('/products/:id', async (req, res) => {
   let shops = [];
   if (f) {
     ({ rows: shops } = await query(
-      `SELECT near.*, sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_url END AS item_photo_url, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_at END AS item_photo_at, (sp.is_available AND sp.stock_qty > 0) AS in_stock
+      `SELECT near.*, sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_url END AS item_photo_url, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_at END AS item_photo_at, sp.is_available AS in_stock
          FROM (${NEARBY_SHOPS}) near JOIN shop_products sp ON sp.shop_id = near.id AND sp.product_id = $4
-        ORDER BY (near.accepting AND sp.is_available AND sp.stock_qty > 0) DESC, near.distance_km, sp.price`,
+        ORDER BY (near.accepting AND sp.is_available) DESC, near.distance_km, sp.price`,
       [p.lat, p.lng, f.id, product.id],
     ));
   }
@@ -118,7 +130,7 @@ publicRouter.get('/shops', async (req, res) => {
   const f = await franchiseAt(p);
   if (!f) return res.json({ franchise: null, shops: [] });
   const { rows } = await query(
-    `SELECT near.*, (SELECT count(*) FROM shop_products sp WHERE sp.shop_id = near.id AND sp.is_available AND sp.stock_qty > 0) AS item_count
+    `SELECT near.*, (SELECT count(*) FROM shop_products sp WHERE sp.shop_id = near.id AND sp.is_available) AS item_count
        FROM (${NEARBY_SHOPS}) near WHERE ($4::text IS NULL OR near.shop_type = $4) ORDER BY near.accepting DESC, near.distance_km`,
     [p.lat, p.lng, f.id, type],
   );
@@ -143,11 +155,11 @@ publicRouter.get('/shops/:id', async (req, res) => {
   const { rows: menu } = await query(
     `SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.max_qty, pr.image_url, pr.mrp,
             CASE WHEN pr.department = 'pooja' THEN pr.description END AS description,
-            sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_url END AS shop_photo_url, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_at END AS shop_photo_at, (sp.is_available AND sp.stock_qty > 0) AS in_stock,
+            sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_url END AS shop_photo_url, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_at END AS shop_photo_at, sp.is_available AS in_stock,
             (SELECT array_agg(pc.category_id) FROM product_categories pc WHERE pc.product_id = pr.id) AS category_ids
        FROM shop_products sp JOIN products pr ON pr.id = sp.product_id AND pr.is_active
       WHERE sp.shop_id = $1
-      ORDER BY (sp.is_available AND sp.stock_qty > 0) DESC, pr.sort_order, pr.id`,
+      ORDER BY sp.is_available DESC, pr.sort_order, pr.id`,
     [shop.id],
   );
   res.json({ shop, menu });

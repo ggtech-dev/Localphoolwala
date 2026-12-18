@@ -64,13 +64,13 @@ export default function Shop() {
                       {m.name_te && <span className="te muted small">{m.name_te}</span>}
                       <div><span className="strong" style={{ fontFamily: 'var(--font-display)' }}>{money(m.price)}</span> <span className="muted small">{perUnit(m.unit_label, m.unit_grams)}</span>{m.mrp && Number(m.mrp) > Number(m.price) && <> <s className="mrp">MRP {money(m.mrp)}</s></>}</div>
                       {m.description?.startsWith('Includes:') && <span className="tiny muted kit-line">{m.description}</span>}
-                      {!m.in_stock ? <span className="small" style={{ color: 'var(--red-700)' }}>Sold out today</span> : m.stock_qty <= 5 ? <span className="small" style={{ color: 'var(--gold-700)' }}>Only {m.stock_qty} left</span> : null}
+                      {!m.in_stock ? <span className="small" style={{ color: 'var(--red-700)' }}>Not available today</span> : null}
                       {qty > 0 && m.unit_grams && <span className="tiny muted">In cart: {qtyLabel(qty, m.unit_label, m.unit_grams)}</span>}
                     </div>
                     <div>
                       <div className="pic">{m.image_url && <img src={m.image_url} alt="" loading="lazy" />}</div>
                       <div className="add-wrap">
-                        {qty > 0 ? <QtyStepper value={qty} max={Math.min(m.max_qty, m.stock_qty)} onChange={(v) => store.setQty(s, m, v)} />
+                        {qty > 0 ? <QtyStepper value={qty} max={m.max_qty} onChange={(v) => store.setQty(s, m, v)} />
                           : <button className="add-btn" disabled={!m.in_stock || !canOrder} onClick={() => store.setQty(s, m, 1)}>ADD</button>}
                       </div>
                     </div>

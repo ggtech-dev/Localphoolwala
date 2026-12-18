@@ -17,6 +17,7 @@ import Audit from './pages/Audit.jsx';
 import PriceRequests from './pages/PriceRequests.jsx';
 import Subscriptions from './pages/Subscriptions.jsx';
 import ItemRequests from './pages/ItemRequests.jsx';
+import Areas from './pages/Areas.jsx';
 
 export default function App() {
   return <Gate signIn={<SignIn />}><Console /></Gate>;
@@ -38,6 +39,7 @@ function Console() {
           { to: '/subscriptions', label: 'Daily flower plans', icon: 'calendar', count: c.subscriptions_waiting || null },
           { section: 'Partners' },
           { to: '/shops', label: 'Shops', icon: 'store', count: c.shops_pending || null },
+          { to: '/areas', label: 'Areas', icon: 'pin' },
           { to: '/item-requests', label: 'Item requests', icon: 'temple', count: c.item_requests_waiting || null },
           { to: '/partners', label: 'Delivery partners', icon: 'bike', count: c.agents_pending || null },
           { to: '/customers', label: 'Customers', icon: 'users' },
@@ -55,6 +57,7 @@ function Console() {
           <Route path="/price-requests" element={<PriceRequests onChange={dash.reload} />} />
           <Route path="/subscriptions" element={<Subscriptions onChange={dash.reload} />} />
           <Route path="/shops" element={<Shops onChange={dash.reload} />} />
+          <Route path="/areas" element={<Areas />} />
           <Route path="/item-requests" element={<ItemRequests onChange={dash.reload} />} />
           <Route path="/partners" element={<Partners onChange={dash.reload} />} />
           <Route path="/customers" element={<Customers />} />

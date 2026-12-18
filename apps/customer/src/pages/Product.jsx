@@ -35,7 +35,7 @@ export default function Product() {
         const withPhoto = [...live, ...off].filter((s) => s.item_photo_url);
         const shown = withPhoto.find((s) => s.id === pick)
           || [...live].sort(SORTS.cheap).find((s) => s.item_photo_url) || withPhoto[0] || null;
-        const lineFor = (s) => ({ ...p, price: s.price, stock_qty: s.stock_qty, image_url: s.item_photo_url || p.image_url });
+        const lineFor = (s) => ({ ...p, price: s.price, image_url: s.item_photo_url || p.image_url });
         return (
           <div className="stack-lg">
             <div className="page-head" style={{ marginBottom: 0 }}>
@@ -86,7 +86,7 @@ export default function Product() {
                   {franchise && !shops.length && <Empty icon={p.department === 'fruits' ? '🍎' : p.department === 'pooja' ? '🪔' : '🥀'} title="No shop near you sells this yet">Try a similar {p.department === 'fruits' ? 'fruit' : p.department === 'pooja' ? 'item' : 'flower'}, or check again later.</Empty>}
                   {live.map((s) => {
                     const qty = store.qtyOf(s.id, p.id);
-                    const max = Math.min(p.max_qty, s.stock_qty);
+                    const max = p.max_qty;
                     return (
                       <div key={s.id} className={`offer-row with-photo ${Number(s.price) === cheapest && live.length > 1 ? 'best' : ''}`}>
                         <ShopThumb s={s} on={s.id === shown?.id} onPick={() => setPick(s.id)} />
@@ -98,7 +98,6 @@ export default function Product() {
                           <div className="meta">
                             <span><Icon name="pin" />{km(s.distance_km)}</span>
                             <span><Icon name="clock" />{s.eta_minutes} min</span>
-                            {s.stock_qty <= 5 && <span style={{ color: 'var(--red-700)' }}>Only {s.stock_qty} left</span>}
                           </div>
                           <div><span className="price">{money(s.price)}</span> <span className="muted small">{perUnit(p.unit_label, p.unit_grams)}</span>{p.mrp && Number(p.mrp) > Number(s.price) && <> <s className="mrp">MRP {money(p.mrp)}</s></>}</div>
                         </Link>

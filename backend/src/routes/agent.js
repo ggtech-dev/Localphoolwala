@@ -92,7 +92,7 @@ agentRouter.get('/feed', requireApproved, async (req, res) => {
                                                                     'item_count', (SELECT count(*) FROM order_items oi WHERE oi.order_id = x.id)) ORDER BY (x.id = o.id) DESC, x.id)
                                                    FROM orders x JOIN shops sx ON sx.id = x.shop_id WHERE x.group_id = o.group_id AND x.status NOT IN ('cancelled','rejected')) END AS pickups,
             (o.address->>'line1') AS drop_area, (o.address->>'landmark') AS drop_landmark,
-            s.shop_name, s.address_line AS shop_address, s.lat AS shop_lat, s.lng AS shop_lng,
+            s.shop_name, s.address_line AS shop_address, s.lat AS shop_lat, s.lng AS shop_lng, (s.pin_at IS NOT NULL) AS shop_pin_exact, (SELECT a.name FROM areas a WHERE a.id = s.area_id) AS shop_area, (SELECT f2.name FROM franchises f2 WHERE f2.id = s.franchise_id) AS shop_city,
             (SELECT count(*) FROM order_items oi JOIN orders x ON x.id = oi.order_id
               WHERE x.id = o.id OR (o.group_id IS NOT NULL AND x.group_id = o.group_id AND x.status NOT IN ('cancelled','rejected'))) AS item_count
        FROM dispatch_offers d JOIN orders o ON o.id = d.order_id JOIN shops s ON s.id = o.shop_id

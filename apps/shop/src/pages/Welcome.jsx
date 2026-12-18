@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Button, Input, ErrorBox, Segmented } from '@phoolwala/shared/ui.jsx';
-import { LocationPicker } from '@phoolwala/shared/map.jsx';
+import { Button, Input, ErrorBox, Segmented, Select } from '@phoolwala/shared/ui.jsx';
 import { useSession } from '@phoolwala/shared/shell.jsx';
 import { api } from '../api.js';
 import { InstallAppButton } from '@phoolwala/shared/pwa.jsx';
-import { useT, tr, LangSwitch } from '@phoolwala/shared/i18n.jsx';
+import { useT, tr, LangSwitch, useLang } from '@phoolwala/shared/i18n.jsx';
 
 export default function Welcome() {
   const [mode, setMode] = useState(() => (new URLSearchParams(window.location.search).has('join') ? 'register' : 'login'));
@@ -42,33 +41,38 @@ function SignIn() {
   );
 }
 
-const EMPTY = { shop_type: '', shop_name: '', owner_name: '', phone: '', password: '', email: '', address_line: '', landmark: '', pincode: '', opens_at: '06:00', closes_at: '21:00',
+const EMPTY = { shop_type: '', city_id: '', area_id: '', shop_name: '', owner_name: '', phone: '', password: '', email: '', address_line: '', landmark: '', pincode: '', opens_at: '06:00', closes_at: '21:00',
   gstin: '', trade_licence_no: '', bank_account_name: '', bank_account_no: '', bank_ifsc: '', upi_id: '' };
 
 function Register() {
   const { signIn } = useSession();
   const [step, setStep] = useState(0);
   const [f, setF] = useState(EMPTY);
-  const [pt, setPt] = useState(null);
-  const [city, setCity] = useState(undefined);
+  const [cities, setCities] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
+  const te = useLang() === 'te';
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
 
-  useEffect(() => {
-    if (!pt) return undefined;
-    const t = setTimeout(() => api.get(`/public/locate?lat=${pt.lat}&lng=${pt.lng}`).then((r) => setCity(r.franchise)).catch(() => {}), 400);
-    return () => clearTimeout(t);
-  }, [pt]);
+  // cities and their areas (kept by each city admin) — no map, so the shop is always inside the city
+  useEffect(() => { api.get('/public/areas').then((r) => setCities(r.cities)).catch(setErr); }, []);
+  const city = cities?.find((c) => String(c.id) === String(f.city_id));
+  const areaName = (a) => (te && a.name_te ? `${a.name_te} (${a.name})` : a.name_te ? `${a.name} · ${a.name_te}` : a.name);
+  useEffect(() => { if (cities?.length === 1 && !f.city_id) setF((x) => ({ ...x, city_id: String(cities[0].id) })); }, [cities]);
+  const pickArea = (e) => {
+    const a = city?.areas.find((x) => String(x.id) === e.target.value);
+    setF((x) => ({ ...x, area_id: e.target.value, pincode: x.pincode || a?.pincode || '' }));
+  };
 
   const next = (e) => {
     e.preventDefault(); setErr(null);
     if (step === 0 && !f.shop_type) { setErr(new Error(tr('Choose what your shop sells: flowers, fruits or pooja items'))); return; }
+    if (step === 1 && !f.area_id) { setErr(new Error(tr('Choose your city and area'))); return; }
     setStep((s) => s + 1);
   };
   async function submit(e) {
     e.preventDefault(); setBusy(true); setErr(null);
-    try { const r = await api.post('/auth/shop/register', { ...f, ...pt }); await signIn(r.token); } catch (x) { setErr(x); } finally { setBusy(false); }
+    try { const { city_id, ...body } = f; const r = await api.post('/auth/shop/register', { ...body, area_id: Number(f.area_id) }); await signIn(r.token); } catch (x) { setErr(x); } finally { setBusy(false); }
   }
 
   return (
@@ -110,16 +114,21 @@ function Register() {
       {step === 1 && (
         <form className="stack" onSubmit={next}>
           <h2>2. {tr('Where is your shop?')}</h2>
-          <p className="muted small" style={{ marginTop: '-.4rem' }}>{tr('Stand inside your shop and tap “Use my location”, or move the map. Customers within a few km will see your shop.')}</p>
-          <LocationPicker value={pt} onChange={setPt} autoLocate />
-          {city === null && <div className="alert warn small"><span>📍</span><div>{tr('LocalPhoolwala has not started here yet. You can still register; we will contact you when we launch.')}</div></div>}
-          {city && <div className="alert success small"><span>✅</span><div>{tr('Your shop will join')} <b>LocalPhoolwala {city.name}</b>.</div></div>}
+          <ErrorBox error={err} />
+          <p className="muted small" style={{ marginTop: '-.4rem' }}>{tr('Choose your city and the area your shop is in. Your area is not in the list? Choose the nearest one and call the city team to add it.')}</p>
+          <div className="form-grid">
+            <Select label={tr('City')} required value={f.city_id} onChange={(e) => setF((x) => ({ ...x, city_id: e.target.value, area_id: '' }))}
+              options={[{ value: '', label: cities ? tr('Choose city') : tr('Loading…') }, ...(cities || []).map((c) => ({ value: String(c.id), label: c.name }))]} />
+            <Select label={tr('Area')} required value={f.area_id} onChange={pickArea} disabled={!city}
+              options={[{ value: '', label: city ? tr('Choose area') : tr('Choose city first') }, ...(city?.areas || []).map((a) => ({ value: String(a.id), label: areaName(a) }))]} />
+          </div>
+          {city && f.area_id && <div className="alert success small"><span>✅</span><div>{tr('Your shop will join')} <b>LocalPhoolwala {city.name}</b>.</div></div>}
           <Input label={tr('Shop address')} required value={f.address_line} onChange={set('address_line')} placeholder="Shop no. 12, Old Bus Stand Road" />
           <div className="form-grid">
             <Input label={tr('Landmark')} value={f.landmark} onChange={set('landmark')} placeholder="Opp. Hanuman temple" />
             <Input label={tr('Pincode')} required inputMode="numeric" maxLength={6} value={f.pincode} onChange={set('pincode')} />
           </div>
-          <div className="row"><Button type="button" variant="secondary" onClick={() => setStep(0)}>{tr('Back')}</Button><Button className="grow" disabled={!pt}>{tr('Next: business details')}</Button></div>
+          <div className="row"><Button type="button" variant="secondary" onClick={() => setStep(0)}>{tr('Back')}</Button><Button className="grow" disabled={!f.area_id}>{tr('Next: business details')}</Button></div>
         </form>
       )}
       {step === 2 && (
