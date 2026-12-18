@@ -27,11 +27,23 @@ export default function ItemRequests({ onChange }) {
 function MenuApprovals({ onChange }) {
   const st = useData(() => api.get('/admin/item-approvals'), [], { pollMs: 30000 });
   const [reject, setReject] = useState(null);   // { r, action: 'hide' | 'remove_photo' }
-  const [price, setPrice] = useState({});
   const [run, busy] = useAction();
   const key = (r) => `${r.shop_id}-${r.product_id}`;
   const done = () => { st.reload(); onChange?.(); };
-  const approve = (r) => run(() => api.post(`/admin/item-approvals/${r.shop_id}/${r.product_id}`, { action: 'approve', ...(price[key(r)] ? { price: Number(price[key(r)]) } : {}) }), price[key(r)] ? 'Price corrected — marked as checked' : 'Marked as checked').then(done).catch(() => {});
+  const approve = (r) => run(() => api.post(`/admin/item-approvals/${r.shop_id}/${r.product_id}`, { action: 'approve' }), 'Marked as checked').then(done).catch(() => {});
+  // ready reasons for "Hide item" / "Remove photo"; the admin can also write their own message
+  const presetsFor = (x) => {
+    const photo = ['Photo is not clear — please upload a clear photo of your own stock', 'Photo is not of this item', 'Flowers in the photo do not look fresh'];
+    if (!x || x.action === 'remove_photo') return photo;
+    const avg = x.r.city_avg_price ? money(Number(x.r.city_avg_price)) : null;
+    return [
+      avg ? `Price is too high — other shops here sell it at about ${avg}. Please correct it and save.` : 'Price is too high — please correct it and save.',
+      avg ? `Price is too low — other shops here sell it at about ${avg}. Please check it and save.` : 'Price looks too low — please check it and save.',
+      'Wrong item or wrong unit — please pick the right item from the list',
+      'You do not sell this item — please remove it from your menu',
+      ...photo,
+    ];
+  };
   return (
     <div className="stack">
       <div className="alert"><span>✅</span><div>Shops add items with <b>their own price and photo</b> and customers see them <b>straight away</b>.
@@ -62,7 +74,6 @@ function MenuApprovals({ onChange }) {
                     </div>
                   </div>
                   <div className="row" style={{ justifyContent: 'flex-end', gap: '.4rem' }}>
-                    {<Input className="grow" aria-label="Correct the price (optional)" placeholder="Fix price ₹" type="number" step="any" value={price[key(r)] || ''} onChange={(e) => setPrice((p) => ({ ...p, [key(r)]: e.target.value }))} />}
                     {r.photo_url && <Button size="sm" variant="danger secondary" onClick={() => setReject({ r, action: 'remove_photo' })}>Remove photo</Button>}
                     <Button size="sm" variant="danger secondary" onClick={() => setReject({ r, action: 'hide' })}>Hide item</Button>
                     <Button size="sm" loading={busy} onClick={() => approve(r)}>Looks fine</Button>
@@ -75,7 +86,7 @@ function MenuApprovals({ onChange }) {
       </Async>
       <ReasonDialog open={!!reject} title={reject?.action === 'hide' ? `Hide “${reject?.r.name}” of ${reject?.r.shop_name} from customers?` : `Remove the photo of “${reject?.r.name}”? (the item stays on sale)`}
         confirmText={reject?.action === 'hide' ? 'Hide item' : 'Remove photo'} onClose={() => setReject(null)}
-        presets={['Price is too high — please check', 'Please upload a clear photo of your own stock', 'Photo is not of this item', 'Wrong item — pick the right one from the list']}
+        presets={presetsFor(reject)} presetsAs="select" label="Message to the shop" placeholder="Pick a reason above, or write your own message to the shop"
         onConfirm={(note) => run(() => api.post(`/admin/item-approvals/${reject.r.shop_id}/${reject.r.product_id}`, { action: reject.action, note }), 'Done — the shop sees your note').then(() => { setReject(null); done(); })} />
     </div>
   );

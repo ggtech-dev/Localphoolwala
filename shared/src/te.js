@@ -37,6 +37,8 @@ export const te = {
   'Orders': 'ఆర్డర్లు',
   'Qty': 'పరిమాణం',
   'Reason': 'కారణం',
+  'Choose a reason': 'కారణం ఎంచుకోండి',
+  '— pick one, or write your own below —': '— ఒకటి ఎంచుకోండి, లేదా కింద మీరే రాయండి —',
   'Reference': 'రిఫరెన్స్',
   'Remove': 'తీసేయి',
   'Replace': 'మార్చు',

@@ -214,7 +214,7 @@ export function Modal({ open, title, onClose, children, footer, wide }) {
 }
 
 /** Ask for a reason, then run onConfirm(reason) */
-export function ReasonDialog({ open, title, label = tr('Reason'), placeholder, confirmText = tr('Confirm'), danger = true, onClose, onConfirm, presets = [] }) {
+export function ReasonDialog({ open, title, label = tr('Reason'), placeholder, confirmText = tr('Confirm'), danger = true, onClose, onConfirm, presets = [], presetsAs = 'chips' }) {
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) setReason(''); }, [open]);
@@ -225,7 +225,11 @@ export function ReasonDialog({ open, title, label = tr('Reason'), placeholder, c
         <Button variant={danger ? 'danger' : ''} loading={busy} disabled={reason.trim().length < 3}
           onClick={async () => { setBusy(true); try { await onConfirm(reason.trim()); onClose(); } catch { /* toast shown */ } finally { setBusy(false); } }}>{confirmText}</Button>
       </>}>
-      {presets.length > 0 && (
+      {presets.length > 0 && presetsAs === 'select' && (
+        <Select label={tr('Choose a reason')} value={presets.includes(reason) ? reason : ''} onChange={(e) => setReason(e.target.value)}
+          options={[{ value: '', label: tr('— pick one, or write your own below —') }, ...presets]} />
+      )}
+      {presets.length > 0 && presetsAs !== 'select' && (
         <div className="chips" style={{ flexWrap: 'wrap', marginBottom: '.8rem' }}>
           {presets.map((p) => <button key={p} type="button" className={`chip ${reason === p ? 'active' : ''}`} onClick={() => setReason(p)}>{p}</button>)}
         </div>

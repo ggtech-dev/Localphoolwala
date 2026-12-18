@@ -1568,9 +1568,11 @@ test('34. shop items are live by default: own price + photo show at once; the ci
     assert.equal(added.review_status, 'approved');
     assert.equal(n((await shown())?.price), 99.5, 'a new item is shown to customers straight away');
     assert.ok(await toCheck(), 'and the city admin sees it to check');
-    // "looks fine" (with a price correction) takes it off the list
-    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve', price: 55 } }));
-    assert.equal(n((await shown()).price), 55);
+    // "looks fine" takes it off the list; the admin cannot change the shop's price (a price sent along is ignored)
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve', price: 1 } }));
+    assert.equal(n((await shown()).price), 99.5, 'the shop keeps its own price');
+    await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 55, stock_qty: 5, is_available: true } }));
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve' } }));
     assert.ok(!(await toCheck()), 'checked items leave the list');
     // a stock change is not listed again, a price change is
     await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 55, stock_qty: 9, is_available: true } }));

@@ -593,7 +593,6 @@ adminRouter.post('/item-approvals/:shopId/:productId', async (req, res) => {
   const b = parse(z.object({
     action: z.enum(['approve', 'hide', 'remove_photo', 'reject']),   // approve = "looks fine"; reject = old name of hide
     note: zOptText(300),
-    price: z.coerce.number().positive().max(100000).optional(),   // the admin may correct the price while approving
   }), req.body);
   const shopId = Number(req.params.shopId) || 0, productId = Number(req.params.productId) || 0;
   const cur = await one(
@@ -603,9 +602,9 @@ adminRouter.post('/item-approvals/:shopId/:productId', async (req, res) => {
   let row;
   if (b.action === 'approve') {
     row = await one(
-      `UPDATE shop_products SET review_status = 'approved', photo_status = 'approved', review_note = NULL, price = COALESCE($3, price),
-              reviewed_at = now(), reviewed_by = $4, updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *`,
-      [shopId, productId, b.price ?? null, req.user.id]);
+      `UPDATE shop_products SET review_status = 'approved', photo_status = 'approved', review_note = NULL,
+              reviewed_at = now(), reviewed_by = $3, updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *`,
+      [shopId, productId, req.user.id]);   // the admin never changes a shop's price: hide it with a note and the shop fixes it
   } else {
     if (!b.note) throw badRequest('Write what the shop should fix');
     // hide the item from customers, or only remove the shop's photo (the item stays on sale)
