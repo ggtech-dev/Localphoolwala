@@ -193,7 +193,7 @@ function CurrentTrip({ o, reload }) {
                   <span className="emo" aria-hidden>📱</span><b>{t('UPI received')}</b><span className="tiny">{t('to the city account')}</span>
                 </button>
               </div>
-              {via === 'upi' && <UpiQr upiId={o.city_upi_id} name={o.city_upi_name} amount={total} note={o.order_no} />}
+              {via === 'upi' && <UpiQr upiId={o.city_upi_id} name={o.city_upi_name} qrUrl={o.city_upi_qr_url} amount={total} note={o.order_no} />}
               <div className="label center mt-s">2 · {t('Ask the customer for the 4-digit delivery OTP')}</div>
               <div className="otp-input">
                 {otp.map((v, i) => (

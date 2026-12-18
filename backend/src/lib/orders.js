@@ -19,7 +19,7 @@ export async function loadOrder(orderId, viewer) {
             c.name AS customer_name, c.phone AS customer_phone,
             a.name AS agent_name, a.phone AS agent_phone, a.vehicle_type AS agent_vehicle, a.vehicle_number AS agent_vehicle_number,
             a.lat AS agent_lat, a.lng AS agent_lng, a.location_at AS agent_location_at, a.code AS agent_code,
-            f.name AS franchise_name, f.code AS franchise_code, f.upi_id AS city_upi_id, f.upi_name AS city_upi_name,
+            f.name AS franchise_name, f.code AS franchise_code, f.upi_id AS city_upi_id, f.upi_name AS city_upi_name, f.upi_qr_url AS city_upi_qr_url,
             r.shop_rating, r.agent_rating, r.comment AS rating_comment
        FROM orders o
        JOIN shops s ON s.id = o.shop_id

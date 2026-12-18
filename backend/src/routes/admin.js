@@ -7,6 +7,7 @@ import { parse, zId, zText, zOptText, dateRange, todayIST, audit, publicProfile 
 import { loadOrder, ORDER_LIST_SQL, NEEDS_RIDER } from '../lib/orders.js';
 import { loadPriceRequest, PR_LIST_SQL, expireTalks } from '../lib/priceRequests.js';
 import { loadCollections } from '../lib/collections.js';
+import { upload, saveUpload } from '../lib/uploads.js';
 
 import { mountAdminSubs } from './subscriptions.js';
 
@@ -23,7 +24,43 @@ adminRouter.get('/me', async (req, res) => {
   const { rows: history } = await query(
     `SELECT h.field, h.old_value, h.new_value, h.old_text, h.new_text, h.changed_at, s.name AS changed_by FROM franchise_fee_history h
        LEFT JOIN super_admins s ON s.id = h.changed_by WHERE h.franchise_id = $1 ORDER BY h.changed_at DESC LIMIT 20`, [fid(req)]);
-  res.json({ user: req.user, franchise: f, fee_history: history });
+  const upiRequest = await one(
+    `SELECT r.*, s.name AS reviewed_by_name FROM franchise_upi_requests r LEFT JOIN super_admins s ON s.id = r.reviewed_by
+      WHERE r.franchise_id = $1 ORDER BY r.requested_at DESC LIMIT 1`, [fid(req)]);
+  res.json({ user: req.user, franchise: f, fee_history: history, upi_request: upiRequest });
+});
+
+// ---------------------------------------------------------------------------
+// City UPI: the manager asks head office to set / change the UPI ID (and the scanner photo);
+// riders see it only after head office approves (customer money goes to this account).
+// ---------------------------------------------------------------------------
+export const zUpiId = z.string().trim().regex(/^[A-Za-z0-9._-]{2,64}@[A-Za-z0-9.-]{2,64}$/, 'enter a UPI ID like name@bank');
+export const UPI_QR_URL = /^\/uploads\/public\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
+adminRouter.post('/upi-request/scanner', requireManager, upload.single('file'), async (req, res) => {
+  res.status(201).json({ url: saveUpload(req.file, 'public') });
+});
+adminRouter.post('/upi-request', requireManager, async (req, res) => {
+  const b = parse(z.object({
+    upi_id: zUpiId, upi_name: zText(80).min(2, 'enter the account name customers will see'),
+    qr_url: z.string().regex(UPI_QR_URL, 'upload the scanner photo again').optional().nullable().or(z.literal('')),
+    note: zOptText(300),
+  }), req.body);
+  const row = await tx(async (c) => {
+    // a new request replaces one that is still waiting
+    await c.query(`UPDATE franchise_upi_requests SET status = 'cancelled', reviewed_at = now() WHERE franchise_id = $1 AND status = 'pending'`, [fid(req)]);
+    const { rows: [r] } = await c.query(
+      `INSERT INTO franchise_upi_requests (franchise_id, upi_id, upi_name, qr_url, note, requested_by) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
+      [fid(req), b.upi_id, b.upi_name, b.qr_url || null, b.note || null, req.user.id]);
+    return r;
+  });
+  await audit({ ...act(req), action: 'upi_change_requested', entity: 'franchise', entityId: fid(req), details: { upi_id: b.upi_id, upi_name: b.upi_name, scanner: !!b.qr_url } });
+  res.status(201).json(row);
+});
+adminRouter.delete('/upi-request', requireManager, async (req, res) => {
+  const r = await one(`UPDATE franchise_upi_requests SET status = 'cancelled', reviewed_at = now() WHERE franchise_id = $1 AND status = 'pending' RETURNING id`, [fid(req)]);
+  if (!r) throw notFound('No request is waiting');
+  await audit({ ...act(req), action: 'upi_change_cancelled', entity: 'franchise', entityId: fid(req) });
+  res.json({ ok: true });
 });
 
 // ---------------------------------------------------------------------------

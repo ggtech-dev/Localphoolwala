@@ -35,7 +35,7 @@ function Console() {
           { to: '/reports', label: 'Reports', icon: 'chart' },
           { to: '/collections', label: 'Cash & UPI', icon: 'rupee' },
           { section: 'Franchise' },
-          { to: '/franchises', label: 'Cities & fees', icon: 'building' },
+          { to: '/franchises', label: 'Cities & fees', icon: 'building', count: franchises.filter((f) => f.upi_request).length || null },
           { to: '/admins', label: 'City admins', icon: 'shield' },
           { section: 'Marketplace' },
           { to: '/orders', label: 'Orders', icon: 'receipt' },

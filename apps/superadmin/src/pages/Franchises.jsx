@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Async, Badge, Button, DataTable, Input, Modal, Select, useAction, Loading } from '@phoolwala/shared/ui.jsx';
+import { Async, Badge, Button, DataTable, Input, Modal, ReasonDialog, Select, useAction, Loading } from '@phoolwala/shared/ui.jsx';
+import { UpiTestQr } from '@phoolwala/shared/upi.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
 import { useTitle } from '@phoolwala/shared/shell.jsx';
 import { LocationPicker } from '@phoolwala/shared/map.jsx';
@@ -27,6 +28,7 @@ export default function Franchises({ onChange }) {
         <p className="muted" style={{ margin: 0 }}>Each city is a franchise with its own admin, fees and service area. Fee changes apply to new orders only.</p>
         <Button onClick={() => setEdit('new')}>+ New city</Button>
       </div>
+      {st.data?.some((f) => f.upi_request) && <UpiRequests rows={st.data.filter((f) => f.upi_request)} onDone={() => { st.reload(); onChange?.(); }} />}
       <Async state={st}>
         {(rows) => (
           <div className="grid-3">
@@ -42,7 +44,7 @@ export default function Franchises({ onChange }) {
                     <dt>{f.delivery_fee_to === 'franchise' ? 'City share of commission' : 'City share'}</dt><dd>{Number(f.franchise_share_pct)}%</dd>
                   </div>
                 </div>
-                <div className="tiny muted">UPI: {f.upi_id ? <span className="strong">{f.upi_id}</span> : <span style={{ color: 'var(--red-700)' }}>not set</span>}</div>
+                <div className="tiny muted">UPI: {f.upi_id ? <span className="strong">{f.upi_id}</span> : <span style={{ color: 'var(--red-700)' }}>not set</span>}{f.upi_qr_url ? ' · scanner ✓' : ''}{f.upi_request ? <span style={{ color: 'var(--gold-700, #a16207)' }}> · change waiting</span> : null}</div>
                 <div className="small muted">{f.shops_approved} shops · {f.agents_approved} partners · {f.admins} admins · last 30 days {money(f.gross_sales)} sales</div>
               </button>
             ))}
@@ -51,6 +53,44 @@ export default function Franchises({ onChange }) {
         )}
       </Async>
       {edit && <Editor id={edit === 'new' ? null : edit} onClose={() => setEdit(null)} onSaved={() => { st.reload(); onChange?.(); }} />}
+    </div>
+  );
+}
+
+/** City managers ask to set / change the city UPI; riders show it only after head office approves */
+function UpiRequests({ rows, onDone }) {
+  const [run, busy] = useAction();
+  const [reject, setReject] = useState(null);
+  const review = (id, body) => api.post(`/super/upi-requests/${id}/review`, body);
+  return (
+    <div className="card stack" style={{ borderColor: 'var(--gold-100, #fde68a)' }}>
+      <div className="card-head"><h3>UPI change requests ({rows.length})</h3></div>
+      <p className="small muted" style={{ margin: 0 }}>Customer money goes to this account. Check the UPI ID and the account name, scan the test QR (it opens ₹1, no need to pay),
+        and check the scanner photo shows the <b>same</b> account. Riders see it as soon as you approve.</p>
+      {rows.map((f) => {
+        const u = f.upi_request;
+        return (
+          <div key={u.id} className="card flat row wrap" style={{ gap: '1.25rem', alignItems: 'flex-start' }}>
+            <div className="stack grow" style={{ gap: '.25rem', minWidth: 220 }}>
+              <b>{f.name} ({f.code})</b>
+              <div className="small">Now: {f.upi_id ? <><b>{f.upi_id}</b> · {f.upi_name}</> : <span className="muted">not set</span>}</div>
+              <div className="small">Asked: <b>{u.upi_id}</b> · {u.upi_name}</div>
+              {u.note && <div className="small" style={{ background: 'var(--fill)', borderRadius: 10, padding: '.4rem .6rem' }}>📝 {u.note}</div>}
+              <div className="tiny muted">{u.requested_by_name || 'City manager'} · {fmtDateTime(u.requested_at)}</div>
+              <div className="row" style={{ gap: '.4rem', marginTop: '.4rem' }}>
+                <Button size="sm" variant="danger secondary" onClick={() => setReject(u)}>Say no</Button>
+                <Button size="sm" loading={busy} onClick={() => run(() => review(u.id, { action: 'approve' }), `Approved — ${f.name} riders now show ${u.upi_id}`).then(onDone).catch(() => {})}>Approve</Button>
+              </div>
+            </div>
+            <div className="stack" style={{ gap: '.25rem', alignItems: 'center' }}><div className="tiny muted strong">TEST QR (₹1)</div><UpiTestQr upiId={u.upi_id} name={u.upi_name} size={130} /></div>
+            <div className="stack" style={{ gap: '.25rem', alignItems: 'center' }}><div className="tiny muted strong">SCANNER PHOTO</div>
+              {u.qr_url ? <a href={u.qr_url} target="_blank" rel="noreferrer"><img src={u.qr_url} alt="Scanner photo" style={{ width: 130, height: 130, objectFit: 'contain', borderRadius: 10, border: '1px solid var(--line)' }} /></a> : <span className="small muted">none sent</span>}</div>
+          </div>
+        );
+      })}
+      <ReasonDialog open={!!reject} title={`Say no to ${reject?.upi_id}?`} confirmText="Say no" onClose={() => setReject(null)}
+        presets={['UPI ID does not open the right account name', 'Scanner photo is a different account from the UPI ID', 'Scanner photo is not clear — send a clear photo', 'Please use the franchise business account, not a personal one']}
+        label="Message to the city manager" onConfirm={(reason) => run(() => review(reject.id, { action: 'reject', reason }), 'Sent back to the city manager').then(() => { setReject(null); onDone(); })} />
     </div>
   );
 }

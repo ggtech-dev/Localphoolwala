@@ -42,6 +42,28 @@ superRouter.get('/dashboard', async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
+// City UPI change requests from city managers: approve → riders show the new UPI (and scanner) at the door
+// ---------------------------------------------------------------------------
+superRouter.post('/upi-requests/:id/review', async (req, res) => {
+  const b = parse(z.object({ action: z.enum(['approve', 'reject']), reason: zOptText(300) }), req.body);
+  if (b.action === 'reject' && (!b.reason || b.reason.length < 3)) throw badRequest('Write why, so the city manager can fix it');
+  const id = Number(req.params.id) || 0;
+  const r = await tx(async (c) => {
+    const { rows: [u] } = await c.query(`SELECT * FROM franchise_upi_requests WHERE id = $1 AND status = 'pending' FOR UPDATE`, [id]);
+    if (!u) throw notFound('This request is no longer waiting');
+    await c.query(`UPDATE franchise_upi_requests SET status = $2, reason = $3, reviewed_by = $4, reviewed_at = now() WHERE id = $1`,
+      [id, b.action === 'approve' ? 'approved' : 'rejected', b.action === 'reject' ? b.reason : null, req.user.id]);
+    if (b.action === 'approve') {
+      await c.query(`UPDATE franchises SET upi_id = $2, upi_name = $3, upi_qr_url = $4 WHERE id = $1`, [u.franchise_id, u.upi_id, u.upi_name, u.qr_url]);
+    }
+    return u;
+  });
+  await audit({ ...act(req, r.franchise_id), action: b.action === 'approve' ? 'upi_change_approved' : 'upi_change_rejected', entity: 'franchise', entityId: r.franchise_id,
+    details: { request_id: id, upi_id: r.upi_id, upi_name: r.upi_name, scanner: !!r.qr_url, reason: b.reason || undefined } });
+  res.json({ ok: true });
+});
+
+// ---------------------------------------------------------------------------
 // Franchises (cities) and their money settings
 // ---------------------------------------------------------------------------
 const franchiseBody = z.object({
@@ -82,6 +104,9 @@ superRouter.get('/franchises', async (req, res) => {
   const { rows } = await query(
     `SELECT f.*, r.shops_approved, r.shops_pending, r.agents_approved, r.agents_online, r.orders, r.delivered, r.gross_sales, r.platform_income,
             r.franchise_earnings, r.hq_earnings, (SELECT count(*) FROM admins a WHERE a.franchise_id = f.id AND a.is_active) AS admins
+            , (SELECT row_to_json(q) FROM (SELECT u.id, u.upi_id, u.upi_name, u.qr_url, u.note, u.requested_at, a.name AS requested_by_name
+                 FROM franchise_upi_requests u LEFT JOIN admins a ON a.id = u.requested_by
+                WHERE u.franchise_id = f.id AND u.status = 'pending') q) AS upi_request
        FROM franchises f JOIN fn_report_franchises($1, $2) r ON r.franchise_id = f.id ORDER BY f.name`, [from, to]);
   res.json(rows);
 });
@@ -120,7 +145,8 @@ superRouter.put('/franchises/:id', async (req, res) => {
     const { rows: [r] } = await c.query(
       `UPDATE franchises SET code=$2, name=$3, district=$4, state=$5, center_lat=$6, center_lng=$7, service_radius_km=$8, shop_radius_km=$9, agent_radius_km=$10,
               delivery_fee=$11, agent_payout=$12, commission_pct=$13, franchise_share_pct=$14, min_order_amount=$15, owner_name=$16, owner_phone=$17,
-              agreement_start=$18, status=$19, delivery_fee_to=$20, upi_id=$21, upi_name=$22, delivery_fee_slabs=$23
+              agreement_start=$18, status=$19, delivery_fee_to=$20, upi_id=$21, upi_name=$22, delivery_fee_slabs=$23,
+              upi_qr_url = CASE WHEN upi_id IS NOT DISTINCT FROM $21 THEN upi_qr_url END
         WHERE id = $1 RETURNING *`,
       [id, b.code, b.name, b.district, b.state, b.center_lat, b.center_lng, b.service_radius_km, b.shop_radius_km, b.agent_radius_km,
        b.delivery_fee, b.agent_payout, b.commission_pct, b.franchise_share_pct, b.min_order_amount, b.owner_name, b.owner_phone || null, b.agreement_start || null, b.status,

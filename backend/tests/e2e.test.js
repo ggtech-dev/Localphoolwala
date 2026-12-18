@@ -1623,3 +1623,50 @@ test('35. public pages work for a visitor with no location and one outside our c
   await ok(call('GET', `/api/public/shops/${S.shopA.shop.id}`));
   await ok(call('GET', `/api/public/products/${S.rose.id}`));
 });
+
+test('36. city UPI: the city manager asks, head office approves or says no, riders see it only after approval', async () => {
+  const fs = await import('node:fs');
+  const ask = (token, body) => call('POST', '/api/admin/upi-request', { token, body });
+  const cityRow = async () => (await ok(call('GET', '/api/super/franchises', { token: S.superT }))).find((f) => f.id === S.city.id);
+  const before = await ok(call('GET', `/api/super/franchises/${S.city.id}`, { token: S.superT }));
+  await fails(ask(S.staffT, { upi_id: 'qa.city@sbi', upi_name: 'QA City' }), 403, /manager/);
+  await fails(ask(S.adminT, { upi_id: 'not a upi id', upi_name: 'QA City' }), 400, /UPI ID/);
+  await fails(ask(S.adminT, { upi_id: 'qa.city@sbi', upi_name: 'QA City', qr_url: 'https://evil.example/qr.png' }), 400);
+
+  // a request with no scanner; head office says no with a reason
+  const r1 = await ok(ask(S.adminT, { upi_id: 'qa.wrong@sbi', upi_name: 'QA Wrong', note: 'first try' }), 201);
+  assert.equal((await cityRow()).upi_request.id, r1.id, 'head office sees it waiting');
+  await fails(call('POST', `/api/super/upi-requests/${r1.id}/review`, { token: S.superT, body: { action: 'reject' } }), 400, /why/);
+  await ok(call('POST', `/api/super/upi-requests/${r1.id}/review`, { token: S.superT, body: { action: 'reject', reason: 'Name does not match' } }));
+  let me = await ok(call('GET', '/api/admin/me', { token: S.adminT }));
+  assert.equal(me.upi_request.status, 'rejected'); assert.match(me.upi_request.reason, /Name/);
+  assert.equal(me.franchise.upi_id, before.upi_id, 'a refused request changes nothing');
+
+  // second request with the scanner photo; a newer request replaces a waiting one
+  const png = fs.readFileSync(new URL('../seed/images/products/flowers-loose/loose-desi-roses.webp', import.meta.url));
+  const fd = new FormData(); fd.append('file', new Blob([png], { type: 'image/webp' }), 'scanner.webp');
+  const up = await fetch(`${API}/api/admin/upi-request/scanner`, { method: 'POST', headers: { authorization: `Bearer ${S.adminT}` }, body: fd });
+  assert.equal(up.status, 201); const { url } = await up.json();
+  const r2 = await ok(ask(S.adminT, { upi_id: 'qa.old@sbi', upi_name: 'QA Old' }), 201);
+  const r3 = await ok(ask(S.adminT, { upi_id: 'qa.city@sbi', upi_name: 'QA City Account', qr_url: url }), 201);
+  assert.equal((await cityRow()).upi_request.id, r3.id, 'only the newest request waits');
+  await fails(call('POST', `/api/super/upi-requests/${r2.id}/review`, { token: S.superT, body: { action: 'approve' } }), 404);
+  let o = await ok(call('GET', `/api/admin/orders/${S.o1.id}`, { token: S.adminT }));
+  assert.equal(o.city_upi_id, before.upi_id, 'riders still see the old UPI while it waits');
+  await ok(call('POST', `/api/super/upi-requests/${r3.id}/review`, { token: S.superT, body: { action: 'approve' } }));
+  o = await ok(call('GET', `/api/admin/orders/${S.o1.id}`, { token: S.adminT }));
+  assert.equal(o.city_upi_id, 'qa.city@sbi'); assert.equal(o.city_upi_name, 'QA City Account'); assert.equal(o.city_upi_qr_url, url, 'riders now see the new UPI and scanner');
+  me = await ok(call('GET', '/api/admin/me', { token: S.adminT }));
+  assert.equal(me.upi_request.status, 'approved');
+
+  // head office typing a different UPI ID by hand drops the old scanner (it would show another account)
+  const full = await ok(call('GET', `/api/super/franchises/${S.city.id}`, { token: S.superT }));
+  const keys = ['code', 'name', 'district', 'state', 'center_lat', 'center_lng', 'service_radius_km', 'shop_radius_km', 'agent_radius_km', 'delivery_fee', 'agent_payout',
+    'commission_pct', 'franchise_share_pct', 'min_order_amount', 'owner_name', 'status', 'delivery_fee_to', 'upi_name', 'delivery_fee_slabs'];
+  const body = Object.fromEntries(keys.map((k) => [k, full[k]]));
+  await ok(call('PUT', `/api/super/franchises/${S.city.id}`, { token: S.superT, body: { ...body, upi_id: 'qa.city@sbi' } }));
+  assert.equal((await cityRow()).upi_qr_url, url, 'same UPI ID keeps the scanner');
+  await ok(call('PUT', `/api/super/franchises/${S.city.id}`, { token: S.superT, body: { ...body, upi_id: 'qa.other@sbi' } }));
+  assert.equal((await cityRow()).upi_qr_url, null, 'a new UPI ID drops the scanner');
+  fs.rmSync(new URL(`../uploads/public/${url.split('/').pop()}`, import.meta.url), { force: true });
+});

@@ -67,3 +67,4 @@
 .today-split .tile { min-width: 0; }
 .today-split .tile b { overflow-wrap: anywhere; }
 @media (max-width: 360px) { .today-split .tile b { font-size: 1.15rem; } }
+.upi-scanner img { width: 220px; height: 220px; object-fit: contain; }
