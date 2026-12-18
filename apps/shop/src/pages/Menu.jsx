@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Async, Button, Empty, Input, Modal, Segmented, Select, Switch, Textarea, useAction, Badge } from '@phoolwala/shared/ui.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
 import { Icon } from '@phoolwala/shared/icons.jsx';
+import { shrinkImage } from '@phoolwala/shared/image.js';
 import { money, perUnit, qtyLabel, ago, gramsText } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
 import { useT, tr, getLang } from '@phoolwala/shared/i18n.jsx';
@@ -220,7 +221,7 @@ function RequestItem({ open, categories, onClose, onSent }) {
     e.preventDefault();
     const fd = new FormData();
     for (const [k, v] of Object.entries(f)) if (v !== '' && v != null) fd.append(k, v);
-    if (file) fd.append('file', file);
+    if (file) fd.append('file', await shrinkImage(file));
     try { await run(() => api.post('/shop/item-requests', fd), tr('Sent to the city team')); setF(NEW_REQ); setFile(null); onSent(); } catch { /* shown */ }
   };
   return (

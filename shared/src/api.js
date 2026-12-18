@@ -1,3 +1,5 @@
+import { shrinkImage } from './image.js';
+
 // Small fetch wrapper. Each app keeps its own token under its own storage key,
 // so being signed in to the shop app never signs you in to the admin console.
 
@@ -47,7 +49,7 @@ export function createApi(storageKey) {
     post: (p, b = {}) => request('POST', p, b),
     put: (p, b = {}) => request('PUT', p, b),
     del: (p, b) => request('DELETE', p, b),
-    upload: (p, file) => { const fd = new FormData(); fd.append('file', file); return request('POST', p, fd); },
+    upload: async (p, file) => { const fd = new FormData(); fd.append('file', await shrinkImage(file)); return request('POST', p, fd); },
     /** Open a private document (licence, ID …) in a new tab using the signed-in token */
     async openFile(url) {
       const w = window.open('', '_blank');
