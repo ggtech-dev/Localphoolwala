@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Async, Empty, Segmented, Stars, QtyStepper, Badge } from '@phoolwala/shared/ui.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
 import { Icon } from '@phoolwala/shared/icons.jsx';
-import { money, km, perUnit, qtyLabel, feeRange, ago, gramsText } from '@phoolwala/shared/format.js';
+import { money, km, perUnit, feeRange, ago, gramsText } from '@phoolwala/shared/format.js';
+import WeightPicks from '../components/WeightPicks.jsx';
 import { api } from '../api.js';
 import { useStore, locQuery } from '../store.jsx';
 
@@ -104,8 +105,8 @@ export default function Product() {
                         <div className="stack" style={{ justifyItems: 'end', gap: '.3rem' }}>
                           {qty > 0 ? <QtyStepper value={qty} max={max} onChange={(v) => store.setQty(s, lineFor(s), v)} />
                             : <button className="add-btn" onClick={() => store.setQty(s, lineFor(s), 1)}>ADD</button>}
-                          {qty > 0 && p.unit_grams && <span className="tiny muted">{qtyLabel(qty, p.unit_label, p.unit_grams)}</span>}
                         </div>
+                        <div className="offer-picks"><WeightPicks unitLabel={p.unit_label} unitGrams={p.unit_grams} maxQty={max} qty={qty} price={s.price} onPick={(q) => store.setQty(s, lineFor(s), q)} /></div>
                       </div>
                     );
                   })}

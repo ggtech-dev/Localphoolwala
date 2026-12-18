@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Async, Stars, QtyStepper, Badge } from '@phoolwala/shared/ui.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
 import { Icon } from '@phoolwala/shared/icons.jsx';
-import { money, km, perUnit, qtyLabel, feeRange } from '@phoolwala/shared/format.js';
+import { money, km, perUnit, feeRange } from '@phoolwala/shared/format.js';
+import WeightPicks from '../components/WeightPicks.jsx';
 import { api } from '../api.js';
 import { useStore, locQuery } from '../store.jsx';
 
@@ -65,7 +66,7 @@ export default function Shop() {
                       <div><span className="strong" style={{ fontFamily: 'var(--font-display)' }}>{money(m.price)}</span> <span className="muted small">{perUnit(m.unit_label, m.unit_grams)}</span>{m.mrp && Number(m.mrp) > Number(m.price) && <> <s className="mrp">MRP {money(m.mrp)}</s></>}</div>
                       {m.description?.startsWith('Includes:') && <span className="tiny muted kit-line">{m.description}</span>}
                       {!m.in_stock ? <span className="small" style={{ color: 'var(--red-700)' }}>Not available today</span> : null}
-                      {qty > 0 && m.unit_grams && <span className="tiny muted">In cart: {qtyLabel(qty, m.unit_label, m.unit_grams)}</span>}
+                      {m.in_stock && canOrder && <WeightPicks unitLabel={m.unit_label} unitGrams={m.unit_grams} maxQty={m.max_qty} qty={qty} price={m.price} onPick={(q) => store.setQty(s, m, q)} />}
                     </div>
                     <div>
                       <div className="pic">{m.image_url && <img src={m.image_url} alt="" loading="lazy" />}</div>

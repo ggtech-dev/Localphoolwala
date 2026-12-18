@@ -4,7 +4,8 @@ import { Button, Empty, ErrorBox, QtyStepper, Modal, Textarea, Badge } from '@ph
 import { useData } from '@phoolwala/shared/hooks.js';
 import { useSession } from '@phoolwala/shared/shell.jsx';
 import { Icon } from '@phoolwala/shared/icons.jsx';
-import { money, qtyLabel, km, slabFor, slabRows, perUnit } from '@phoolwala/shared/format.js';
+import { money, qtyLabel, km, slabFor, slabRows, perUnit, gramsOf } from '@phoolwala/shared/format.js';
+import WeightPicks from '../components/WeightPicks.jsx';
 import { api } from '../api.js';
 import { useStore, MAX_SHOPS } from '../store.jsx';
 import { AddressForm } from '../components/AddressForm.jsx';
@@ -94,7 +95,8 @@ export default function Cart() {
                   {i.image_url && <img className="thumb" src={i.image_url} alt="" />}
                   <div className="grow">
                     <div className="strong">{store.nameOf(i)}</div>
-                    <div className="muted small">{qtyLabel(i.qty, i.unit_label, i.unit_grams)} · {money(i.price)} {i.unit_grams ? perUnit(i.unit_label, i.unit_grams) : 'each'}</div>
+                    <div className="muted small">{qtyLabel(i.qty, i.unit_label, i.unit_grams)} · {money(i.price)} {i.unit_grams ? perUnit(i.unit_label, i.unit_grams) : gramsOf(i.unit_label) ? `/ ${i.unit_label}` : 'each'}</div>
+                    <WeightPicks unitLabel={i.unit_label} unitGrams={i.unit_grams} maxQty={i.max_qty || 50} qty={i.qty} total={false} onPick={(q) => store.setQty({ id: sh.id, shop_name: sh.name, shop_type: sh.shop_type }, { id: i.product_id, ...i }, q)} />
                   </div>
                   <div className="stack" style={{ justifyItems: 'end', gap: '.3rem' }}>
                     <QtyStepper value={i.qty} max={i.max_qty || 50} onChange={(v) => store.setQty({ id: sh.id, shop_name: sh.name, shop_type: sh.shop_type }, { id: i.product_id, ...i }, v)} />

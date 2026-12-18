@@ -37,7 +37,20 @@ export function todayIST(offset = 0) {
 }
 
 /** Quantity of one line: weight items show grams/kg, others "2 × 12 stems" */
+/** grams in one unit: loose weight items, or packs labelled "100 g" / "50 g"; null for everything else */
+export function gramsOf(unitLabel, unitGrams) {
+  if (Number(unitGrams) > 0) return Number(unitGrams);
+  const m = /^\s*(\d+)\s*g\s*$/i.exec(unitLabel || '');
+  return m ? Number(m[1]) : null;
+}
+/** quick amounts a customer can tap for a gram item: 250 g, 500 g, 1 kg, 2 kg (those the unit and the limit allow) */
+export function weightPicks(unitLabel, unitGrams, maxQty = 50) {
+  const g = gramsOf(unitLabel, unitGrams);
+  if (!g) return [];
+  return [250, 500, 1000, 2000].filter((t) => t > g && t % g === 0 && t / g <= maxQty).map((t) => ({ grams: t, qty: t / g, label: t >= 1000 ? `${t / 1000} kg` : `${t} g` }));
+}
 export function qtyLabel(qty, unitLabel, unitGrams) {
+  unitGrams = gramsOf(unitLabel, unitGrams);
   if (unitGrams) {
     const g = qty * unitGrams;
     return g >= 1000 ? `${g % 1000 ? (g / 1000).toFixed(2).replace(/0+$/, '').replace(/\.$/, '') : g / 1000} kg` : `${g} g`;
