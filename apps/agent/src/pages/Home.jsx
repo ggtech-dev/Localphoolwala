@@ -174,7 +174,7 @@ function CurrentTrip({ o, reload }) {
         })}
         <div className={`trip-step ${picked ? '' : 'dim'}`}>
           <div className="kicker">{t('Step 2 · Deliver')}</div>
-          <div className="row top"><Avatar name={o.address.contact_name} /><div className="grow"><b>{o.address.contact_name}</b><div className="small muted">{o.address.line1}{o.address.landmark ? `, ${o.address.landmark}` : ''}, {o.address.city} {o.address.pincode}</div></div></div>
+          <div className="row top"><Avatar name={o.address.contact_name} /><div className="grow"><b>{o.address.contact_name}</b><div className="small muted">{o.address.line1}{o.address.landmark ? `, ${o.address.landmark}` : ''}, {o.address.city} {o.address.pincode}</div></div>{!picked && o.address.contact_phone && <a className="btn secondary icon" href={`tel:${o.address.contact_phone}`} aria-label={t('Call customer')} title={t('Call customer')}><Icon name="phone" /></a>}</div>
           {o.source === 'price_request' && <div className="small strong">🪔 {t('Pooja order · deliver on')} {o.scheduled_for ? new Date(`${o.scheduled_for}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''}, {o.scheduled_slot}</div>}
           {o.customer_note && <div className="small"><b>{t('Note:')}</b> {o.customer_note}</div>}
           <div className="cash"><Icon name="rupee" /><div className="grow small">{t('Collect from customer')}<div className="tiny muted">{t('Customer chose {way}', { way: t(PAYMENT[o.payment_method] || o.payment_method) })}{g ? ` · ${t('all {n} shops together', { n: stops.length })}` : ''}</div></div><b>{money(total)}</b></div>

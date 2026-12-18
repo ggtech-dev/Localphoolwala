@@ -105,7 +105,7 @@ export const ORDER_LIST_SQL = `
          o.source, o.price_request_id, o.discount, o.scheduled_for, o.scheduled_slot, o.group_id,
          CASE WHEN o.group_id IS NOT NULL THEN (SELECT count(*) FROM orders gx WHERE gx.group_id = o.group_id) END AS group_size,
          CASE WHEN o.group_id IS NOT NULL THEN (SELECT lead_order_id FROM order_groups gg WHERE gg.id = o.group_id) END AS group_lead_id,
-         s.shop_name, a.name AS agent_name, c.name AS customer_name, f.code AS franchise_code,
+         s.shop_name, a.name AS agent_name, a.phone AS agent_phone, c.name AS customer_name, f.code AS franchise_code,
          (SELECT count(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count,
          (SELECT string_agg(oi.product_name, ', ' ORDER BY oi.id) FROM order_items oi WHERE oi.order_id = o.id) AS item_names
     FROM orders o

@@ -81,7 +81,7 @@ publicRouter.get('/catalog', async (req, res) => {
        FROM categories c WHERE c.is_visible ORDER BY c.sort_order, c.id`,
   );
   const { rows: products } = await query(
-    `WITH near AS (${f ? NEARBY_SHOPS : 'SELECT NULL::int AS id, NULL::boolean AS accepting WHERE false'}),
+    `WITH near AS (${f ? NEARBY_SHOPS : 'SELECT NULL::int AS id, NULL::boolean AS accepting, NULL::boolean AS is_open WHERE false'}),
           offers AS (
             SELECT sp.product_id, min(sp.price) AS min_price, count(*) AS shop_count
               -- shown unless the shop owner turned the item off or closed the shop (stock and shop hours do not hide items)

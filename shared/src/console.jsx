@@ -71,7 +71,7 @@ export function OrderDrawer({ api, base, id, onClose, manage = false }) {
           )}
 
           <div className="grid-3">
-            <div className="card flat"><div className="tiny muted strong">CUSTOMER</div><div className="strong">{o.customer_name}</div><div className="small"><a href={`tel:${o.customer_phone}`}>{o.customer_phone}</a></div><div className="small muted">{addr(o.address)}</div></div>
+            <div className="card flat"><div className="tiny muted strong">CUSTOMER</div><div className="strong">{o.customer_name}</div><div className="small"><a href={`tel:${o.customer_phone}`}>{o.customer_phone}</a></div>{o.address?.contact_phone && o.address.contact_phone !== o.customer_phone && <div className="small">Receiver: {o.address.contact_name} · <a href={`tel:${o.address.contact_phone}`}>{o.address.contact_phone}</a></div>}<div className="small muted">{addr(o.address)}</div></div>
             <div className="card flat"><div className="tiny muted strong">SHOP · {o.shop_code}</div><div className="strong">{o.shop_name}</div><div className="small"><a href={`tel:${o.shop_phone}`}>{o.shop_phone}</a></div><div className="small muted">{o.shop_address}</div></div>
             <div className="card flat"><div className="tiny muted strong">DELIVERY PARTNER</div>
               {o.agent_name ? <><div className="strong">{o.agent_name} <span className="muted small">{o.agent_code}</span></div><div className="small"><a href={`tel:${o.agent_phone}`}>{o.agent_phone}</a></div><div className="small muted">{o.agent_vehicle_number || ''} {o.agent_location_at ? `· seen ${ago(o.agent_location_at)}` : ''}</div></>

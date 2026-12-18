@@ -407,6 +407,7 @@ export const te = {
   'Order value': 'ఆర్డర్ విలువ',
   'Platform commission': 'ప్లాట్‌ఫామ్ కమిషన్',
   'Call rider': 'రైడర్‌కు కాల్',
+  'Call': 'కాల్',   // shop order card: call the rider
   'Timeline': 'జరిగిన క్రమం',
   // menu
   'flowers': 'పూలు',

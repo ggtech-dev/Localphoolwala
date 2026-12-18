@@ -1597,3 +1597,14 @@ test('34. shop items need city admin approval: own price + photo → waiting →
     assert.equal(rq.status, 201, await rq.text());
   } finally { AUTO_APPROVE = true; }
 });
+
+test('35. public pages work for a visitor with no location and one outside our cities (no server errors)', async () => {
+  const none = await ok(call('GET', '/api/public/catalog'));
+  assert.ok(none.products.length > 0 && none.categories.length > 0, 'catalogue without a location still lists items');
+  assert.equal(none.franchise, null);
+  const outside = await ok(call('GET', '/api/public/catalog?lat=17.385&lng=78.4867'));   // Hyderabad: not served
+  assert.equal(outside.franchise, null);
+  await fails(call('GET', '/api/public/shops'), 400, /lat/);   // the shop list needs a location: a clear message, never a crash
+  await ok(call('GET', `/api/public/shops/${S.shopA.shop.id}`));
+  await ok(call('GET', `/api/public/products/${S.rose.id}`));
+});

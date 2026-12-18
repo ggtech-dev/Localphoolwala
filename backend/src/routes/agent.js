@@ -117,7 +117,8 @@ agentRouter.get('/feed', requireApproved, async (req, res) => {
     [req.user.id],
   );
   const me = await one('SELECT is_online, lat, lng, location_at FROM agents WHERE id = $1', [req.user.id]);
-  res.json({ ...me, offers, current, today });
+  // a rider on a delivery never sees new offers (they could not accept them anyway)
+  res.json({ ...me, offers: current ? [] : offers, current, today });
 });
 
 agentRouter.post('/offers/:orderId/accept', requireApproved, async (req, res) => {

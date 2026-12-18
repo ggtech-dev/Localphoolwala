@@ -13,6 +13,9 @@ export function startDispatchTimer(seconds) {
     if (running) return;
     running = true;
     try {
+      // an offer that reached a rider in the same moment they took another order goes back to the free riders
+      const { w } = await one('SELECT fn_withdraw_busy_offers() AS w');
+      if (w) console.log('[dispatch] withdrew', w, 'offer(s) of riders who became busy');
       const { r } = await one('SELECT fn_dispatch_tick() AS r');
       if (r.offers_sent || r.shop_timeouts || r.expired_offers) console.log('[dispatch]', JSON.stringify(r));
       // daily-flower subscriptions: yesterday's undelivered drops → missed, finished plans → completed

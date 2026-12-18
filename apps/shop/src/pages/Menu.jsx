@@ -65,7 +65,7 @@ export default function Menu() {
               </div>
             )}
             {tab === 'mine' && noPhoto > 0 && <div className="alert small"><span>📷</span><div><b>{tr('Add a photo of your own {what}.', { what: word })}</b> {tr('Customers see each shop’s real photo when they compare prices, so a fresh, clear photo wins orders.')} {tr('Tap')} <b>{tr('Edit')}</b> → <b>{tr('Take / upload photo')}</b>.</div></div>}
-            {tab === 'add' && <div className="alert small"><span>💡</span><div>{tr('Pick an item you sell, enter YOUR price and upload YOUR photo. The city team checks it and approves — then customers see it.')} {tr('Item not in the list?')} <button type="button" className="link-btn" onClick={() => setTab('ask')}>{tr('Send a new item request')}</button>.</div></div>}
+            {tab === 'add' && <div className="alert small"><span>💡</span><div>{fruits ? tr('You are a fruit shop: here are all the fruits on LocalPhoolwala.') : pooja ? tr('You are a pooja store: here are all the pooja items on LocalPhoolwala.') : tr('You are a flower shop: here are all the flowers on LocalPhoolwala.')} {tr('Pick an item you sell, enter YOUR price and upload YOUR photo. The city team checks it and approves — then customers see it.')} {tr('Item not in the list?')} <button type="button" className="link-btn" onClick={() => setTab('ask')}>{tr('Send a new item request')}</button>.</div></div>}
             {rows.length === 0 ? (
               <div className="card"><Empty icon={fruits ? '🍎' : pooja ? '🪔' : '🌼'} title={tab === 'mine' ? tr('No items on your menu yet') : tr('No more items to add')} action={tab === 'mine' && <Button className="mt" onClick={() => setTab('add')}>{tr('Pick your {what} from the list', { what: word })}</Button>} /></div>
             ) : (
@@ -88,7 +88,7 @@ export default function Menu() {
                         {p.listed && p.review_status === 'approved' && p.review_note && <div className="small" style={{ color: 'var(--red-700)' }}>📷 {tr('City team:')} {p.review_note}</div>}
                       </div>
                       <div className="row" style={{ gap: '.4rem' }}>
-                        {p.listed && <Switch checked={p.is_available} onChange={(v) => run(() => api.put(`/shop/catalog/${p.id}`, { price: p.price, stock_qty: p.stock_qty, is_available: v }), v ? tr('Now selling') : tr('Hidden from customers')).then(data.reload)} />}
+                        {p.listed && p.review_status === 'approved' && <Switch checked={p.is_available} onChange={(v) => run(() => api.put(`/shop/catalog/${p.id}`, { price: p.price, stock_qty: p.stock_qty, is_available: v }), v ? tr('Now selling') : tr('Hidden from customers')).then(data.reload)} />}
                         <Button size="sm" variant={p.listed ? 'secondary' : 'soft'} onClick={() => setEdit(p)}>{p.listed ? tr('Edit') : tr('Add')}</Button>
                       </div>
                     </div>

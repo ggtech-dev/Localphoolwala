@@ -15,7 +15,7 @@
 .trip { border-radius: var(--r-xl); background: #fff; border: 1px solid var(--line-2); box-shadow: var(--sh-2); overflow: hidden; }
 .trip-step { padding: 1rem 1.1rem; display: grid; gap: .6rem; border-bottom: 1px solid var(--line-2); }
 .trip-step:last-child { border-bottom: 0; }
-.trip-step.dim { opacity: .5; }
+.trip-step.dim > :not(.row), .trip-step.dim > .row > :not(.btn) { opacity: .5; }   /* the call button stays bright: riders can call the customer before pickup */
 .trip-step .kicker { font-size: .72rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .otp-input { display: flex; gap: .5rem; justify-content: center; }
 .otp-input input { width: 56px; height: 64px; text-align: center; font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; border: 2px solid var(--line); border-radius: 14px; background: #fff; }

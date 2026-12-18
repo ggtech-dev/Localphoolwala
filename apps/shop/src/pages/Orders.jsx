@@ -117,7 +117,7 @@ function OrderCard({ o, onAccept, onReject, onReady, onOpen }) {
         </div>
         {o.status !== 'placed' && (
           <div className="small">
-            {o.agent_name ? <Badge tone="blue">🛵 {tr('{name} is coming', { name: o.agent_name })}</Badge> : o.dispatch_status === 'no_agent' ? <Badge tone="red">{tr('No rider free yet — city team notified')}</Badge> : <Badge tone="gold">{tr('Finding a delivery partner…')}</Badge>}
+            {o.agent_name ? <span className="row" style={{ gap: '.4rem', display: 'inline-flex' }}><Badge tone="blue">🛵 {tr('{name} is coming', { name: o.agent_name })}</Badge>{o.agent_phone && <a className="btn sm secondary" href={`tel:${o.agent_phone}`} onClick={(e) => e.stopPropagation()} aria-label={tr('Call rider')}><Icon name="phone" size={14} /> {tr('Call')}</a>}</span> : o.dispatch_status === 'no_agent' ? <Badge tone="red">{tr('No rider free yet — city team notified')}</Badge> : <Badge tone="gold">{tr('Finding a delivery partner…')}</Badge>}
           </div>
         )}
       </div>

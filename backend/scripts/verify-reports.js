@@ -300,7 +300,7 @@ async function main() {
     const feed = await call('/api/agent/feed', t);
     const td = allOrders.filter((o) => o.agent_id === g.id && o.status === 'delivered' && o.dday === today);
     const tsum = (rows) => rows.reduce((x, o) => x + Number(o.total), 0);
-    check(`Partner app · ${g.code}`, 'today: deliveries', td.length, Number(feed.today.deliveries));
+    check(`Partner app · ${g.code}`, 'today: deliveries (combined order = one trip)', new Set(td.map((o) => (o.group_id ? -o.group_id : o.id))).size, Number(feed.today.deliveries));
     check(`Partner app · ${g.code}`, 'today: cash', tsum(td.filter((o) => o.collected_via === 'cash')), feed.today.cash_amount);
     check(`Partner app · ${g.code}`, 'today: UPI', tsum(td.filter((o) => o.collected_via === 'upi')), feed.today.upi_amount);
     check(`Partner app · ${g.code}`, 'today: delivery charges', td.reduce((x, o) => x + Number(o.delivery_fee), 0), feed.today.delivery_fees);

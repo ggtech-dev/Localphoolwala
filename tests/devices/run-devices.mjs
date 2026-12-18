@@ -26,9 +26,9 @@ const API = process.env.API_URL || 'http://localhost:6060';
 const URL = { customer: 'http://localhost:6101', shop: 'http://localhost:6102', agent: 'http://localhost:6103', admin: 'http://localhost:6104', super: 'http://localhost:6105' };
 const SDP = { lat: 18.1052, lng: 78.8478 };
 const LOGIN = {
-  customer: ['/api/auth/customer/login', { phone: '9000030001', password: 'User@1234' }, 'phoolwala.customer.token'],
+  customer: ['/api/auth/customer/login', { phone: process.env.SMOKE_CUSTOMER_PHONE || '9000030001', password: 'User@1234' }, 'phoolwala.customer.token'],
   shop: ['/api/auth/shop/login', { phone: '9000010001', password: 'Shop@1234' }, 'phoolwala.shop.token'],
-  agent: ['/api/auth/agent/login', { phone: '9000020001', password: 'Agent@1234' }, 'phoolwala.agent.token'],
+  agent: ['/api/auth/agent/login', { phone: process.env.SMOKE_AGENT_PHONE || '9000020001', password: 'Agent@1234' }, 'phoolwala.agent.token'],
   admin: ['/api/auth/admin/login', { email: 'siddipet.manager@phoolwala.test', password: 'Admin@1234' }, 'phoolwala.admin.token'],
   super: ['/api/auth/super/login', { email: process.env.SUPER_ADMIN_EMAIL, password: process.env.SUPER_ADMIN_PASSWORD }, 'phoolwala.super.token'],
 };
