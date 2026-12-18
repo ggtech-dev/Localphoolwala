@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Input, ErrorBox, Segmented, Select } from '@phoolwala/shared/ui.jsx';
 import { useSession } from '@phoolwala/shared/shell.jsx';
 import { getPosition } from '@phoolwala/shared/hooks.js';
@@ -45,41 +45,35 @@ function SignIn() {
 function Register() {
   const { signIn } = useSession();
   const [f, setF] = useState({ name: '', phone: '', password: '', vehicle_type: 'bike', vehicle_number: '', driving_licence_no: '', aadhaar_last4: '', bank_account_name: '', bank_account_no: '', bank_ifsc: '', upi_id: '' });
-  const [pt, setPt] = useState(null);
-  const [city, setCity] = useState(undefined);
+  const [cities, setCities] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
-
-  async function locate() {
-    setErr(null);
-    try {
-      const p = await getPosition(); setPt(p);
-      const r = await api.get(`/public/locate?lat=${p.lat}&lng=${p.lng}`); setCity(r.franchise);
-    } catch (x) { setErr(x); }
-  }
+  // the rider picks the city (no map); the live location comes from the phone when they go online
+  useEffect(() => { api.get('/public/franchises').then((r) => { setCities(r); if (r.length === 1) setF((x) => ({ ...x, franchise_id: String(r[0].id) })); }).catch(setErr); }, []);
+  const city = cities?.find((c) => String(c.id) === String(f.franchise_id));
 
   return (
     <form className="stack" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true); setErr(null);
-      try { const r = await api.post('/auth/agent/register', { ...f, lat: pt.lat, lng: pt.lng }); await signIn(r.token); } catch (x) { setErr(x); } finally { setBusy(false); }
+      try { const r = await api.post('/auth/agent/register', { ...f, franchise_id: Number(f.franchise_id) }); await signIn(r.token); } catch (x) { setErr(x); } finally { setBusy(false); }
     }}>
       <h2>{tr('Your details')}</h2>
       <div className="form-grid">
-        <Input label={tr('Full name (as on licence)')} required value={f.name} onChange={set('name')} />
+        <Input label={tr('Full name')} required value={f.name} onChange={set('name')} />
         <div className="field"><label htmlFor="reg-phone">{tr('Mobile number (login)')}</label><div className="input-group"><span className="prefix">+91</span><input id="reg-phone" className="input" inputMode="numeric" maxLength={10} required pattern="[6-9][0-9]{9}" value={f.phone} onChange={set('phone')} /></div></div>
-        <Input label={tr('Password')} type="password" required minLength={8} value={f.password} onChange={set('password')} hint={tr('At least 8 characters')} />
-        <Input label={tr('Aadhaar (last 4 digits)')} required inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={f.aadhaar_last4} onChange={set('aadhaar_last4')} />
+        <Input label={tr('Password')} type="password" required minLength={4} value={f.password} onChange={set('password')} hint={tr('At least 4 characters')} />
+        <Input label={tr('Aadhaar (last 4 digits)')} inputMode="numeric" value={f.aadhaar_last4} onChange={set('aadhaar_last4')} />
       </div>
       <h2 className="mt-s">{tr('Vehicle')}</h2>
       <div className="form-grid">
         <Select label={tr('Vehicle type')} value={f.vehicle_type} onChange={set('vehicle_type')} options={[{ value: 'bike', label: tr('Motorbike') }, { value: 'scooter', label: tr('Scooter') }, { value: 'ev_scooter', label: tr('Electric scooter') }, { value: 'cycle', label: tr('Bicycle') }]} />
-        {f.vehicle_type !== 'cycle' && <Input label={tr('Vehicle number')} required value={f.vehicle_number} onChange={set('vehicle_number')} placeholder="TS 36 AB 1234" />}
-        {f.vehicle_type !== 'cycle' && <Input label={tr('Driving licence no.')} required value={f.driving_licence_no} onChange={set('driving_licence_no')} />}
+        {f.vehicle_type !== 'cycle' && <Input label={tr('Vehicle number')} value={f.vehicle_number} onChange={set('vehicle_number')} placeholder="TS 36 AB 1234" />}
+        {f.vehicle_type !== 'cycle' && <Input label={tr('Driving licence no.')} value={f.driving_licence_no} onChange={set('driving_licence_no')} />}
       </div>
       <h2 className="mt-s">{tr('Your city')}</h2>
-      <Button type="button" variant={pt ? 'soft' : 'secondary'} onClick={locate}><Icon name="location" size={16} /> {pt ? tr('Location captured') : tr('Use my current location')}</Button>
-      {city === null && <div className="alert warn small"><span>📍</span><div>{tr('LocalPhoolwala has not started in your area yet.')}</div></div>}
+      <Select label={tr('City')} required value={f.franchise_id || ''} onChange={set('franchise_id')}
+        options={[{ value: '', label: cities ? tr('Choose city') : tr('Loading…') }, ...(cities || []).map((c) => ({ value: String(c.id), label: c.name }))]} />
       {city && <div className="alert success small"><span>✅</span><div>{tr('You will deliver for')} <b>LocalPhoolwala {city.name}</b>.</div></div>}
       <h2 className="mt-s">{tr('Payment details')}</h2>
       <div className="form-grid">
@@ -89,7 +83,7 @@ function Register() {
         <Input label={tr('UPI ID')} value={f.upi_id} onChange={set('upi_id')} />
       </div>
       <ErrorBox error={err} />
-      <Button size="lg" block loading={busy} disabled={!pt}>{tr('Submit application')}</Button>
+      <Button size="lg" block loading={busy} disabled={!f.franchise_id}>{tr('Submit application')}</Button>
       <p className="tiny muted center">{tr('Next: upload your photo, licence and ID. The city team verifies them before your first ride.')}</p>
     </form>
   );

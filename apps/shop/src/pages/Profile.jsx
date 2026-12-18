@@ -83,7 +83,7 @@ export default function Profile({ alerts }) {
         <h3>{tr('Shop details')}</h3>
         <div className="form-grid">
           <Input label={tr('Shop name')} value={f.shop_name} onChange={set('shop_name')} required />
-          <Input label={tr('Owner name')} value={f.owner_name} onChange={set('owner_name')} required />
+          <Input label={tr('Owner name')} value={f.owner_name || ''} onChange={set('owner_name')} />
         </div>
         <div className="form-grid">
           <Input label={tr('Opens at')} type="time" value={f.opens_at} onChange={set('opens_at')} />
@@ -94,10 +94,10 @@ export default function Profile({ alerts }) {
           hint={tr('Your area is not in the list? Call the city team to add it.')}
           options={[{ value: '', label: tr('Choose area') }, ...areas.map((a) => ({ value: String(a.id), label: a.name_te ? `${a.name} · ${a.name_te}` : a.name }))]} />
         {user.status === 'approved' && <ShopPin />}
-        <Input label={tr('Address')} value={f.address_line} onChange={set('address_line')} required />
+        <Input label={tr('Address')} value={f.address_line || ''} onChange={set('address_line')} />
         <div className="form-grid">
           <Input label={tr('Landmark')} value={f.landmark || ''} onChange={set('landmark')} />
-          <Input label={tr('Pincode')} value={f.pincode} onChange={set('pincode')} required />
+          <Input label={tr('Pincode')} value={f.pincode || ''} onChange={set('pincode')} />
           <Input label={tr('Email')} type="email" value={f.email || ''} onChange={set('email')} />
         </div>
         <h3 className="mt-s">{tr('Business & bank')}</h3>

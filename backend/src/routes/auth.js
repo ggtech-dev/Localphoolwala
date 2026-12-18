@@ -39,25 +39,29 @@ authRouter.post('/customer/login', async (req, res) => {
 // ---------------------------------------------------------------------------
 // Shops: self sign-up (pending until the city admin approves)
 // ---------------------------------------------------------------------------
+// Sign-up has no format rules (user decision Dec 18, 2026): the city admin checks the details before approval.
+// Only the login mobile number, a password and (for shops) the area are needed.
+const zFree = (max) => z.preprocess((v) => (v == null ? '' : String(v)), z.string().trim().max(max)).transform((v) => v || null);
+const zSignupPassword = z.string().min(4, 'use at least 4 characters').max(72);
 const shopSignup = z.object({
-  shop_name: zText(100).min(3, 'enter the shop name'),
+  shop_name: zText(100).min(1, 'enter the shop name'),
   shop_type: z.enum(['flowers', 'fruits', 'pooja']).default('flowers'),   // what the shop sells: decides which items it can put on its menu
-  owner_name: zText(80).min(2, 'enter the owner name'),
+  owner_name: zFree(80),
   phone: zPhone,
-  password: zPassword,
-  email: z.string().trim().email().optional().or(z.literal('')),
-  address_line: zText(200).min(5, 'enter the shop address'),
-  landmark: zOptText(120),
-  pincode: zPincode,
+  password: zSignupPassword,
+  email: zFree(120),
+  address_line: zFree(200),
+  landmark: zFree(120),
+  pincode: zFree(20),
   area_id: zId,   // shops pick their area from the city admin's list (no map)
-  gstin: zOptText(20),
-  trade_licence_no: zOptText(40),
-  bank_account_name: zOptText(80),
-  bank_account_no: z.string().trim().regex(/^\d{9,18}$/, 'account number must be 9–18 digits').optional().or(z.literal('')),
-  bank_ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'enter a valid IFSC code').optional().or(z.literal('')),
-  upi_id: zOptText(60),
-  opens_at: z.string().regex(/^\d{2}:\d{2}$/).optional(),
-  closes_at: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  gstin: zFree(40),
+  trade_licence_no: zFree(60),
+  bank_account_name: zFree(100),
+  bank_account_no: zFree(40),
+  bank_ifsc: zFree(30),
+  upi_id: zFree(100),
+  opens_at: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')).transform((v) => v || undefined),
+  closes_at: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')).transform((v) => v || undefined),
 });
 
 async function franchiseFor(lat, lng, requested) {
@@ -72,17 +76,18 @@ async function franchiseFor(lat, lng, requested) {
 authRouter.post('/shop/register', async (req, res) => {
   const b = parse(shopSignup, req.body);
   const area = await one(
-    `SELECT a.id, a.franchise_id, a.lat, a.lng, f.status FROM areas a JOIN franchises f ON f.id = a.franchise_id WHERE a.id = $1 AND a.is_active`, [b.area_id]);
+    `SELECT a.id, a.franchise_id, a.lat, a.lng, a.pincode, f.status FROM areas a JOIN franchises f ON f.id = a.franchise_id WHERE a.id = $1 AND a.is_active`, [b.area_id]);
   if (!area) throw badRequest('Please choose your area from the list');
   if (area.status !== 'active') throw badRequest('This city is not taking new partners right now');
   const fid = area.franchise_id;
   b.lat = area.lat; b.lng = area.lng;
+  b.pincode = b.pincode || area.pincode || null;
   const row = await one(
     `INSERT INTO shops (franchise_id, code, shop_name, owner_name, phone, email, password_hash, address_line, landmark, pincode, lat, lng,
                         gstin, trade_licence_no, bank_account_name, bank_account_no, bank_ifsc, upi_id, opens_at, closes_at, shop_type, area_id)
      VALUES ($1, fn_next_code($1,'S'), $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17, COALESCE($18::time,'06:00'), COALESCE($19::time,'21:00'), $20, $21)
      RETURNING id, franchise_id, code, shop_type`,
-    [fid, b.shop_name, b.owner_name, b.phone, b.email || null, await hash(b.password), b.address_line, b.landmark, b.pincode, b.lat, b.lng,
+    [fid, b.shop_name, b.owner_name || '', b.phone, b.email || null, await hash(b.password), b.address_line || '', b.landmark, b.pincode, b.lat, b.lng,
      b.gstin, b.trade_licence_no, b.bank_account_name, b.bank_account_no || null, b.bank_ifsc || null, b.upi_id, b.opens_at || null, b.closes_at || null, b.shop_type, area.id],
   );
   await audit({ franchiseId: fid, actorType: 'shop', actorId: row.id, action: 'registered', entity: 'shop', entityId: row.id });
@@ -101,34 +106,40 @@ authRouter.post('/shop/login', async (req, res) => {
 // Delivery partners: self sign-up (pending until approved)
 // ---------------------------------------------------------------------------
 const agentSignup = z.object({
-  name: zText(80).min(2, 'enter your full name'),
+  name: zText(80).min(1, 'enter your name'),
   phone: zPhone,
-  password: zPassword,
-  vehicle_type: z.enum(['bike', 'scooter', 'ev_scooter', 'cycle']),
-  vehicle_number: zOptText(20),
-  driving_licence_no: zOptText(30),
-  aadhaar_last4: z.string().regex(/^\d{4}$/, 'enter the last 4 digits of Aadhaar'),
-  lat: zLat,
-  lng: zLng,
+  password: zSignupPassword,
+  vehicle_type: z.enum(['bike', 'scooter', 'ev_scooter', 'cycle']).catch('bike'),
+  vehicle_number: zFree(30),
+  driving_licence_no: zFree(40),
+  aadhaar_last4: zFree(20),
+  // the rider picks the city (no map: desktop locations are guesses); the live GPS comes when they go online
   franchise_id: zId.optional(),
-  bank_account_name: zOptText(80),
-  bank_account_no: z.string().trim().regex(/^\d{9,18}$/, 'account number must be 9–18 digits').optional().or(z.literal('')),
-  bank_ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'enter a valid IFSC code').optional().or(z.literal('')),
-  upi_id: zOptText(60),
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+  bank_account_name: zFree(100),
+  bank_account_no: zFree(40),
+  bank_ifsc: zFree(30),
+  upi_id: zFree(100),
 });
 
 authRouter.post('/agent/register', async (req, res) => {
   const b = parse(agentSignup, req.body);
-  if (b.vehicle_type !== 'cycle' && !b.vehicle_number) throw badRequest('Please check vehicle_number: enter the vehicle number');
-  if (b.vehicle_type !== 'cycle' && !b.driving_licence_no) throw badRequest('Please check driving_licence_no: enter the driving licence number');
-  const fid = await franchiseFor(b.lat, b.lng, b.franchise_id);
+  let fid;
+  if (b.franchise_id) {
+    const f = await one('SELECT id, status FROM franchises WHERE id = $1', [b.franchise_id]);
+    if (!f || f.status !== 'active') throw badRequest('This city is not taking new partners right now');
+    fid = f.id;
+  } else if (b.lat != null && b.lng != null) {
+    fid = await franchiseFor(b.lat, b.lng);
+  } else throw badRequest('Please choose your city');
   const row = await one(
     `INSERT INTO agents (franchise_id, code, name, phone, password_hash, vehicle_type, vehicle_number, driving_licence_no, aadhaar_last4,
                          bank_account_name, bank_account_no, bank_ifsc, upi_id, lat, lng, location_at)
-     VALUES ($1, fn_next_code($1,'D'), $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, now())
+     VALUES ($1, fn_next_code($1,'D'), $2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, CASE WHEN $13::numeric IS NULL THEN NULL ELSE now() END)
      RETURNING id, franchise_id, code`,
     [fid, b.name, b.phone, await hash(b.password), b.vehicle_type, b.vehicle_number?.toUpperCase() ?? null, b.driving_licence_no, b.aadhaar_last4,
-     b.bank_account_name, b.bank_account_no || null, b.bank_ifsc || null, b.upi_id, b.lat, b.lng],
+     b.bank_account_name, b.bank_account_no || null, b.bank_ifsc || null, b.upi_id, b.lat ?? null, b.lng ?? null],
   );
   await audit({ franchiseId: fid, actorType: 'agent', actorId: row.id, action: 'registered', entity: 'agent', entityId: row.id });
   res.status(201).json({ token: signToken('agent', row.id), agent: row });

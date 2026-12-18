@@ -158,7 +158,8 @@ test('5. delivery partners sign up, get approved and go online', async () => {
   const reg = (i, extra = {}) => call('POST', '/api/auth/agent/register', { body: {
     name: `QA Rider ${i}`, phone: phone(20 + i), password: PW, vehicle_type: 'bike', vehicle_number: `TS00QA${i}00${i}`,
     driving_licence_no: `TS-QA-${i}`, aadhaar_last4: '1234', ...near(0, 0), ...extra } });
-  await fails(reg(8, { vehicle_number: '' }), 400, /vehicle/);
+  // no rules on the details (the city admin checks them); only the city is needed
+  await fails(call('POST', '/api/auth/agent/register', { body: { name: 'No City', phone: phone(28), password: PW } }), 400, /choose your city/);
   S.ag1 = await ok(reg(1), 201);
   S.ag2 = await ok(reg(2), 201);
   S.ag3 = await ok(reg(3), 201);   // stays pending
@@ -1525,4 +1526,23 @@ test('32. exact shop pin: the owner saves the phone GPS at the shop; riders get 
     opens_at: p.opens_at.slice(0, 5), closes_at: p.closes_at.slice(0, 5), prep_minutes: p.prep_minutes } }));
   const pos2 = await one('SELECT lat, lng FROM shops WHERE id = $1', [S.shopA.shop.id]);
   assert.deepEqual([n(pos2.lat), n(pos2.lng)], [at.lat, at.lng]);
+});
+
+test('33. sign-up has no format rules: odd bank details, no pincode / address / Aadhaar still register (the city admin checks them)', async () => {
+  const sh = await ok(call('POST', '/api/auth/shop/register', { body: {
+    shop_name: 'QA Free Form', phone: phone(95), password: 'abcd', area_id: await areaAt(near(0.0026, 0.0024)),
+    owner_name: '', address_line: '', pincode: '', email: 'not-an-email', bank_account_name: '62498864008', bank_account_no: '61', bank_ifsc: 'xyz', upi_id: 'abc@upi', gstin: '?' } }), 201);
+  const row = await one('SELECT bank_account_no, bank_ifsc, pincode, email FROM shops WHERE id = $1', [sh.shop.id]);
+  assert.equal(row.bank_account_no, '61');
+  assert.equal(row.bank_ifsc, 'xyz');
+  assert.equal(row.pincode, '500001', 'pincode comes from the area when left empty');
+  // the shop can save its profile with the same free details
+  const me = await ok(call('GET', '/api/shop/me', { token: sh.token }));
+  await ok(call('PUT', '/api/shop/me', { token: sh.token, body: { shop_name: me.shop_name, owner_name: '', address_line: '', pincode: '', area_id: me.area_id,
+    opens_at: '06:00', closes_at: '21:00', prep_minutes: 10, bank_account_no: '12', bank_ifsc: 'abc' } }));
+  // a rider with only name, phone, password and city
+  const rd = await ok(call('POST', '/api/auth/agent/register', { body: { name: 'QA Free Rider', phone: phone(96), password: 'abcd', franchise_id: S.city.id, aadhaar_last4: 'x', bank_account_no: '7' } }), 201);
+  const ag = await one('SELECT franchise_id, lat, location_at FROM agents WHERE id = $1', [rd.agent.id]);
+  assert.equal(ag.franchise_id, S.city.id);
+  assert.equal(ag.lat, null, 'no guessed location: the live one comes when the rider goes online');
 });

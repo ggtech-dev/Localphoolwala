@@ -100,11 +100,11 @@ function Register() {
           </div>
           <div className="form-grid">
             <Input label={tr('Shop name')} required value={f.shop_name} onChange={set('shop_name')} placeholder={{ fruits: 'Sri Venkateswara Fruits', pooja: 'Sri Durga Pooja Stores' }[f.shop_type] || 'Sri Lakshmi Flower Shop'} />
-            <Input label={tr('Owner name')} required value={f.owner_name} onChange={set('owner_name')} />
+            <Input label={tr('Owner name')} value={f.owner_name} onChange={set('owner_name')} />
           </div>
           <div className="form-grid">
             <div className="field"><label htmlFor="reg-phone">{tr('Mobile number (login)')}</label><div className="input-group"><span className="prefix">+91</span><input id="reg-phone" className="input" inputMode="numeric" maxLength={10} required pattern="[6-9][0-9]{9}" value={f.phone} onChange={set('phone')} /></div></div>
-            <Input label={tr('Password')} type="password" required minLength={8} value={f.password} onChange={set('password')} hint={tr('At least 8 characters')} />
+            <Input label={tr('Password')} type="password" required minLength={4} value={f.password} onChange={set('password')} hint={tr('At least 4 characters')} />
           </div>
           <Input label={tr('Email (optional)')} type="email" value={f.email} onChange={set('email')} />
           <ErrorBox error={err} />
@@ -123,10 +123,10 @@ function Register() {
               options={[{ value: '', label: city ? tr('Choose area') : tr('Choose city first') }, ...(city?.areas || []).map((a) => ({ value: String(a.id), label: areaName(a) }))]} />
           </div>
           {city && f.area_id && <div className="alert success small"><span>✅</span><div>{tr('Your shop will join')} <b>LocalPhoolwala {city.name}</b>.</div></div>}
-          <Input label={tr('Shop address')} required value={f.address_line} onChange={set('address_line')} placeholder="Shop no. 12, Old Bus Stand Road" />
+          <Input label={tr('Shop address')} value={f.address_line} onChange={set('address_line')} placeholder="Shop no. 12, Old Bus Stand Road" />
           <div className="form-grid">
             <Input label={tr('Landmark')} value={f.landmark} onChange={set('landmark')} placeholder="Opp. Hanuman temple" />
-            <Input label={tr('Pincode')} required inputMode="numeric" maxLength={6} value={f.pincode} onChange={set('pincode')} />
+            <Input label={tr('Pincode')} inputMode="numeric" value={f.pincode} onChange={set('pincode')} />
           </div>
           <div className="row"><Button type="button" variant="secondary" onClick={() => setStep(0)}>{tr('Back')}</Button><Button className="grow" disabled={!f.area_id}>{tr('Next: business details')}</Button></div>
         </form>

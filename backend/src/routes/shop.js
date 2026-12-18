@@ -11,6 +11,7 @@ import { mountShopSubs } from './subscriptions.js';
 import { mountPush } from '../lib/push.js';
 
 export const shopRouter = Router();
+const zFree = (max) => z.preprocess((v) => (v == null ? '' : String(v)), z.string().trim().max(max)).transform((v) => v || null);
 shopRouter.use(requireAuth('shop'));
 mountPush(shopRouter, 'shop');
 
@@ -25,17 +26,15 @@ shopRouter.get('/me', async (req, res) => {
 
 shopRouter.put('/me', async (req, res) => {
   const b = parse(z.object({
-    shop_name: zText(100).min(3), owner_name: zText(80).min(2),
-    email: z.string().trim().email().optional().or(z.literal('')),
-    address_line: zText(200).min(5), landmark: zOptText(120), pincode: zPincode,
+    // no format rules: the city admin checks the details (user decision Dec 18, 2026)
+    shop_name: zText(100).min(1, 'enter the shop name'), owner_name: zFree(80),
+    email: zFree(120),
+    address_line: zFree(200), landmark: zFree(120), pincode: zFree(20),
     area_id: zId,
     opens_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/), closes_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/),
     prep_minutes: z.coerce.number().int().min(1).max(240),
-    gstin: zOptText(20), trade_licence_no: zOptText(40),
-    bank_account_name: zOptText(80),
-    bank_account_no: z.string().trim().regex(/^\d{9,18}$/, 'account number must be 9–18 digits').optional().or(z.literal('')),
-    bank_ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, 'enter a valid IFSC code').optional().or(z.literal('')),
-    upi_id: zOptText(60),
+    gstin: zFree(40), trade_licence_no: zFree(60),
+    bank_account_name: zFree(100), bank_account_no: zFree(40), bank_ifsc: zFree(30), upi_id: zFree(100),
   }), req.body);
   // the shop's position is its area's (areas are kept by the city admin)
   const area = await one('SELECT id, lat, lng FROM areas WHERE id = $1 AND franchise_id = $2 AND (is_active OR id = $3)', [b.area_id, req.user.franchise_id, req.user.area_id ?? 0]);
@@ -45,7 +44,7 @@ shopRouter.put('/me', async (req, res) => {
     `UPDATE shops SET shop_name=$2, owner_name=$3, email=$4, address_line=$5, landmark=$6, pincode=$7, lat=CASE WHEN pin_at IS NULL THEN $8 ELSE lat END, lng=CASE WHEN pin_at IS NULL THEN $9 ELSE lng END, opens_at=$10, closes_at=$11,
             prep_minutes=$12, gstin=$13, trade_licence_no=$14, bank_account_name=$15, bank_account_no=$16, bank_ifsc=$17, upi_id=$18, area_id=$19, updated_at=now()
       WHERE id = $1 RETURNING *`,
-    [req.user.id, b.shop_name, b.owner_name, b.email || null, b.address_line, b.landmark, b.pincode, b.lat, b.lng, b.opens_at, b.closes_at,
+    [req.user.id, b.shop_name, b.owner_name || '', b.email || null, b.address_line || '', b.landmark, b.pincode, b.lat, b.lng, b.opens_at, b.closes_at,
      b.prep_minutes, b.gstin, b.trade_licence_no, b.bank_account_name, b.bank_account_no || null, b.bank_ifsc || null, b.upi_id, area.id],
   );
   res.json(publicProfile(row));

@@ -583,4 +583,7 @@ export const te = {
   'I am at my shop — save exact location': 'నేను షాప్ దగ్గర ఉన్నాను — సరైన లొకేషన్ సేవ్ చేయండి',
   'Map shows the area only — call the shop for the exact place': 'మ్యాప్‌లో ప్రాంతం మాత్రమే ఉంది — సరైన చోటు కోసం షాప్‌కు ఫోన్ చేయండి',
   'Your location is only approximate (±{m} m). Zoom in and move the map so the pin sits exactly on your door.': 'మీ లొకేషన్ సుమారుగా మాత్రమే ఉంది (±{m} మీ). జూమ్ చేసి, పిన్ సరిగ్గా మీ ఇంటి గుమ్మం మీద ఉండేలా మ్యాప్ జరపండి.',
+  'At least 4 characters': 'కనీసం 4 అక్షరాలు',
+  'Full name': 'పూర్తి పేరు',
+  'Please choose your city': 'మీ పట్టణం ఎంచుకోండి',
 };
