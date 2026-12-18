@@ -239,10 +239,6 @@ async function saveProduct(c, id, b) {
   const params = [b.slug, b.name, b.name_te, b.description, b.sell_unit, b.unit_label, b.sell_unit === 'weight' ? b.unit_grams : null,
                   b.suggested_price ?? null, b.max_qty, b.sort_order, b.is_active, b.department, b.mrp ?? null];
   if (b.mrp != null && b.suggested_price != null && b.suggested_price > b.mrp) throw badRequest('The suggested price cannot be more than the MRP');
-  if (id && b.mrp != null) {
-    const over = await c.query('SELECT count(*)::int AS n FROM shop_products WHERE product_id = $1 AND price > $2', [id, b.mrp]);
-    if (over.rows[0].n) throw badRequest(`${over.rows[0].n} shop(s) sell this above ₹${b.mrp}. Ask them to lower the price first, or set a higher MRP.`);
-  }
   const { rows: [p] } = id
     ? await c.query(`UPDATE products SET slug=$2, name=$3, name_te=$4, description=$5, sell_unit=$6, unit_label=$7, unit_grams=$8, suggested_price=$9,
                             max_qty=$10, sort_order=$11, is_active=$12, department=$13, mrp=$14, updated_at=now() WHERE id = $1 RETURNING *`, [id, ...params])

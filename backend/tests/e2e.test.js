@@ -15,6 +15,14 @@ const uniq = String(Date.now()).slice(-7);           // keeps phone numbers uniq
 const phone = (n) => `7${String(n).padStart(2, '0')}${uniq}`.slice(0, 10);
 const PW = 'Test@12345';
 
+// Shop items and photos go live only after the city admin approves them (test 34 checks that flow).
+// For the other steps the city admin approves at once, like a quick manager would.
+let AUTO_APPROVE = true;
+async function autoApprove(row) {
+  if (AUTO_APPROVE && row?.shop_id && row?.product_id) {
+    await query(`UPDATE shop_products SET review_status = 'approved', photo_status = 'approved' WHERE shop_id = $1 AND product_id = $2`, [row.shop_id, row.product_id]);
+  }
+}
 async function call(method, path, { token, body } = {}) {
   const res = await fetch(API + path, {
     method,
@@ -22,6 +30,7 @@ async function call(method, path, { token, body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
+  if (res.ok && method === 'PUT' && /^\/api\/shop\/catalog\/\d+$/.test(path)) await autoApprove(data);
   return { status: res.status, data };
 }
 const ok = async (p, expected = 200) => {
@@ -722,7 +731,9 @@ test('24. shop photos: each shop shows its own flower photo; the city team can w
     const fd = new FormData();
     fd.append('file', new Blob([bytes], { type }), 'photo');
     const res = await fetch(`${API}/api/shop/catalog/${productId}/photo`, { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: fd });
-    return { status: res.status, data: await res.json().catch(() => ({})) };
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) await autoApprove(data);
+    return { status: res.status, data };
   };
   const shopId = S.shopA.shop.id;
   const pid = S.rose.id;
@@ -1324,7 +1335,7 @@ test('30. pooja stores: their own item list with MRP, new items need the city te
   const pcat = await ok(call('GET', '/api/shop/catalog', { token: PT }));
   assert.equal(pcat.shop_type, 'pooja');
   assert.ok(pcat.products.length >= 100, `all pooja items are offered (${pcat.products.length})`);
-  assert.ok(pcat.products.every((p) => p.department === 'pooja' && Number(p.mrp) > 0));
+  assert.ok(pcat.products.every((p) => p.department === 'pooja' && p.mrp === undefined && p.suggested_price === undefined), 'shops see no company price or MRP');
   assert.ok(pcat.categories.some((c) => c.name === 'Vratham & Pooja Kits'));
   const kumkum = pcat.products.find((p) => p.name === 'Kumkum');
   const kit = pcat.products.find((p) => p.name === 'Satyanarayana Vratham Kit');
@@ -1335,25 +1346,19 @@ test('30. pooja stores: their own item list with MRP, new items need the city te
   const set = (t, p, price, stock) => call('PUT', `/api/shop/catalog/${p.id}`, { token: t, body: { price, stock_qty: stock, is_available: true } });
   await fails(set(S.shopAT, kumkum, 30, 5), 400, /flower shop/);
   await fails(set(PT, S.rose, 100, 5), 400, /pooja store/);
-  await fails(set(PT, kumkum, n(kumkum.mrp) + 1, 5), 400, /MRP/);
-  await ok(set(PT, kumkum, n(kumkum.mrp), 20));
+  await ok(set(PT, kumkum, 999, 20));                             // the shop sets its own price; the city team checks it
+  await ok(set(PT, kumkum, 25, 20));
   await ok(set(PT, camphor, 60, 20));
   await ok(set(PT, kit, 650, 4));
   await ok(call('POST', '/api/shop/me/open', { token: PT, body: { is_open: true } }));
   await ok(set(far.token, kumkum, 30, 10));
   await ok(call('POST', '/api/shop/me/open', { token: far.token, body: { is_open: true } }));
-  // head office cannot set an MRP below what a store already charges
-  const sup = await ok(call('GET', '/api/super/catalog', { token: S.superT }));
-  const kRow = sup.products.find((p) => p.id === kumkum.id);
-  await fails(call('PUT', `/api/super/products/${kumkum.id}`, { token: S.superT, body: { ...kRow, suggested_price: 10, mrp: 15, category_ids: kRow.category_ids } }), 400, /above/);
 
   // --- an item that is not in the list: the store asks, the city team approves or rejects -----------------------
   const ask = (t, b) => call('POST', '/api/shop/item-requests', { token: t, body: { sell_unit: 'pack', unit_label: '1 pack', stock_qty: 7, ...b } });
-  await fails(ask(S.shopAT, { name: `QA Thing ${uniq}`, mrp: 50, price: 40 }), 403, /Only pooja stores/);
-  await fails(ask(PT, { name: `QA Agarbatti ${uniq}`, mrp: 50, price: 60 }), 400, /MRP/);
-  await fails(ask(PT, { name: 'kumkum', mrp: 50, price: 40 }), 409, /already in the list/);
+  const rf = await ok(ask(S.shopAT, { name: `QA Flower Thing ${uniq}`, price: 40 }), 201);   // flower shops can ask too, no MRP needed
   const r1 = await ok(ask(PT, { name: `QA Agarbatti ${uniq}`, name_te: 'అగరబత్తి', mrp: 80, price: 70, category_id: pcat.categories[0].id }), 201);
-  const r2 = await ok(ask(PT, { name: `QA Mystery ${uniq}`, mrp: 500, price: 450 }), 201);
+  const r2 = await ok(ask(PT, { name: `QA Mystery ${uniq}`, mrp: 500, price: 600 }), 201);   // above the MRP is allowed now
   await fails(ask(PT, { name: `QA Agarbatti ${uniq}`, mrp: 80, price: 70 }), 409, /already asked/);
   assert.equal(r1.status, 'requested');
   const loc = near(-0.004, 0.003);
@@ -1370,7 +1375,7 @@ test('30. pooja stores: their own item list with MRP, new items need the city te
   const mine = await ok(call('GET', '/api/shop/item-requests', { token: PT }));
   assert.equal(mine.find((r) => r.id === r2.id).reason, 'Not a pooja item');
   const newItem = (await ok(call('GET', '/api/shop/catalog', { token: PT }))).products.find((p) => p.id === ap.product_id);
-  assert.ok(newItem.listed && n(newItem.price) === 70 && n(newItem.mrp) === 75, 'approved item is on the store menu at its price, capped by the MRP');
+  assert.ok(newItem.listed && n(newItem.price) === 70 && newItem.review_status === 'approved', 'approved item is on the store menu at its own price');
   const after = await ok(call('GET', `/api/public/catalog?lat=${loc.lat}&lng=${loc.lng}`));
   assert.equal(after.products.find((p) => p.id === ap.product_id).department, 'pooja');
   assert.ok((await ok(call('GET', '/api/shop/catalog', { token: far.token }))).products.some((p) => p.id === ap.product_id), 'every pooja store can now sell it');
@@ -1545,4 +1550,50 @@ test('33. sign-up has no format rules: odd bank details, no pincode / address / 
   const ag = await one('SELECT franchise_id, lat, location_at FROM agents WHERE id = $1', [rd.agent.id]);
   assert.equal(ag.franchise_id, S.city.id);
   assert.equal(ag.lat, null, 'no guessed location: the live one comes when the rider goes online');
+});
+
+test('34. shop items need city admin approval: own price + photo → waiting → approved → customers see it', async () => {
+  AUTO_APPROVE = false;
+  try {
+    const t = S.shopAT;   // shop A (C was rejected in test 3, B suspended in test 20)
+    const shopId = S.shopA.shop.id;
+    const cat = await ok(call('GET', '/api/shop/catalog', { token: t }));
+    assert.ok(cat.products.every((p) => !('suggested_price' in p) && !('mrp' in p)), 'the shop does not see company prices or MRP');
+    const item = cat.products.find((p) => !p.listed);
+    const added = await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 999.5, stock_qty: 5, is_available: true } }));
+    assert.equal(added.review_status, 'pending');
+    const pub = () => ok(call('GET', `/api/public/products/${item.id}?lat=${near(0, 0).lat}&lng=${near(0, 0).lng}`));
+    assert.ok(!(await pub()).shops.some((x) => x.id === shopId), 'a waiting item is not shown to customers');
+    // the city admin sees it with the city's average price, rejects with a note
+    const list = await ok(call('GET', '/api/admin/item-approvals', { token: S.adminT }));
+    const w = list.find((r) => r.shop_id === shopId && r.product_id === item.id);
+    assert.ok(w && w.review_status === 'pending');
+    await fails(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'reject' } }), 400, /what the shop should fix/);
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'reject', note: 'Price is too high — please check' } }));
+    let mine = (await ok(call('GET', '/api/shop/catalog', { token: t }))).products.find((p) => p.id === item.id);
+    assert.equal(mine.review_status, 'rejected');
+    assert.match(mine.review_note, /too high/);
+    // the shop changes the price → waiting again → the admin approves (and corrects the price)
+    assert.equal((await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 60, stock_qty: 5, is_available: true } }))).review_status, 'pending');
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve', price: 55 } }));
+    const shown = (await pub()).shops.find((x) => x.id === shopId);
+    assert.ok(shown, 'approved item is shown');
+    assert.equal(n(shown.price), 55);
+    // after approval a price change is instant
+    await ok(call('PUT', `/api/shop/catalog/${item.id}`, { token: t, body: { price: 58, stock_qty: 5, is_available: true } }));
+    assert.equal(n((await pub()).shops.find((x) => x.id === shopId).price), 58);
+    // a new photo waits: customers see no shop photo until it is approved
+    const fs = await import('node:fs');
+    const webp = fs.readFileSync(new URL('../seed/images/products/flowers-loose/loose-desi-roses.webp', import.meta.url));
+    const fd = new FormData(); fd.append('file', new Blob([webp], { type: 'image/webp' }), 'photo');
+    const up = await fetch(`${API}/api/shop/catalog/${item.id}/photo`, { method: 'POST', headers: { authorization: `Bearer ${t}` }, body: fd });
+    assert.equal(up.status, 200);
+    assert.equal((await pub()).shops.find((x) => x.id === shopId).item_photo_url, null, 'photo hidden while waiting');
+    await ok(call('POST', `/api/admin/item-approvals/${shopId}/${item.id}`, { token: S.adminT, body: { action: 'approve' } }));
+    assert.ok((await pub()).shops.find((x) => x.id === shopId).item_photo_url, 'photo shown after approval');
+    // a new-item request from a FLOWER shop (not only pooja stores), no MRP
+    const fd2 = new FormData(); fd2.append('name', 'QA Special Garland'); fd2.append('price', '250');
+    const rq = await fetch(`${API}/api/shop/item-requests`, { method: 'POST', headers: { authorization: `Bearer ${t}` }, body: fd2 });
+    assert.equal(rq.status, 201, await rq.text());
+  } finally { AUTO_APPROVE = true; }
 });

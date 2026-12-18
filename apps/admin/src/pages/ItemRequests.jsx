@@ -12,7 +12,74 @@ import { api } from '../api.js';
 const STATUS = { requested: ['Waiting', 'gold'], approved: ['Approved', 'green'], rejected: ['Not added', 'red'] };
 
 export default function ItemRequests({ onChange }) {
-  useTitle('Item requests · pooja stores');
+  useTitle('Item approvals');
+  const [view, setView] = useState('menu');
+  return (
+    <div className="stack">
+      <Segmented value={view} onChange={setView} options={[{ value: 'menu', label: 'Shop items to approve' }, { value: 'new', label: 'New item requests' }]} />
+      {view === 'menu' ? <MenuApprovals onChange={onChange} /> : <NewItemRequests onChange={onChange} />}
+    </div>
+  );
+}
+
+/** Items shops put on their menu (own price + photo) and new photos: approve before customers see them */
+function MenuApprovals({ onChange }) {
+  const st = useData(() => api.get('/admin/item-approvals'), [], { pollMs: 30000 });
+  const [reject, setReject] = useState(null);
+  const [price, setPrice] = useState({});
+  const [run, busy] = useAction();
+  const key = (r) => `${r.shop_id}-${r.product_id}`;
+  const done = () => { st.reload(); onChange?.(); };
+  const approve = (r) => run(() => api.post(`/admin/item-approvals/${r.shop_id}/${r.product_id}`, { action: 'approve', ...(price[key(r)] ? { price: Number(price[key(r)]) } : {}) }), 'Approved — customers can see it now').then(done).catch(() => {});
+  return (
+    <div className="stack">
+      <div className="alert"><span>✅</span><div>Shops add items with <b>their own price and photo</b>. Nothing reaches customers until you approve it here.
+        Check the photo is real and clear and the price is fair (compare with other shops in the city). You can correct the price before approving.
+        Price changes on items you already approved go live directly.</div></div>
+      <Async state={st}>
+        {(rows) => (rows.length ? (
+          <div className="req-grid">
+            {rows.map((r) => {
+              const newItem = r.review_status === 'pending';
+              const avg = r.city_avg_price ? Number(r.city_avg_price) : null;
+              const far = avg && (Number(r.price) > avg * 1.5 || Number(r.price) < avg * 0.5);
+              return (
+                <div key={key(r)} className="card req-card">
+                  <div className="req-top">
+                    {r.photo_url ? <a href={r.photo_url} target="_blank" rel="noreferrer" title="Open the shop's photo"><img className="req-photo" src={r.photo_url} alt="" /></a>
+                      : <div className="req-photo none" title="No shop photo — customers see the sample photo">{r.image_url ? <img className="req-photo" src={r.image_url} alt="" style={{ opacity: 0.45 }} /> : '📷'}</div>}
+                    <div className="grow" style={{ minWidth: 0 }}>
+                      <div className="row between" style={{ alignItems: 'flex-start' }}>
+                        <div><b>{r.name}</b>{r.name_te && <div className="muted small">{r.name_te}</div>}</div>
+                        <Badge tone="gold" dot>{newItem ? 'New item' : 'New photo'}</Badge>
+                      </div>
+                      <div className="small mt-s"><b>{money(r.price)}</b> <span className="muted">/ {r.unit_label}{r.mrp ? ` · MRP ${money(r.mrp)}` : ''}</span></div>
+                      <div className="small" style={far ? { color: 'var(--red-700)', fontWeight: 600 } : undefined}>
+                        {avg ? `Other shops here: avg ${money(avg)} (${r.city_shops})` : 'No other shop in the city sells it yet'}{far ? ' — check this price' : ''}
+                      </div>
+                      <div className="small muted">{r.shop_name} ({r.shop_code}) · <a href={`tel:${r.shop_phone}`}>{r.shop_phone}</a> · {ago(r.submitted_at || r.updated_at)}{r.photo_url ? '' : ' · no photo'}</div>
+                    </div>
+                  </div>
+                  <div className="row" style={{ justifyContent: 'flex-end', gap: '.4rem' }}>
+                    {newItem && <Input className="grow" aria-label="Correct the price (optional)" placeholder={`Price ₹ (keep ${Number(r.price)})`} type="number" step="any" value={price[key(r)] || ''} onChange={(e) => setPrice((p) => ({ ...p, [key(r)]: e.target.value }))} />}
+                    <Button size="sm" variant="danger secondary" onClick={() => setReject(r)}>{newItem ? 'Reject' : 'Remove photo'}</Button>
+                    <Button size="sm" loading={busy} onClick={() => approve(r)}>Approve</Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : <Empty icon="✅" title="Nothing to approve">New shop items and photos show here.</Empty>)}
+      </Async>
+      <ReasonDialog open={!!reject} title={reject?.review_status === 'pending' ? `Reject “${reject?.name}” from ${reject?.shop_name}?` : `Remove the new photo of “${reject?.name}”?`}
+        confirmText={reject?.review_status === 'pending' ? 'Reject item' : 'Remove photo'} onClose={() => setReject(null)}
+        presets={['Price is too high — please check', 'Please upload a clear photo of your own stock', 'Photo is not of this item', 'Wrong item — pick the right one from the list']}
+        onConfirm={(note) => run(() => api.post(`/admin/item-approvals/${reject.shop_id}/${reject.product_id}`, { action: 'reject', note }), 'Done — the shop sees your note').then(() => { setReject(null); done(); })} />
+    </div>
+  );
+}
+
+function NewItemRequests({ onChange }) {
   const [tab, setTab] = useState('requested');
   const st = useData(() => api.get(`/admin/item-requests${tab ? `?status=${tab}` : ''}`), [tab], { pollMs: 30000 });
   const [approve, setApprove] = useState(null);
@@ -21,7 +88,7 @@ export default function ItemRequests({ onChange }) {
   const done = () => { st.reload(); onChange?.(); };
   return (
     <div className="stack">
-      <div className="alert"><span>🪔</span><div>Pooja stores ask here for items that are not in the company list. Check the name, category and MRP, then approve:
+      <div className="alert"><span>📝</span><div>Shops ask here for items that are not in the list. Check the name, category and price, then approve:
         the item joins the list and goes live on that store&apos;s menu at the store&apos;s price. If it is really an item we already have,
         choose <b>Same as</b> and the store sells that one instead.</div>
       </div>
@@ -41,7 +108,7 @@ export default function ItemRequests({ onChange }) {
                       <Badge tone={STATUS[r.status][1]} dot>{STATUS[r.status][0]}</Badge>
                     </div>
                     <div className="small mt-s">
-                      <b>{money(r.price)}</b> <span className="muted">/ {r.unit_label} ({r.sell_unit}) · MRP {money(r.mrp)} · stock {r.stock_qty}</span>
+                      <b>{money(r.price)}</b> <span className="muted">/ {r.unit_label} ({r.sell_unit}){r.mrp ? ` · MRP ${money(r.mrp)}` : ''} · {({ flowers: '🌸 flower shop', fruits: '🍎 fruit shop', pooja: '🪔 pooja store' })[r.shop_type] || ''}</span>
                     </div>
                     <div className="small muted">{r.category_name || 'No category given'} · {r.shop_name} ({r.shop_code}) · <a href={`tel:${r.shop_phone}`}>{r.shop_phone}</a> · {ago(r.created_at)}</div>
                   </div>
@@ -61,11 +128,11 @@ export default function ItemRequests({ onChange }) {
               </div>
             ))}
           </div>
-        ) : <Empty icon="🪔" title={tab === 'requested' ? 'No item requests waiting' : 'Nothing here'}>New requests from pooja stores show here.</Empty>)}
+        ) : <Empty icon="📝" title={tab === 'requested' ? 'No item requests waiting' : 'Nothing here'}>New item requests from shops show here.</Empty>)}
       </Async>
       <ApproveDialog x={approve} onClose={() => setApprove(null)} onDone={() => { setApprove(null); done(); }} />
       <ReasonDialog open={!!reject} title={`Reject “${reject?.name}”?`} confirmText="Reject request" onClose={() => setReject(null)}
-        presets={['Already in the list — pick it from Add items', 'Not a pooja item', 'MRP looks wrong — please check and send again', 'Please send a clear photo']}
+        presets={['Already in the list — pick it from Add items', 'Not something we sell', 'Price looks wrong — please check and send again', 'Please send a clear photo']}
         onConfirm={(reason) => run(() => api.post(`/admin/item-requests/${reject.id}/reject`, { reason }), 'Request rejected — the store sees your reason').then(done)} />
     </div>
   );
@@ -75,19 +142,19 @@ function ApproveDialog({ x, onClose, onDone }) {
   const [f, setF] = useState(null);
   const [run, busy] = useAction();
   const r = x?.r;
-  if (r && (!f || f.id !== r.id)) setF({ id: r.id, mode: 'new', name: r.name, name_te: r.name_te || '', category_id: r.category_id || '', mrp: r.mrp, product_id: r.similar?.[0]?.id || '' });
+  if (r && (!f || f.id !== r.id)) setF({ id: r.id, mode: 'new', name: r.name, name_te: r.name_te || '', category_id: r.category_id || '', mrp: r.mrp || '', product_id: r.similar?.[0]?.id || '' });
   if (!r || !f) return null;
   const set = (k) => (e) => setF((v) => ({ ...v, [k]: e.target.value }));
   const same = f.mode === 'same';
-  const body = same ? { product_id: Number(f.product_id) } : { name: f.name, name_te: f.name_te || null, category_id: f.category_id ? Number(f.category_id) : null, mrp: Number(f.mrp) };
+  const body = same ? { product_id: Number(f.product_id) } : { name: f.name, name_te: f.name_te || null, category_id: f.category_id ? Number(f.category_id) : null, mrp: f.mrp ? Number(f.mrp) : null };
   return (
     <Modal open title={`Approve “${r.name}”`} onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><div className="grow" />
-        <Button loading={busy} disabled={same ? !f.product_id : !f.name || !f.category_id || !(Number(f.mrp) > 0)}
+        <Button loading={busy} disabled={same ? !f.product_id : !f.name || !f.category_id}
           onClick={() => run(() => api.post(`/admin/item-requests/${r.id}/approve`, body), same ? 'Done — the store now sells that item' : 'Approved — live on the store’s menu').then(onDone).catch(() => {})}>
           Approve</Button></>}>
       <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>{r.shop_name} sells it at <b>{money(r.price)}</b> / {r.unit_label}. The price must stay within the MRP.</p>
+        <p className="small muted" style={{ margin: 0 }}>{r.shop_name} sells it at <b>{money(r.price)}</b> / {r.unit_label}.</p>
         {r.similar?.length > 0 && (
           <Segmented value={f.mode} onChange={(mode) => setF((v) => ({ ...v, mode }))} options={[{ value: 'new', label: 'Add as a new item' }, { value: 'same', label: 'Same as an item we have' }]} />
         )}
@@ -101,9 +168,8 @@ function ApproveDialog({ x, onClose, onDone }) {
               <Input label="Telugu name" maxLength={80} value={f.name_te} onChange={set('name_te')} />
             </div>
             <div className="form-grid">
-              <Select label="Category" value={f.category_id} onChange={set('category_id')} options={[{ value: '', label: 'Choose…' }, ...x.categories.map((c) => ({ value: c.id, label: `${c.icon || ''} ${c.name}` }))]} />
-              <Input label="MRP (₹)" type="number" min="1" step="0.5" value={f.mrp} onChange={set('mrp')}
-                error={Number(f.mrp) < Number(r.price) ? `The store sells it at ${money(r.price)} — MRP cannot be lower` : undefined} />
+              <Select label="Category" value={f.category_id} onChange={set('category_id')} options={[{ value: '', label: 'Choose…' }, ...x.categories.filter((c) => !c.department || c.department === r.shop_type).map((c) => ({ value: c.id, label: `${c.icon || ''} ${c.name}` }))]} />
+              <Input label="MRP (₹, optional)" type="number" step="any" value={f.mrp} onChange={set('mrp')} />
             </div>
           </>
         )}

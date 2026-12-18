@@ -45,7 +45,9 @@ adminRouter.get('/dashboard', async (req, res) => {
            (SELECT count(*) FROM orders o WHERE o.franchise_id = $1 AND ${NEEDS_RIDER('o')}) AS orders_need_partner,
            (SELECT count(*) FROM orders WHERE franchise_id = $1 AND status = 'delivered' AND collected_via = 'upi' AND upi_verified_at IS NULL) AS upi_unverified,
            (SELECT count(*) FROM orders WHERE franchise_id = $1 AND dispatch_status = 'no_agent' AND status IN ('accepted','ready')) AS orders_no_partner,
-           (SELECT count(*) FROM product_requests WHERE franchise_id = $1 AND status = 'requested') AS item_requests_waiting,
+           ((SELECT count(*) FROM product_requests WHERE franchise_id = $1 AND status = 'requested')
+            + (SELECT count(*) FROM shop_products sp JOIN shops s ON s.id = sp.shop_id
+                WHERE s.franchise_id = $1 AND s.status <> 'rejected' AND (sp.review_status = 'pending' OR sp.photo_status = 'pending'))) AS item_requests_waiting,
            (SELECT count(*) FROM price_requests WHERE franchise_id = $1 AND status IN ('new','countered')) AS price_requests_waiting,
            (SELECT count(*) FROM subscriptions WHERE franchise_id = $1 AND status IN ('requested','payment_review')) AS subscriptions_waiting,
            (SELECT count(*) FROM subscriptions WHERE franchise_id = $1 AND status = 'active') AS subscriptions_active,
@@ -519,11 +521,11 @@ adminRouter.post('/price-requests/:id/decline', async (req, res) => {
 // New pooja items asked for by pooja stores: approve (the item joins the common list) or reject with a reason
 // ---------------------------------------------------------------------------
 const REQ_SQL = `
-  SELECT r.*, s.shop_name, s.code AS shop_code, s.phone AS shop_phone, c.name AS category_name, ad.name AS reviewed_by_name,
+  SELECT r.*, s.shop_name, s.shop_type, s.code AS shop_code, s.phone AS shop_phone, c.name AS category_name, ad.name AS reviewed_by_name,
          p.name AS product_name,
          COALESCE((SELECT json_agg(json_build_object('id', x.id, 'name', x.name, 'unit_label', x.unit_label, 'mrp', x.mrp, 'image_url', x.image_url) ORDER BY x.name)
                      FROM (SELECT pr.* FROM products pr
-                            WHERE pr.department = 'pooja' AND pr.is_active AND r.status = 'requested'
+                            WHERE pr.department = s.shop_type AND pr.is_active AND r.status = 'requested'
                               AND lower(pr.name) LIKE '%' || lower(split_part(regexp_replace(trim(r.name), '[^A-Za-z0-9 ]', '', 'g'), ' ', 1)) || '%'
                             LIMIT 4) x), '[]') AS similar
     FROM product_requests r
@@ -539,7 +541,7 @@ adminRouter.get('/item-requests', async (req, res) => {
       ORDER BY (r.status = 'requested') DESC, CASE WHEN r.status = 'requested' THEN r.created_at END, r.reviewed_at DESC NULLS LAST LIMIT 200`,
     [fid(req), status],
   );
-  const { rows: categories } = await query(`SELECT id, name, name_te, icon FROM categories WHERE department = 'pooja' ORDER BY sort_order, id`);
+  const { rows: categories } = await query(`SELECT id, name, name_te, icon, department FROM categories ORDER BY department, sort_order, id`);
   res.json({ requests: rows, categories });
 });
 
@@ -562,6 +564,58 @@ adminRouter.post('/item-requests/:id/reject', async (req, res) => {
   await query('SELECT fn_reject_product_request($1, $2, $3)', [id, req.user.id, b.reason]);
   await audit({ ...act(req), action: 'item_request_rejected', entity: 'product_request', entityId: id, details: { reason: b.reason } });
   res.json(await one(`${REQ_SQL} WHERE r.id = $1`, [id]));
+});
+
+// ---------------------------------------------------------------------------
+// Shop menu items waiting for the city admin: a new item at the shop's own price / photo, or a new photo.
+// Approve → customers see it. Reject → it stays off and the shop sees the note (it can change and send again).
+// ---------------------------------------------------------------------------
+adminRouter.get('/item-approvals', async (req, res) => {
+  const { rows } = await query(
+    `SELECT sp.shop_id, sp.product_id, sp.price, sp.stock_qty, sp.is_available, sp.photo_url, sp.photo_at, sp.review_status, sp.photo_status, sp.submitted_at, sp.updated_at,
+            s.shop_name, s.code AS shop_code, s.phone AS shop_phone, s.shop_type, s.status AS shop_status,
+            pr.name, pr.name_te, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.mrp,
+            (SELECT round(avg(x.price), 2) FROM shop_products x JOIN shops xs ON xs.id = x.shop_id
+              WHERE x.product_id = sp.product_id AND x.review_status = 'approved' AND xs.franchise_id = s.franchise_id AND x.shop_id <> sp.shop_id) AS city_avg_price,
+            (SELECT count(*)::int FROM shop_products x JOIN shops xs ON xs.id = x.shop_id
+              WHERE x.product_id = sp.product_id AND x.review_status = 'approved' AND xs.franchise_id = s.franchise_id AND x.shop_id <> sp.shop_id) AS city_shops
+       FROM shop_products sp JOIN shops s ON s.id = sp.shop_id JOIN products pr ON pr.id = sp.product_id
+      WHERE s.franchise_id = $1 AND s.status <> 'rejected' AND (sp.review_status = 'pending' OR sp.photo_status = 'pending')
+      ORDER BY COALESCE(sp.submitted_at, sp.updated_at), s.shop_name, pr.name LIMIT 300`,
+    [fid(req)],
+  );
+  res.json(rows);
+});
+
+adminRouter.post('/item-approvals/:shopId/:productId', async (req, res) => {
+  const b = parse(z.object({
+    action: z.enum(['approve', 'reject']),
+    note: zOptText(300),
+    price: z.coerce.number().positive().max(100000).optional(),   // the admin may correct the price while approving
+  }), req.body);
+  const shopId = Number(req.params.shopId) || 0, productId = Number(req.params.productId) || 0;
+  const cur = await one(
+    `SELECT sp.* FROM shop_products sp JOIN shops s ON s.id = sp.shop_id WHERE sp.shop_id = $1 AND sp.product_id = $2 AND s.franchise_id = $3`,
+    [shopId, productId, fid(req)]);
+  if (!cur) throw notFound('Item not found');
+  let row;
+  if (b.action === 'approve') {
+    row = await one(
+      `UPDATE shop_products SET review_status = 'approved', photo_status = 'approved', review_note = NULL, price = COALESCE($3, price),
+              reviewed_at = now(), reviewed_by = $4, updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *`,
+      [shopId, productId, b.price ?? null, req.user.id]);
+  } else {
+    if (!b.note) throw badRequest('Write what the shop should fix');
+    // a new item is turned down; for an approved item only the new photo is removed
+    row = cur.review_status === 'approved'
+      ? await one(`UPDATE shop_products SET photo_url = NULL, photo_at = NULL, photo_status = 'approved', review_note = $3, reviewed_at = now(), reviewed_by = $4, updated_at = now()
+                    WHERE shop_id = $1 AND product_id = $2 RETURNING *`, [shopId, productId, b.note, req.user.id])
+      : await one(`UPDATE shop_products SET review_status = 'rejected', photo_status = 'approved', review_note = $3, reviewed_at = now(), reviewed_by = $4, updated_at = now()
+                    WHERE shop_id = $1 AND product_id = $2 RETURNING *`, [shopId, productId, b.note, req.user.id]);
+  }
+  await audit({ ...act(req), action: b.action === 'approve' ? 'shop_item_approved' : 'shop_item_rejected', entity: 'shop', entityId: shopId,
+    details: { product_id: productId, price: row.price, note: b.note || undefined } });
+  res.json(row);
 });
 
 // Daily pooja flowers — monthly subscription (routes in ./subscriptions.js)

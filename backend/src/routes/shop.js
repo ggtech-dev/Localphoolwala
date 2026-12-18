@@ -97,9 +97,11 @@ shopRouter.post('/me/open', requireApproved, async (req, res) => {
 shopRouter.get('/catalog', async (req, res) => {
   const type = req.user.shop_type || 'flowers';
   const { rows } = await query(
-    `SELECT pr.id, pr.name, pr.name_te, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.mrp, pr.max_qty, pr.department,
+    // the shop sees the item names only: no company price / MRP (the shop sets its own price, the city admin checks it)
+    `SELECT pr.id, pr.name, pr.name_te, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.max_qty, pr.department,
             (SELECT array_agg(pc.category_id) FROM product_categories pc WHERE pc.product_id = pr.id) AS category_ids,
-            sp.price, sp.stock_qty, sp.is_available, sp.updated_at, sp.photo_url, sp.photo_at, sp.photo_warning, sp.photo_warned_at, (sp.shop_id IS NOT NULL) AS listed
+            sp.price, sp.stock_qty, sp.is_available, sp.updated_at, sp.photo_url, sp.photo_at, sp.photo_warning, sp.photo_warned_at, (sp.shop_id IS NOT NULL) AS listed,
+            sp.review_status, sp.review_note, sp.submitted_at, sp.photo_status
        FROM products pr LEFT JOIN shop_products sp ON sp.product_id = pr.id AND sp.shop_id = $1
       WHERE pr.is_active AND pr.department = $2
       ORDER BY (sp.shop_id IS NULL), pr.sort_order, pr.id`,
@@ -111,16 +113,20 @@ shopRouter.get('/catalog', async (req, res) => {
 
 shopRouter.put('/catalog/:productId', async (req, res) => {
   const b = parse(z.object({
-    price: z.coerce.number().positive('price must be more than 0').max(100000).multipleOf(0.01),
+    price: z.coerce.number().positive('enter your price').max(100000).transform((v) => Math.round(v * 100) / 100),
     stock_qty: z.coerce.number().int().min(0).max(100000),
     is_available: z.boolean().default(true),
   }), req.body);
   const pid = Number(req.params.productId) || 0;
   const p = await one('SELECT id FROM products WHERE id = $1 AND is_active', [pid]);
   if (!p) throw notFound('Product not found');
+  // a new item (or one the city admin turned down and the shop sends again) waits for approval;
+  // price / stock / on-off changes of an approved item are instant
   const row = await one(
-    `INSERT INTO shop_products (shop_id, product_id, price, stock_qty, is_available) VALUES ($1,$2,$3,$4,$5)
-     ON CONFLICT (shop_id, product_id) DO UPDATE SET price = EXCLUDED.price, stock_qty = EXCLUDED.stock_qty, is_available = EXCLUDED.is_available, updated_at = now()
+    `INSERT INTO shop_products (shop_id, product_id, price, stock_qty, is_available, review_status, submitted_at) VALUES ($1,$2,$3,$4,$5,'pending',now())
+     ON CONFLICT (shop_id, product_id) DO UPDATE SET price = EXCLUDED.price, stock_qty = EXCLUDED.stock_qty, is_available = EXCLUDED.is_available, updated_at = now(),
+       review_status = CASE WHEN shop_products.review_status = 'rejected' THEN 'pending' ELSE shop_products.review_status END,
+       submitted_at = CASE WHEN shop_products.review_status = 'rejected' THEN now() ELSE shop_products.submitted_at END
      RETURNING *`,
     [req.user.id, pid, b.price, b.stock_qty, b.is_available],
   );
@@ -133,12 +139,15 @@ shopRouter.post('/catalog/:productId/photo', upload.single('file'), async (req, 
   const listed = await one('SELECT 1 FROM shop_products WHERE shop_id = $1 AND product_id = $2', [req.user.id, pid]);
   if (!listed) throw notFound('Add this item to your menu first, then add its photo');
   const url = saveUpload(req.file, 'public');
-  const row = await one('UPDATE shop_products SET photo_url = $3, photo_at = now(), updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *', [req.user.id, pid, url]);
+  // a new photo waits for the city admin (customers see the sample photo meanwhile)
+  const row = await one(`UPDATE shop_products SET photo_url = $3, photo_at = now(), photo_status = 'pending', updated_at = now(),
+                            review_status = CASE WHEN review_status = 'rejected' THEN 'pending' ELSE review_status END
+                          WHERE shop_id = $1 AND product_id = $2 RETURNING *`, [req.user.id, pid, url]);
   res.json(row);
 });
 
 shopRouter.delete('/catalog/:productId/photo', async (req, res) => {
-  const row = await one('UPDATE shop_products SET photo_url = NULL, photo_at = NULL, updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *', [req.user.id, Number(req.params.productId) || 0]);
+  const row = await one(`UPDATE shop_products SET photo_url = NULL, photo_at = NULL, photo_status = 'approved', updated_at = now() WHERE shop_id = $1 AND product_id = $2 RETURNING *`, [req.user.id, Number(req.params.productId) || 0]);
   if (!row) throw notFound('Item not on your menu');
   res.json(row);
 });
@@ -169,16 +178,15 @@ shopRouter.post('/item-requests', upload.single('file'), async (req, res) => {
     name_te: zOptText(80),
     category_id: z.coerce.number().int().positive().optional().nullable(),
     sell_unit: z.enum(['piece', 'pack', 'box', 'set', 'bunch', 'dozen']).default('piece'),
-    unit_label: zText(40).min(1, 'say what one unit is, e.g. "100 g" or "1 piece"'),
-    mrp: z.coerce.number().positive('enter the MRP').max(100000).multipleOf(0.01),
-    price: z.coerce.number().positive('enter your price').max(100000).multipleOf(0.01),
+    unit_label: zText(40).optional().default(''),
+    mrp: z.preprocess((v) => (v === '' || v == null ? undefined : v), z.coerce.number().positive().max(100000).optional()),
+    price: z.coerce.number().positive('enter your price').max(100000),
     stock_qty: z.coerce.number().int().min(0).max(100000).default(10),
     note: zOptText(300),
   }), req.body ?? {});
-  if (b.price > b.mrp) throw badRequest('Your price cannot be more than the MRP');
   const photo = req.file ? saveUpload(req.file, 'public') : null;
   const { id } = await one('SELECT fn_request_product($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) AS id',
-    [req.user.id, b.name, b.name_te || null, b.category_id || null, b.sell_unit, b.unit_label, b.mrp, b.price, b.stock_qty, photo, b.note || null]);
+    [req.user.id, b.name, b.name_te || null, b.category_id || null, b.sell_unit, b.unit_label || null, b.mrp ?? null, b.price, b.stock_qty, photo, b.note || null]);
   res.status(201).json(await one('SELECT * FROM product_requests WHERE id = $1', [id]));
 });
 

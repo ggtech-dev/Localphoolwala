@@ -66,7 +66,7 @@ export async function loadPriceRequest(id, viewer) {
     `SELECT s.id, s.shop_name, s.shop_type, s.owner_name, s.phone, s.address_line, s.landmark, fn_shop_accepting(s.id) AS open_now,
             round(fn_distance_km(s.lat, s.lng, $2, $3)::numeric, 1) AS distance_km,
             (SELECT COALESCE(jsonb_object_agg(sp.product_id, sp.price), '{}') FROM shop_products sp
-              WHERE sp.shop_id = s.id AND sp.product_id = ANY($4::int[]) AND sp.is_available) AS prices
+              WHERE sp.shop_id = s.id AND sp.product_id = ANY($4::int[]) AND sp.is_available AND sp.review_status = 'approved') AS prices
        FROM shops s WHERE s.franchise_id = $1 AND s.status = 'approved'
       ORDER BY (s.shop_type <> 'flowers'), distance_km, s.id`,
     [r.franchise_id, r.drop_lat, r.drop_lng, ids],

@@ -86,7 +86,7 @@ publicRouter.get('/catalog', async (req, res) => {
             SELECT sp.product_id, min(sp.price) AS min_price, count(*) AS shop_count
               -- shown unless the shop owner turned the item off or closed the shop (stock and shop hours do not hide items)
               FROM shop_products sp JOIN near ON near.id = sp.shop_id AND near.is_open
-             WHERE sp.is_available
+             WHERE sp.is_available AND sp.review_status = 'approved'
              GROUP BY sp.product_id)
      SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.image_url, pr.suggested_price, pr.mrp,
             CASE WHEN pr.department = 'pooja' THEN pr.description END AS description,
@@ -114,8 +114,8 @@ publicRouter.get('/products/:id', async (req, res) => {
   let shops = [];
   if (f) {
     ({ rows: shops } = await query(
-      `SELECT near.*, sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_url END AS item_photo_url, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_at END AS item_photo_at, sp.is_available AS in_stock
-         FROM (${NEARBY_SHOPS}) near JOIN shop_products sp ON sp.shop_id = near.id AND sp.product_id = $4
+      `SELECT near.*, sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL AND sp.photo_status = 'approved' THEN sp.photo_url END AS item_photo_url, CASE WHEN sp.photo_warning IS NULL AND sp.photo_status = 'approved' THEN sp.photo_at END AS item_photo_at, sp.is_available AS in_stock
+         FROM (${NEARBY_SHOPS}) near JOIN shop_products sp ON sp.shop_id = near.id AND sp.product_id = $4 AND sp.review_status = 'approved'
         ORDER BY (near.accepting AND sp.is_available) DESC, near.distance_km, sp.price`,
       [p.lat, p.lng, f.id, product.id],
     ));
@@ -130,7 +130,7 @@ publicRouter.get('/shops', async (req, res) => {
   const f = await franchiseAt(p);
   if (!f) return res.json({ franchise: null, shops: [] });
   const { rows } = await query(
-    `SELECT near.*, (SELECT count(*) FROM shop_products sp WHERE sp.shop_id = near.id AND sp.is_available) AS item_count
+    `SELECT near.*, (SELECT count(*) FROM shop_products sp WHERE sp.shop_id = near.id AND sp.is_available AND sp.review_status = 'approved') AS item_count
        FROM (${NEARBY_SHOPS}) near WHERE ($4::text IS NULL OR near.shop_type = $4) ORDER BY near.accepting DESC, near.distance_km`,
     [p.lat, p.lng, f.id, type],
   );
@@ -155,10 +155,10 @@ publicRouter.get('/shops/:id', async (req, res) => {
   const { rows: menu } = await query(
     `SELECT pr.id, pr.slug, pr.name, pr.name_te, pr.department, pr.sell_unit, pr.unit_label, pr.unit_grams, pr.max_qty, pr.image_url, pr.mrp,
             CASE WHEN pr.department = 'pooja' THEN pr.description END AS description,
-            sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_url END AS shop_photo_url, CASE WHEN sp.photo_warning IS NULL THEN sp.photo_at END AS shop_photo_at, sp.is_available AS in_stock,
+            sp.price, sp.stock_qty, CASE WHEN sp.photo_warning IS NULL AND sp.photo_status = 'approved' THEN sp.photo_url END AS shop_photo_url, CASE WHEN sp.photo_warning IS NULL AND sp.photo_status = 'approved' THEN sp.photo_at END AS shop_photo_at, sp.is_available AS in_stock,
             (SELECT array_agg(pc.category_id) FROM product_categories pc WHERE pc.product_id = pr.id) AS category_ids
        FROM shop_products sp JOIN products pr ON pr.id = sp.product_id AND pr.is_active
-      WHERE sp.shop_id = $1
+      WHERE sp.shop_id = $1 AND sp.review_status = 'approved'
       ORDER BY sp.is_available DESC, pr.sort_order, pr.id`,
     [shop.id],
   );

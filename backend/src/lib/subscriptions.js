@@ -95,9 +95,9 @@ export async function loadSubscription(id, viewer) {
   const ids = s.items.map((i) => i.product_id);
   const { rows: shops } = await query(
     `SELECT sh.id, sh.shop_name, sh.owner_name, sh.phone, sh.address_line, round(fn_distance_km(sh.lat, sh.lng, $2, $3)::numeric, 1) AS distance_km,
-            (SELECT count(*) FROM shop_products sp WHERE sp.shop_id = sh.id AND sp.product_id = ANY($4::int[]))::int AS has_items,
+            (SELECT count(*) FROM shop_products sp WHERE sp.shop_id = sh.id AND sp.product_id = ANY($4::int[]) AND sp.review_status = 'approved')::int AS has_items,
             (SELECT sum(sp.price * (i->>'quantity')::int) FROM jsonb_array_elements($5::jsonb) i
-               JOIN shop_products sp ON sp.shop_id = sh.id AND sp.product_id = (i->>'product_id')::int) AS pack_price,
+               JOIN shop_products sp ON sp.shop_id = sh.id AND sp.product_id = (i->>'product_id')::int AND sp.review_status = 'approved') AS pack_price,
             (SELECT count(*) FROM subscription_deliveries d WHERE d.shop_id = sh.id AND d.day = fn_ist_today() + 1 AND d.status IN ('planned','packed'))::int AS packs_tomorrow
        FROM shops sh WHERE sh.franchise_id = $1 AND sh.status = 'approved' AND sh.shop_type = 'flowers'
       ORDER BY distance_km, sh.id`,

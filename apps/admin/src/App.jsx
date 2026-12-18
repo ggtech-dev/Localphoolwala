@@ -40,7 +40,7 @@ function Console() {
           { section: 'Partners' },
           { to: '/shops', label: 'Shops', icon: 'store', count: c.shops_pending || null },
           { to: '/areas', label: 'Areas', icon: 'pin' },
-          { to: '/item-requests', label: 'Item requests', icon: 'temple', count: c.item_requests_waiting || null },
+          { to: '/item-requests', label: 'Item approvals', icon: 'temple', count: c.item_requests_waiting || null },
           { to: '/partners', label: 'Delivery partners', icon: 'bike', count: c.agents_pending || null },
           { to: '/customers', label: 'Customers', icon: 'users' },
           { section: 'Money' },
