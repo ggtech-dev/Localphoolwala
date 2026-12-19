@@ -6,6 +6,7 @@ import { useTitle } from '@phoolwala/shared/shell.jsx';
 import { MapView } from '@phoolwala/shared/map.jsx';
 import { money, fmtDateTime, km, moneySplit, DELIVERY_FEE_TO, deliveryFeeFor, slabRows } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
+import { usePhotoViewer } from '@phoolwala/shared/viewer.jsx';
 
 const FIELD = {
   delivery_fee: 'Delivery fee', agent_payout: 'Partner pay per delivery', commission_pct: 'Commission %',
@@ -82,6 +83,7 @@ function CityUpi({ f, req, manager, onDone }) {
   const [run, busy] = useAction();
   const [uploading, setUploading] = useState(false);
   const pending = req?.status === 'pending';
+  const [viewer, view] = usePhotoViewer(api);
   const open = () => setForm({ upi_id: f.upi_id || '', upi_name: f.upi_name || `LocalPhoolwala ${f.name}`, qr_url: f.upi_qr_url || '', note: '' });
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const pick = async (e) => {
@@ -106,7 +108,7 @@ function CityUpi({ f, req, manager, onDone }) {
         </div>
         <div className="stack" style={{ gap: '.3rem' }}>
           <div className="tiny muted strong">SCANNER PHOTO</div>
-          {f.upi_qr_url ? <a href={f.upi_qr_url} target="_blank" rel="noreferrer"><img src={f.upi_qr_url} alt="City UPI scanner" style={{ width: 130, height: 130, objectFit: 'contain', borderRadius: 10, border: '1px solid var(--line)' }} /></a> : <span className="small muted">none</span>}
+          {viewer}{f.upi_qr_url ? <a href={f.upi_qr_url} onClick={(e) => { e.preventDefault(); view({ url: f.upi_qr_url, label: 'City UPI scanner' }); }}><img src={f.upi_qr_url} alt="City UPI scanner" style={{ width: 130, height: 130, objectFit: 'contain', borderRadius: 10, border: '1px solid var(--line)' }} /></a> : <span className="small muted">none</span>}
         </div>
       </div>
       {req && (

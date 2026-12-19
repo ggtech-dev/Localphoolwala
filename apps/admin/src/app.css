@@ -30,3 +30,5 @@
 .req-top { display: flex; gap: .8rem; align-items: flex-start; }
 .req-photo { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--fill); flex: 0 0 auto; display: grid; place-items: center; font-size: 1.6rem; }
 @media (max-width: 480px) { .req-grid { grid-template-columns: 1fr; } }
+.req-photo-btn, button.menu-photo { padding: 0; border: 0; background: none; cursor: zoom-in; }
+button.menu-photo { border: 2px solid transparent; }

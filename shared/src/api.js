@@ -50,6 +50,8 @@ export function createApi(storageKey) {
     put: (p, b = {}) => request('PUT', p, b),
     del: (p, b) => request('DELETE', p, b),
     upload: async (p, file) => { const fd = new FormData(); fd.append('file', await shrinkImage(file)); return request('POST', p, fd); },
+    /** A private document (licence, ID …) as a Blob, fetched with the signed-in token: shown in the photo viewer */
+    fetchFile: async (url) => (await request('GET', url.replace(/^\/api/, ''), undefined, { raw: true })).blob(),
     /** Open a private document (licence, ID …) in a new tab using the signed-in token */
     async openFile(url) {
       const w = window.open('', '_blank');

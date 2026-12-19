@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Button, Modal, ReasonDialog, AccountStatus, Badge, Loading, ErrorBox, DataTable, useAction, useToast } from '@phoolwala/shared/ui.jsx';
+import { Button, Modal, ReasonDialog, AccountStatus, Badge, Loading, ErrorBox, DataTable, useAction } from '@phoolwala/shared/ui.jsx';
 import { useData } from '@phoolwala/shared/hooks.js';
 import { useSession } from '@phoolwala/shared/shell.jsx';
 import { MapView } from '@phoolwala/shared/map.jsx';
 import { fmtDateTime, money, VEHICLES, ago } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
+import { usePhotoViewer } from '@phoolwala/shared/viewer.jsx';
 
 export const SHOP_DOCS = [
   { key: 'licence', label: 'Trade licence' },
@@ -32,10 +33,10 @@ export function ReviewDialog({ kind, id, onClose, onChanged }) {
   const st = useData(() => (id ? api.get(`${base}/${id}`) : Promise.resolve(null)), [id]);
   const [run, busy] = useAction();
   const [ask, setAsk] = useState(null);
-  const toast = useToast();
   const p = st.data;
   const manager = user.role === 'manager';
   const docs = isShop ? SHOP_DOCS : AGENT_DOCS;
+  const [viewer, view] = usePhotoViewer(api);
   const missing = p ? docs.filter((d) => !p.documents?.[d.key]).map((d) => d.label) : [];
 
   const act = (action, reason) => run(async () => {
@@ -104,11 +105,20 @@ export function ReviewDialog({ kind, id, onClose, onChanged }) {
           <div>
             <h3>Documents</h3>
             <div className="row wrap">
-              {p.photo_url && <a className="doc-thumb" href={p.photo_url} target="_blank" rel="noreferrer">🖼️ Photo</a>}
-              {docs.map((d) => (p.documents?.[d.key]
-                ? <button key={d.key} className="doc-thumb" onClick={() => api.openFile(p.documents[d.key]).catch((e) => toast(e.message, 'error'))}>📄 {d.label}</button>
-                : <span key={d.key} className="doc-thumb muted">⛔ {d.label} — missing</span>))}
+              {(() => {
+                // photo + every uploaded document, so the viewer can step through them with ‹ ›
+                const all = [...(p.photo_url ? [{ key: 'photo', url: p.photo_url, label: `${isShop ? p.shop_name : p.name} — photo` }] : []),
+                  ...docs.filter((d) => p.documents?.[d.key]).map((d) => ({ key: d.key, url: p.documents[d.key], label: `${isShop ? p.shop_name : p.name} — ${d.label}` }))];
+                const at = (k) => all.findIndex((x) => x.key === k);
+                return <>
+                  {p.photo_url && <button type="button" className="doc-thumb" onClick={() => view(all, at('photo'))}>🖼️ Photo</button>}
+                  {docs.map((d) => (p.documents?.[d.key]
+                    ? <button key={d.key} type="button" className="doc-thumb" onClick={() => view(all, at(d.key))}>📄 {d.label}</button>
+                    : <span key={d.key} className="doc-thumb muted">⛔ {d.label} — missing</span>))}
+                </>;
+              })()}
             </div>
+            {viewer}
           </div>
 
           {isShop && (
@@ -117,7 +127,7 @@ export function ReviewDialog({ kind, id, onClose, onChanged }) {
               <h3>Menu ({p.menu?.length || 0} {{ fruits: 'fruits', pooja: 'pooja items' }[p.shop_type] || 'flowers'})</h3>
               <DataTable rowKey="name" rows={p.menu || []} empty="No flowers listed yet" columns={[
                 { key: 'photo', label: 'Photo', render: (m) => (m.photo_url
-                  ? <a href={m.photo_url} target="_blank" rel="noreferrer" className={`menu-photo ${m.photo_warning ? 'warned' : ''}`} title={m.photo_warning ? `Warned: ${m.photo_warning}` : 'Open the shop\'s photo'}><img src={m.photo_url} alt={`${m.name} photo`} loading="lazy" /></a>
+                  ? <button type="button" onClick={() => { const ph = (p.menu || []).filter((x) => x.photo_url); view(ph.map((x) => ({ url: x.photo_url, label: `${x.name} — ${money(x.price, { exact: true })} / ${x.unit_label}` })), ph.indexOf(m)); }} className={`menu-photo ${m.photo_warning ? 'warned' : ''}`} title={m.photo_warning ? `Warned: ${m.photo_warning}` : 'See the shop\'s photo'}><img src={m.photo_url} alt={`${m.name} photo`} loading="lazy" /></button>
                   : <span className="tiny muted">none</span>) },
                 { key: 'name', label: 'Item' }, { key: 'unit_label', label: 'Unit' },
                 { key: 'price', label: 'Price', num: true, render: (m) => money(m.price, { exact: true }) },

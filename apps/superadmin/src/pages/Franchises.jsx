@@ -6,6 +6,7 @@ import { useTitle } from '@phoolwala/shared/shell.jsx';
 import { LocationPicker } from '@phoolwala/shared/map.jsx';
 import { money, fmtDateTime, km, moneySplit, DELIVERY_FEE_TO, deliveryFeeFor, feeRange, slabRows } from '@phoolwala/shared/format.js';
 import { api } from '../api.js';
+import { usePhotoViewer } from '@phoolwala/shared/viewer.jsx';
 
 const BLANK = {
   code: '', name: '', district: '', state: 'Telangana', center_lat: 18.1018, center_lng: 78.852,
@@ -61,6 +62,7 @@ export default function Franchises({ onChange }) {
 function UpiRequests({ rows, onDone }) {
   const [run, busy] = useAction();
   const [reject, setReject] = useState(null);
+  const [viewer, view] = usePhotoViewer(api);
   const review = (id, body) => api.post(`/super/upi-requests/${id}/review`, body);
   return (
     <div className="card stack" style={{ borderColor: 'var(--gold-100, #fde68a)' }}>
@@ -84,10 +86,11 @@ function UpiRequests({ rows, onDone }) {
             </div>
             <div className="stack" style={{ gap: '.25rem', alignItems: 'center' }}><div className="tiny muted strong">TEST QR (₹1)</div><UpiTestQr upiId={u.upi_id} name={u.upi_name} size={130} /></div>
             <div className="stack" style={{ gap: '.25rem', alignItems: 'center' }}><div className="tiny muted strong">SCANNER PHOTO</div>
-              {u.qr_url ? <a href={u.qr_url} target="_blank" rel="noreferrer"><img src={u.qr_url} alt="Scanner photo" style={{ width: 130, height: 130, objectFit: 'contain', borderRadius: 10, border: '1px solid var(--line)' }} /></a> : <span className="small muted">none sent</span>}</div>
+              {u.qr_url ? <a href={u.qr_url} onClick={(e) => { e.preventDefault(); view({ url: u.qr_url, label: `${f.name} — scanner photo for ${u.upi_id}` }); }}><img src={u.qr_url} alt="Scanner photo" style={{ width: 130, height: 130, objectFit: 'contain', borderRadius: 10, border: '1px solid var(--line)' }} /></a> : <span className="small muted">none sent</span>}</div>
           </div>
         );
       })}
+      {viewer}
       <ReasonDialog open={!!reject} title={`Say no to ${reject?.upi_id}?`} confirmText="Say no" onClose={() => setReject(null)}
         presets={['UPI ID does not open the right account name', 'Scanner photo is a different account from the UPI ID', 'Scanner photo is not clear — send a clear photo', 'Please use the franchise business account, not a personal one']}
         label="Message to the city manager" onConfirm={(reason) => run(() => review(reject.id, { action: 'reject', reason }), 'Sent back to the city manager').then(() => { setReject(null); onDone(); })} />

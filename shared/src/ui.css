@@ -419,3 +419,22 @@ html[lang="te"] body { line-height: 1.55; }
 .topbar-inner .brand > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 400px) { .topbar-inner .brand { font-size: .95rem; gap: .4rem; } .topbar-inner .brand img { width: 30px; height: 30px; } }
 .input.input-sm { padding: .3rem .5rem; min-height: 34px; font-size: .85rem; min-width: 150px; max-width: 200px; }
+
+/* photo / document viewer on the same page (admin checks shop & rider photos) */
+.viewer { position: fixed; inset: 0; z-index: 1500; background: rgba(12, 8, 4, .95); display: flex; flex-direction: column; animation: fade .15s; }
+.viewer-bar { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; color: #fff; }
+.viewer-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.viewer-count { font-weight: 500; opacity: .7; }
+.viewer-btn { min-height: 40px; min-width: 40px; padding: 0 .8rem; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.1); color: #fff; font-weight: 650; cursor: pointer; display: inline-grid; place-items: center; }
+.viewer-btn:hover { background: rgba(255,255,255,.2); }
+.viewer-btn.close { padding: 0; width: 44px; height: 44px; background: #fff; color: #111; border-color: #fff; }
+.viewer-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 3.5rem 1.2rem; overflow: auto; }
+.viewer-stage img { max-width: 100%; max-height: calc(100vh - 90px); max-height: calc(100dvh - 90px); object-fit: contain; border-radius: 8px; background: #fff; cursor: zoom-in; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.viewer-stage.zoom { place-items: start center; }
+.viewer-stage.zoom img { max-width: none; max-height: none; width: auto; cursor: zoom-out; }
+.viewer-pdf { width: min(1000px, 100%); height: calc(100vh - 90px); height: calc(100dvh - 90px); border: 0; border-radius: 8px; background: #fff; }
+.viewer-msg { color: #fff; background: rgba(255,255,255,.1); padding: 1rem 1.2rem; border-radius: 12px; }
+.viewer .spinner { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
+.viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.9); color: #111; display: grid; place-items: center; cursor: pointer; box-shadow: var(--sh-2); }
+.viewer-nav.prev { left: .6rem; } .viewer-nav.next { right: .6rem; } .viewer-nav.next svg { transform: rotate(180deg); }
+@media (max-width: 600px) { .viewer-stage { padding: 0 .5rem 4.5rem; } .viewer-stage img { max-height: calc(100dvh - 160px); } .viewer-pdf { height: calc(100dvh - 160px); } .viewer-nav { top: auto; bottom: 1rem; transform: none; } .viewer-nav.prev { left: calc(50% - 56px); } .viewer-nav.next { right: calc(50% - 56px); } }
