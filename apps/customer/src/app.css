@@ -135,3 +135,7 @@
 .weight-picks .chips { display: flex; flex-wrap: wrap; gap: .3rem; justify-content: inherit; }
 .weight-picks .chip { min-height: 30px; padding: .15rem .6rem; font-size: .78rem; }
 .offer-row .offer-picks { grid-column: 1 / -1; margin-top: -.35rem; } .offer-row .offer-picks:empty { display: none; } .offer-row .offer-picks .weight-picks { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem; }
+
+/* location chooser: "or" between the city list and the phone's location */
+.welcome-or { display: flex; align-items: center; gap: .6rem; color: var(--muted, #8a7a6a); font-size: .85rem; }
+.welcome-or::before, .welcome-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }

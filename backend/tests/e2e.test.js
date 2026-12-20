@@ -1670,3 +1670,17 @@ test('36. city UPI: the city manager asks, head office approves or says no, ride
   assert.equal((await cityRow()).upi_qr_url, null, 'a new UPI ID drops the scanner');
   fs.rmSync(new URL(`../uploads/public/${url.split('/').pop()}`, import.meta.url), { force: true });
 });
+
+test('37. customer address by city → area: outside our cities is refused; "area only" reaches the rider as approximate', async () => {
+  const body = { label: 'Work', contact_name: 'QA Receiver', contact_phone: phone(31), line1: '9-9, Area Street', city: 'QA Town', pincode: '500001' };
+  await fails(call('POST', '/api/customer/addresses', { token: S.cust1.token, body: { ...body, lat: 17.385, lng: 78.4867 } }), 400, /deliver only/);
+  const a = await ok(call('POST', '/api/customer/addresses', { token: S.cust1.token, body: { ...body, ...near(-0.003, 0.002), pin_exact: false } }), 201);
+  assert.equal(a.pin_exact, false);
+  const o = await ok(call('POST', '/api/customer/orders', { token: S.cust1.token, body: { shop_id: S.shopA.shop.id, address_id: a.id, payment_method: 'cod',
+    items: [{ product_id: S.rose.id, quantity: 2 }] } }), 201);
+  const seen = await ok(call('GET', `/api/admin/orders/${o.id}`, { token: S.adminT }));
+  assert.equal(seen.address.pin_exact, false, 'the order tells the rider the map shows the area only');
+  const exact = await ok(call('GET', `/api/admin/orders/${S.o1.id}`, { token: S.adminT }));
+  assert.equal(exact.address.pin_exact, true, 'an address with the phone location stays exact');
+  await ok(call('POST', `/api/customer/orders/${o.id}/cancel`, { token: S.cust1.token, body: { reason: 'test' } }));
+});

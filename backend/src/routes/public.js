@@ -51,11 +51,11 @@ publicRouter.get('/locate', async (req, res) => {
   res.json({ franchise: f, cities });
 });
 
-/** Areas of every active city, for the shop sign-up dropdown (managed by the city admin) */
+/** Areas of every active city (managed by the city admin): shop sign-up, and the customer's city → area location choice */
 publicRouter.get('/areas', async (_req, res) => {
   const { rows } = await query(
-    `SELECT f.id, f.name, f.code,
-            COALESCE((SELECT json_agg(json_build_object('id', a.id, 'name', a.name, 'name_te', a.name_te, 'pincode', a.pincode) ORDER BY a.sort_order, a.name)
+    `SELECT f.id, f.name, f.code, f.center_lat::float AS center_lat, f.center_lng::float AS center_lng, f.service_radius_km::float AS service_radius_km,
+            COALESCE((SELECT json_agg(json_build_object('id', a.id, 'name', a.name, 'name_te', a.name_te, 'pincode', a.pincode, 'lat', a.lat::float, 'lng', a.lng::float) ORDER BY a.sort_order, a.name)
                         FROM areas a WHERE a.franchise_id = f.id AND a.is_active), '[]') AS areas
        FROM franchises f WHERE f.status = 'active' ORDER BY f.name`,
   );

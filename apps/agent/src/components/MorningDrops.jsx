@@ -24,7 +24,7 @@ export default function MorningDrops() {
           <div className="row between"><b>{d.time_slot} · {d.customer_name}</b>
             <Badge tone={d.status === 'delivered' ? 'green' : d.status === 'packed' ? 'gold' : d.status === 'missed' ? 'red' : 'blue'}>{d.status === 'planned' ? tr('Not packed yet') : tr(d.status)}</Badge></div>
           <div className="small">📦 {d.shop_name} · <span className="muted">{d.shop_address}</span></div>
-          <div className="small">🏠 {d.address.line1}{d.address.landmark ? `, ${d.address.landmark}` : ''} · <a href={`tel:${d.customer_phone}`}>📞 {d.customer_phone}</a></div>
+          <div className="small">🏠 {d.address.line1}{d.address.landmark ? `, ${d.address.landmark}` : ''}{d.address.area ? `, ${d.address.area}` : ''}{d.address.pin_exact === false ? ` · 📍 ${tr('area only — call')}` : ''} · <a href={`tel:${d.customer_phone}`}>📞 {d.customer_phone}</a></div>
           <div className="small muted">{d.items.map((i) => `${i.name} ${subQty(i.quantity, i)}`).join(', ')}</div>
           {['planned', 'packed'].includes(d.status) && (
             <div className="row wrap">

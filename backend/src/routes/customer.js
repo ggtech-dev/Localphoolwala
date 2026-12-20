@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { query, one, tx } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
-import { notFound } from '../lib/errors.js';
+import { notFound, badRequest } from '../lib/errors.js';
 import { parse, zPhone, zLat, zLng, zPincode, zText, zOptText, zId } from '../lib/util.js';
 import { loadOrder, ORDER_LIST_SQL } from '../lib/orders.js';
 import { loadPriceRequest, PR_LIST_SQL, expireTalks } from '../lib/priceRequests.js';
@@ -34,9 +34,21 @@ const addressBody = z.object({
   lat: zLat,
   lng: zLng,
   is_default: z.boolean().optional(),
+  area_id: z.coerce.number().int().positive().optional().nullable(),
+  pin_exact: z.boolean().default(true),                  // false = the area's point (no phone location): the rider calls
+  pin_accuracy_m: z.coerce.number().int().min(0).max(100000).optional().nullable(),
 });
+/** We deliver only inside our cities: a clear message instead of an address no shop can reach */
+async function checkServed(b) {
+  const r = await one('SELECT fn_franchise_for_point($1, $2) AS fid', [b.lat, b.lng]);
+  if (!r?.fid) {
+    const { rows } = await query(`SELECT name FROM franchises WHERE status = 'active' ORDER BY name`);
+    throw badRequest(`We deliver only in ${rows.map((x) => x.name).join(' and ') || 'our cities'} for now. Choose your city and area.`);
+  }
+}
 
-const ADDRESS_COLS = `id, label, contact_name, contact_phone, line1, landmark, city, pincode, lat, lng, is_default,
+const ADDRESS_COLS = `id, label, contact_name, contact_phone, line1, landmark, city, pincode, lat, lng, is_default, area_id, pin_exact, pin_accuracy_m,
+  (SELECT name FROM areas WHERE id = area_id) AS area_name,
   (SELECT name FROM franchises WHERE id = fn_franchise_for_point(lat, lng)) AS serviceable_city`;
 
 customerRouter.get('/addresses', async (req, res) => {
@@ -49,14 +61,15 @@ customerRouter.get('/addresses', async (req, res) => {
 
 customerRouter.post('/addresses', async (req, res) => {
   const b = parse(addressBody, req.body);
+  await checkServed(b);
   const row = await tx(async (c) => {
     const { rows: [{ n }] } = await c.query('SELECT count(*)::int AS n FROM customer_addresses WHERE customer_id = $1 AND deleted_at IS NULL', [req.user.id]);
     const makeDefault = b.is_default || n === 0;
     if (makeDefault) await c.query('UPDATE customer_addresses SET is_default = FALSE WHERE customer_id = $1', [req.user.id]);
     const { rows } = await c.query(
-      `INSERT INTO customer_addresses (customer_id, label, contact_name, contact_phone, line1, landmark, city, pincode, lat, lng, is_default)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING ${ADDRESS_COLS}`,
-      [req.user.id, b.label, b.contact_name, b.contact_phone, b.line1, b.landmark, b.city, b.pincode, b.lat, b.lng, makeDefault],
+      `INSERT INTO customer_addresses (customer_id, label, contact_name, contact_phone, line1, landmark, city, pincode, lat, lng, is_default, area_id, pin_exact, pin_accuracy_m)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING ${ADDRESS_COLS}`,
+      [req.user.id, b.label, b.contact_name, b.contact_phone, b.line1, b.landmark, b.city, b.pincode, b.lat, b.lng, makeDefault, b.area_id ?? null, b.pin_exact, b.pin_accuracy_m ?? null],
     );
     return rows[0];
   });
@@ -65,13 +78,14 @@ customerRouter.post('/addresses', async (req, res) => {
 
 customerRouter.put('/addresses/:id', async (req, res) => {
   const b = parse(addressBody, req.body);
+  await checkServed(b);
   const row = await tx(async (c) => {
     if (b.is_default) await c.query('UPDATE customer_addresses SET is_default = FALSE WHERE customer_id = $1', [req.user.id]);
     const { rows } = await c.query(
       `UPDATE customer_addresses SET label=$3, contact_name=$4, contact_phone=$5, line1=$6, landmark=$7, city=$8, pincode=$9, lat=$10, lng=$11,
-              is_default = COALESCE($12, is_default)
+              is_default = COALESCE($12, is_default), area_id=$13, pin_exact=$14, pin_accuracy_m=$15
         WHERE id = $1 AND customer_id = $2 AND deleted_at IS NULL RETURNING ${ADDRESS_COLS}`,
-      [Number(req.params.id) || 0, req.user.id, b.label, b.contact_name, b.contact_phone, b.line1, b.landmark, b.city, b.pincode, b.lat, b.lng, b.is_default ?? null],
+      [Number(req.params.id) || 0, req.user.id, b.label, b.contact_name, b.contact_phone, b.line1, b.landmark, b.city, b.pincode, b.lat, b.lng, b.is_default ?? null, b.area_id ?? null, b.pin_exact, b.pin_accuracy_m ?? null],
     );
     return rows[0];
   });

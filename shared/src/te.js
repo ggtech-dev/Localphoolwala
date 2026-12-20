@@ -37,6 +37,8 @@ export const te = {
   'Orders': 'ఆర్డర్లు',
   'Qty': 'పరిమాణం',
   'Reason': 'కారణం',
+  'Map shows the area only — call the customer for the exact house': 'మ్యాప్‌లో ప్రాంతం మాత్రమే ఉంది — సరైన ఇల్లు కోసం కస్టమర్‌కు కాల్ చేయండి',
+  'area only — call': 'ప్రాంతం మాత్రమే — కాల్ చేయండి',
   'Photos for verification': 'ధృవీకరణ కోసం ఫోటోలు',
   'Take a clear photo with your phone camera, or choose one from the gallery. The city team checks them before your first ride.': 'ఫోన్ కెమెరాతో స్పష్టమైన ఫోటో తీయండి లేదా గ్యాలరీ నుండి ఎంచుకోండి. మీ మొదటి రైడ్ ముందు సిటీ టీమ్ వాటిని చూస్తుంది.',
   'Driving licence photo': 'డ్రైవింగ్ లైసెన్స్ ఫోటో',
