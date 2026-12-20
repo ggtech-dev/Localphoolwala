@@ -313,7 +313,10 @@ async function main() {
     const list = await call('/api/customer/orders', t);
     const mine = allOrders.filter((o) => o.customer_id === c.id);
     check(`Customer app · ${c.phone}`, 'orders listed (a combined order once)', new Set(mine.map((o) => (o.group_id ? -o.group_id : o.id))).size, list.length);
-    check(`Customer app · ${c.phone}`, 'total of all bills', mine.reduce((s, o) => s + Number(o.total), 0), list.reduce((s, o) => s + Number(o.total), 0));
+    // a combined order shows the parts still going; when every part was called off, the whole order
+    const live = (o) => !['cancelled', 'rejected'].includes(o.status);
+    const billOf = (o) => { if (!o.group_id) return Number(o.total); const g = mine.filter((x) => x.group_id === o.group_id); if (o.id !== Math.min(...g.map((x) => x.id))) return 0; return (g.some(live) ? g.filter(live) : g).reduce((s, x) => s + Number(x.total), 0); };
+    check(`Customer app · ${c.phone}`, 'total of all bills', mine.reduce((s, o) => s + billOf(o), 0), list.reduce((s, o) => s + Number(o.total), 0));
     check(`Customer app · ${c.phone}`, 'no commission or split shown', 'hidden', list.some((o) => 'commission_amount' in o || 'hq_earning' in o) ? 'shown' : 'hidden');
   }
 

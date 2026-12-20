@@ -162,14 +162,15 @@ customerRouter.get('/orders', async (req, res) => {
   const groupIds = rows.filter((r) => r.group_id).map((r) => r.group_id);
   const { rows: groups } = groupIds.length ? await query(
     `SELECT x.group_id, string_agg(s.shop_name, ' + ' ORDER BY x.id) AS shop_names,
-            sum(x.total) FILTER (WHERE x.status NOT IN ('cancelled','rejected')) AS live_total,
+            sum(x.total) FILTER (WHERE x.status NOT IN ('cancelled','rejected')) AS live_total, sum(x.total) AS full_total,
             sum(x.item_count) AS item_count
        FROM (SELECT o.*, (SELECT count(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count FROM orders o WHERE o.group_id = ANY($1)) x
        JOIN shops s ON s.id = x.shop_id GROUP BY x.group_id`, [groupIds]) : { rows: [] };
   const byGroup = Object.fromEntries(groups.map((g) => [g.group_id, g]));
   res.json(rows.map(({ shop_earning, agent_earning, commission_amount, platform_income, franchise_earning, hq_earning, ...r }) => {
     const g = r.group_id && byGroup[r.group_id];
-    return g ? { ...r, shop_name: g.shop_names, total: g.live_total ?? r.total, item_count: g.item_count } : r;
+    return g ? { ...r, shop_name: g.shop_names, total: g.live_total ?? g.full_total,   // all parts called off: show what the whole order was
+       item_count: g.item_count } : r;
   }));
 });
 
